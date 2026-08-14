@@ -1,0 +1,44 @@
+package com.beacon.codeservice.submission.entity;
+
+import com.beacon.codeservice.testCase.Enum.TestResultStatus;
+import com.beacon.codeservice.testCase.entity.TestCase;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "submission_test_results")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SubmissionTestResult {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // Submission to which this test result belongs
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "submission_id", nullable = false)
+    private Submission submission;
+
+    // Test case executed
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "test_case_id", nullable = false)
+    private TestCase testCase;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private TestResultStatus status;
+
+    @Lob
+    @Column(name = "actual_output")
+    private String actualOutput;
+
+    @Column(name = "execution_time")
+    private Long executionTime;
+
+    @Column(name = "memory_used")
+    private Long memoryUsed;
+}
