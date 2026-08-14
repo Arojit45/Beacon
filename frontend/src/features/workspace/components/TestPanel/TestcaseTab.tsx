@@ -1,0 +1,65 @@
+import type { TestCase } from '@/features/workspace/types/workspace.types';
+import { Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface TestcaseTabProps {
+  testCases: TestCase[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  onInputChange: (caseId: string, field: string, value: string) => void;
+}
+
+export function TestcaseTab({
+  testCases,
+  activeId,
+  onSelect,
+  onInputChange,
+}: TestcaseTabProps) {
+  const activeCase = testCases.find((tc) => tc.id === activeId);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Case selector tabs */}
+      <div className="flex items-center gap-1 px-3 pt-3 pb-2 flex-wrap">
+        {testCases.map((tc) => (
+          <button
+            key={tc.id}
+            onClick={() => onSelect(tc.id)}
+            className={cn(
+              'px-3 py-1 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer',
+              tc.id === activeId
+                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                : 'bg-[#1a1a1a] text-[#666] border border-[#252525] hover:text-[#aaa] hover:border-[#333]',
+            )}
+          >
+            {tc.label}
+          </button>
+        ))}
+        <button className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#1a1a1a] border border-[#252525] text-[#555] hover:text-[#aaa] hover:border-[#333] transition-all duration-150 cursor-pointer">
+          <Plus size={12} />
+        </button>
+      </div>
+
+      {/* Inputs */}
+      {activeCase && (
+        <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-3 slide-up">
+          {Object.entries(activeCase.inputs).map(([field, value]) => (
+            <div key={field}>
+              <label className="text-xs text-[#666] mb-1.5 block font-medium">
+                {field} =
+              </label>
+              <textarea
+                value={value}
+                onChange={(e) =>
+                  onInputChange(activeCase.id, field, e.target.value)
+                }
+                rows={1}
+                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-lg px-3 py-2 text-sm font-mono text-[#e8e8e8] resize-none focus:outline-none focus:border-amber-500/50 focus:bg-[#1f1f1f] transition-all duration-150 placeholder-[#444]"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
