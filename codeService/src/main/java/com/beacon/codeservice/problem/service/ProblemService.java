@@ -7,5 +7,8 @@ import java.util.List;
 
 public interface ProblemService {
     public boolean createService(ProblemDto problemDto);
-    public List<ProblemDto> getService(Long problemId, String title, String description, String topic);
+    public List<ProblemDto> getAllProblem(String title, String description, String topic);
+    public ProblemDto getProblemById(Long problemId);
+    public boolean problemIsUpdated(Long problemId);
+    public boolean problemIsDeleted(Long problemId);
 }

@@ -15,8 +15,23 @@ public class iProblemService implements ProblemService {
     }
 
     @Override
-    public List<ProblemDto> getService(Long problemId, String title, String description, String topic) {
+    public List<ProblemDto> getAllProblem( String title, String description, String topic) {
         return List.of();
+    }
+
+    @Override
+    public ProblemDto getProblemById(Long problemId) {
+        return null;
+    }
+
+    @Override
+    public boolean problemIsUpdated(Long problemId) {
+        return false;
+    }
+
+    @Override
+    public boolean problemIsDeleted(Long problemId) {
+        return false;
     }
 
 

@@ -4,7 +4,9 @@ import com.beacon.codeservice.problem.Enum.Difficulty;
 
 import java.util.List;
 
-public record ProblemDto(String title,
+public record ProblemDto(
+        Long problemId,
+        String title,
                          String description,
                          String topic,
                          Difficulty difficulty,
