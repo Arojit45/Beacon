@@ -18,4 +18,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
+  mvc:
+    apiversion:
+      use:
+        header: API-VERSION

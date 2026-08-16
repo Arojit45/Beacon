@@ -23,6 +23,9 @@ public class Problem extends BaseEntity {
     @Column(nullable = false, length = 200)
     private String title;
 
+    @Column(nullable = false,length = 50)
+    private  String topic;
+
     @Lob
     @Column(nullable = false)
     private String description;
