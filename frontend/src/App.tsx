@@ -1,22 +1,20 @@
-import { Sidebar } from '@/components/layout/Sidebar';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ProblemsPage } from '@/pages/ProblemsPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
-import { useState } from 'react';
 
 export default function App() {
-  const [activeSidebarItem, setActiveSidebarItem] = useState('problems');
-
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0d0d0d]">
-      {/* Sidebar */}
-      <Sidebar
-        activeItem={activeSidebarItem}
-        onItemClick={setActiveSidebarItem}
-      />
+    <BrowserRouter>
+      <Routes>
+        {/* Problem list */}
+        <Route path="/" element={<ProblemsPage />} />
 
-      {/* Main workspace */}
-      <div className="flex-1 min-w-0 overflow-hidden">
-        <WorkspacePage />
-      </div>
-    </div>
+        {/* Workspace / code editor for a specific problem */}
+        <Route path="/problems/:problemId" element={<WorkspacePage />} />
+
+        {/* Fallback: redirect unknown routes to problems list */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

@@ -1,4 +1,5 @@
 import { AlignJustify, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface WorkspaceHeaderProps {
   onPrevProblem?: () => void;
@@ -6,16 +7,21 @@ interface WorkspaceHeaderProps {
 }
 
 export function WorkspaceHeader({ onPrevProblem, onNextProblem }: WorkspaceHeaderProps) {
+  const navigate = useNavigate();
+
   return (
-    <div className="h-12 flex items-center px-3 gap-2 border-b border-[#1f1f1f] bg-[#0f0f0f] flex-shrink-0">
-      {/* Problem list button */}
-      <button className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#888] hover:text-[#ccc] hover:bg-white/5 transition-all duration-150 cursor-pointer text-sm font-medium">
+    <div className="flex items-center gap-2">
+      {/* Problem list button – navigates back to / */}
+      <button
+        onClick={() => navigate('/')}
+        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#888] hover:text-[#ccc] hover:bg-white/5 transition-all duration-150 cursor-pointer text-sm font-medium"
+      >
         <AlignJustify size={15} />
         <span>Problem List</span>
       </button>
 
       {/* Prev / Next */}
-      <div className="flex items-center border border-[#2a2a2a] rounded-lg overflow-hidden">
+      <div className="flex items-center border border-[#2a2a2a] rounded-lg overflow-hidden ml-1">
         <button
           onClick={onPrevProblem}
           className="p-1.5 text-[#666] hover:text-[#ccc] hover:bg-white/5 transition-all duration-150 cursor-pointer border-r border-[#2a2a2a]"

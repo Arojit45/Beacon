@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 import {
-  LayoutDashboard,
   Code2,
   FileText,
   Trophy,
@@ -10,80 +9,114 @@ import {
   Settings,
   HelpCircle,
   ChevronLeft,
-  Star,
+  LayoutList,
+  Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface NavItem {
   id: string;
   label: string;
   icon: React.ReactNode;
+  path?: string;
   badge?: string;
 }
 
 const TOP_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', icon: <LayoutDashboard size={18} /> },
-  { id: 'problems', label: 'Problems', icon: <Code2 size={18} /> },
-  { id: 'submissions', label: 'Submissions', icon: <FileText size={18} /> },
-  { id: 'contest', label: 'Contest', icon: <Trophy size={18} /> },
-  { id: 'playground', label: 'Playground', icon: <Gamepad2 size={18} /> },
-  { id: 'discuss', label: 'Discuss', icon: <MessageSquare size={18} /> },
-  { id: 'bookmarks', label: 'Bookmarks', icon: <Bookmark size={18} /> },
+  { id: 'problems',    label: 'Problems',      icon: <Code2        size={18} />, path: '/' },
+  { id: 'playground',  label: 'Playground',    icon: <Gamepad2     size={18} />, path: '/playground' },
+  { id: 'contests',    label: 'Contests',      icon: <Trophy       size={18} />, path: '/contests' },
+  { id: 'discuss',     label: 'Discuss',       icon: <MessageSquare size={18}/>, path: '/discuss' },
+  { id: 'leaderboard', label: 'Leaderboard',   icon: <Users        size={18} />, path: '/leaderboard' },
+];
+
+const STUDY_NAV_ITEMS: NavItem[] = [
+  { id: 'bookmarks',    label: 'Bookmarks',      icon: <Bookmark  size={18} />, path: '/bookmarks' },
+  { id: 'submissions',  label: 'My Submissions', icon: <FileText  size={18} />, path: '/submissions' },
+  { id: 'notes',        label: 'Notes',          icon: <LayoutList size={18}/>, path: '/notes' },
 ];
 
 const BOTTOM_NAV_ITEMS: NavItem[] = [
-  { id: 'settings', label: 'Settings', icon: <Settings size={18} /> },
-  { id: 'help', label: 'Help', icon: <HelpCircle size={18} /> },
+  { id: 'settings', label: 'Settings', icon: <Settings   size={18} />, path: '/settings' },
+  { id: 'help',     label: 'Help',     icon: <HelpCircle size={18} />, path: '/help' },
 ];
 
 interface SidebarProps {
+  /** Override active item; if not given, auto-detected from URL */
   activeItem?: string;
-  onItemClick?: (id: string) => void;
 }
 
-export function Sidebar({ activeItem = 'problems', onItemClick }: SidebarProps) {
+export function Sidebar({ activeItem }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Determine active item from URL if not overridden
+  const currentPath = location.pathname;
+  const resolvedActive = activeItem ?? (
+    [...TOP_NAV_ITEMS, ...STUDY_NAV_ITEMS, ...BOTTOM_NAV_ITEMS]
+      .find(i => i.path && (i.path === currentPath || (i.path !== '/' && currentPath.startsWith(i.path))))
+      ?.id ?? 'problems'
+  );
+
+  const handleNav = (item: NavItem) => {
+    if (item.path) navigate(item.path);
+  };
 
   return (
     <aside
-      className={cn(
-        'flex flex-col h-full bg-[#0f0f0f] border-r border-[#1f1f1f] transition-all duration-300 ease-in-out flex-shrink-0',
-        collapsed ? 'w-[60px]' : 'w-[220px]',
-      )}
+      className="flex flex-col h-full bg-[#0f0f0f] border-r border-[#1f1f1f] flex-shrink-0 overflow-hidden"
+      style={{
+        width: collapsed ? 60 : 220,
+        minWidth: collapsed ? 60 : 220,
+        transition: 'width 0.28s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
+      }}
     >
-      {/* Logo */}
-      <div className="flex items-center gap-2.5 px-4 py-4 mb-2">
-        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center flex-shrink-0">
-          <Star size={14} className="text-black fill-black" />
-        </div>
-        {!collapsed && (
-          <span className="text-[#e8e8e8] font-bold text-lg tracking-tight">
-            beacon
-          </span>
-        )}
-      </div>
-
-      {/* Home label */}
+      {/* ── Top nav ───────────────────────────────────── */}
       {!collapsed && (
-        <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#444] mb-1">
-          Home
+        <p className="px-4 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[#444]">
+          Navigate
         </p>
       )}
+      {collapsed && <div className="h-4" />}
 
-      {/* Top nav */}
-      <nav className="flex-1 flex flex-col gap-0.5 px-2">
+      <nav className="flex flex-col gap-0.5 px-2">
         {TOP_NAV_ITEMS.map((item) => (
           <SidebarItem
             key={item.id}
             item={item}
-            active={activeItem === item.id}
+            active={resolvedActive === item.id}
             collapsed={collapsed}
-            onClick={() => onItemClick?.(item.id)}
+            onClick={() => handleNav(item)}
           />
         ))}
       </nav>
 
-      {/* User card */}
+      {/* ── Study section ─────────────────────────────── */}
+      {!collapsed && (
+        <p className="px-4 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[#444]">
+          Study
+        </p>
+      )}
+      {collapsed && <div className="h-4" />}
+
+      <nav className="flex flex-col gap-0.5 px-2">
+        {STUDY_NAV_ITEMS.map((item) => (
+          <SidebarItem
+            key={item.id}
+            item={item}
+            active={resolvedActive === item.id}
+            collapsed={collapsed}
+            onClick={() => handleNav(item)}
+          />
+        ))}
+      </nav>
+
+      {/* ── Spacer ────────────────────────────────────── */}
+      <div className="flex-1" />
+
+      {/* ── User card ─────────────────────────────────── */}
       {!collapsed && (
         <div className="px-3 py-3 mx-2 mb-2 rounded-xl bg-[#141414] border border-[#1f1f1f]">
           <div className="flex items-center gap-2.5 mb-2.5">
@@ -91,7 +124,7 @@ export function Sidebar({ activeItem = 'problems', onItemClick }: SidebarProps) 
               A
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#e8e8e8] truncate">Arjun</p>
+              <p className="text-sm font-semibold text-[#e8e8e8] truncate">Arijit</p>
               <p className="text-xs text-amber-500 font-medium">Captain</p>
             </div>
           </div>
@@ -108,28 +141,30 @@ export function Sidebar({ activeItem = 'problems', onItemClick }: SidebarProps) 
         </div>
       )}
 
-      {/* Bottom nav */}
+      {/* ── Bottom nav + collapse ──────────────────────── */}
       <div className="flex flex-col gap-0.5 px-2 pb-2">
         {BOTTOM_NAV_ITEMS.map((item) => (
           <SidebarItem
             key={item.id}
             item={item}
-            active={activeItem === item.id}
+            active={resolvedActive === item.id}
             collapsed={collapsed}
-            onClick={() => onItemClick?.(item.id)}
+            onClick={() => handleNav(item)}
           />
         ))}
 
-        {/* Collapse toggle */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center justify-end px-2 py-2 mt-1 rounded-lg text-[#555] hover:text-[#888] hover:bg-white/5 transition-all duration-150 cursor-pointer w-full"
+          className="flex items-center justify-end px-2 py-2 mt-1 rounded-lg text-[#444] hover:text-[#777] hover:bg-white/5 transition-all duration-150 cursor-pointer w-full"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           <ChevronLeft
             size={16}
             className={cn('transition-transform duration-300', collapsed && 'rotate-180')}
           />
+          {!collapsed && (
+            <span className="text-xs mr-auto ml-1 text-[#444]">Collapse</span>
+          )}
         </button>
       </div>
     </aside>
@@ -157,7 +192,7 @@ function SidebarItem({ item, active, collapsed, onClick }: SidebarItemProps) {
         collapsed && 'justify-center px-2',
       )}
     >
-      <span className={cn('flex-shrink-0', active ? 'text-amber-500' : '')}>
+      <span className={cn('flex-shrink-0', active && 'text-amber-500')}>
         {item.icon}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
