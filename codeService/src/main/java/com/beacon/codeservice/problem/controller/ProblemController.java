@@ -24,26 +24,28 @@ public class ProblemController {
     }
 
     @GetMapping(value = "/all",version = "1.0")
-    public ResponseEntity<?> problemGetAll(@RequestParam String title,
-                                     @RequestParam String description,
-                                     @RequestParam String topic
+    public ResponseEntity<?> problemGetAll(
+                                     @RequestParam(required = false) Long problemId,
+                                     @RequestParam(required = false) String title,
+                                     @RequestParam(required = false) String description,
+                                     @RequestParam(required = false) String topic
     ){
-        List<ProblemReqDto> ans = problemService.getAllProblem(title,description,topic);
+        List<ProblemResDto> ans = problemService.getAllProblem(problemId,title,description,topic);
         if(ans.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }
 
-    @GetMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemGet(@RequestParam Long problemId
+    @GetMapping(value = "/{problemId}",version = "1.0")
+    public ResponseEntity<?> problemGet(@PathVariable Long problemId
     ){
-        ProblemReqDto problem = problemService.getProblemById(problemId);
+        ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);
     }
 
-    @PutMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemUpdate(@RequestParam Long problemId){
-        boolean problem =  problemService.problemIsUpdated(problemId);
+    @PutMapping(value = "/{problemId}",version = "1.0")
+    public ResponseEntity<?> problemUpdate(@PathVariable Long problemId,@RequestParam ProblemReqDto problemReqDto){
+        boolean problem =  problemService.problemIsUpdated(problemId,problemReqDto);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is updated");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not able to Update");
     }
