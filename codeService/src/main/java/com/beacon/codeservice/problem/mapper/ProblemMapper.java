@@ -1,0 +1,28 @@
+package com.beacon.codeservice.problem.mapper;
+
+import com.beacon.codeservice.problem.dto.ProblemReqDto;
+import com.beacon.codeservice.problem.dto.ProblemResDto;
+import com.beacon.codeservice.problem.entity.Problem;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ProblemMapper {
+    public Problem DtoToEntityMapper(ProblemReqDto problemReqDto){
+        Problem problem1 = new Problem();
+        problem1.setTitle(problemReqDto.title());
+        problem1.setDescription(problemReqDto.description());
+        problem1.setTopic(problemReqDto.topic());
+        problem1.setConstraints(problemReqDto.constrain());
+        problem1.setMemoryLimit(problemReqDto.memoryLimit());
+        problem1.setTimeLimit(problemReqDto.timeLimit());
+        return problem1;
+    }
+    public ProblemResDto EntityToDtoMapper(Problem problem){
+        return new ProblemResDto(problem.getId(),
+                problem.getTitle(),
+                problem.getDescription(),
+                problem.getTopic(),
+                problem.getDifficulty(),
+                problem.getConstraints());
+    }
+}

@@ -26,11 +26,19 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 LocalDateTime.now()));
     }
+    @ExceptionHandler(AlreadyProblemExist.class)
+    public ResponseEntity<GlobalExceptionDto> AlreadyProblemExist(AlreadyProblemExist a, WebRequest webRequest){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new GlobalExceptionDto(webRequest.getContextPath(),
+                a.getMessage(),
+                HttpStatus.BAD_REQUEST,
+                LocalDateTime.now()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<GlobalExceptionDto> exception(Exception p, WebRequest webRequest){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new GlobalExceptionDto(webRequest.getContextPath(),
                 p.getMessage(),
-                HttpStatus.BAD_REQUEST,
+                HttpStatus.INTERNAL_SERVER_ERROR,
                 LocalDateTime.now()));
     }
 }

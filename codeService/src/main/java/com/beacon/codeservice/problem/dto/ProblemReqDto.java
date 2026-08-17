@@ -4,14 +4,12 @@ import com.beacon.codeservice.problem.Enum.Difficulty;
 
 import java.util.List;
 
-public record ProblemDto(
-        Long problemId,
-        String title,
+public record ProblemReqDto(String title,
                          String description,
                          String topic,
                          Difficulty difficulty,
                          List<String> constrain,
-                         String timeLimit,
-                         String memoryLimit
+                         Long timeLimit,
+                         Long memoryLimit
 ) {
 }

@@ -1,26 +1,40 @@
 package com.beacon.codeservice.problem.service.impl;
 
-import com.beacon.codeservice.problem.dto.ProblemDto;
+import com.beacon.codeservice.exception.handler.AlreadyProblemExist;
+import com.beacon.codeservice.problem.dto.ProblemReqDto;
+import com.beacon.codeservice.problem.dto.ProblemResDto;
+import com.beacon.codeservice.problem.entity.Problem;
+import com.beacon.codeservice.problem.mapper.ProblemMapper;
+import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.problem.service.ProblemService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class iProblemService implements ProblemService {
+    private final ProblemRepo problemRepo;
+    private final ProblemMapper problemMapper;
 
     @Override
-    public boolean createService(ProblemDto problemDto) {
-        return false;
+    public ProblemResDto createService(ProblemReqDto problemReqDto) {
+        Problem problem = problemRepo.findByTitle(problemReqDto.title());
+        if(problem.getId()!=null) throw new AlreadyProblemExist("These title already exist");
+        Problem problem1 = problemMapper.DtoToEntityMapper(problemReqDto);
+        return problemMapper.EntityToDtoMapper(problemRepo.save(problem1));
     }
 
     @Override
-    public List<ProblemDto> getAllProblem( String title, String description, String topic) {
+    public List<ProblemReqDto> getAllProblem(String title, String description, String topic) {
         return List.of();
     }
 
     @Override
-    public ProblemDto getProblemById(Long problemId) {
+    public ProblemReqDto getProblemById(Long problemId) {
         return null;
     }
 

@@ -1,6 +1,7 @@
 package com.beacon.codeservice.problem.controller;
 
-import com.beacon.codeservice.problem.dto.ProblemDto;
+import com.beacon.codeservice.problem.dto.ProblemReqDto;
+import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.service.ProblemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,10 +17,10 @@ public class ProblemController {
     private final ProblemService problemService;
 
     @PostMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemCreate(ProblemDto problemDto){
-        boolean res = problemService.createService(problemDto);
-        if(res) return ResponseEntity.status(HttpStatus.CREATED).body("problem is created sucessfully");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem creation is Not sucessfull");
+    public ResponseEntity<?> problemCreate(ProblemReqDto problemReqDto){
+        ProblemResDto res = problemService.createService(problemReqDto);
+        if(res==null||res.problemId()==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not created sucessfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body("problem creation is sucessfull");
     }
 
     @GetMapping(value = "/all",version = "1.0")
@@ -27,7 +28,7 @@ public class ProblemController {
                                      @RequestParam String description,
                                      @RequestParam String topic
     ){
-        List<ProblemDto> ans = problemService.getAllProblem(title,description,topic);
+        List<ProblemReqDto> ans = problemService.getAllProblem(title,description,topic);
         if(ans.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }
@@ -35,7 +36,7 @@ public class ProblemController {
     @GetMapping(value = "/",version = "1.0")
     public ResponseEntity<?> problemGet(@RequestParam Long problemId
     ){
-        ProblemDto problem = problemService.getProblemById(problemId);
+        ProblemReqDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);
     }
