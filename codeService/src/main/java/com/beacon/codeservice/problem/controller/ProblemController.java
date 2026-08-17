@@ -28,9 +28,14 @@ public class ProblemController {
                                      @RequestParam(required = false) Long problemId,
                                      @RequestParam(required = false) String title,
                                      @RequestParam(required = false) String description,
-                                     @RequestParam(required = false) String topic
+                                     @RequestParam(required = false) String topic,
+                                     @RequestParam(defaultValue = "0",required = false) int pageNo,
+                                     @RequestParam(defaultValue = "10",required = false) int pageSize,
+                                     @RequestParam(defaultValue = "desc") String sortdir,
+                                     @RequestParam(defaultValue = "createdAt") String sortBy
+
     ){
-        List<ProblemResDto> ans = problemService.getAllProblem(problemId,title,description,topic);
+        List<ProblemResDto> ans = problemService.getAllProblem(problemId,title,description,topic,pageNo,pageSize,sortBy,sortdir);
         if(ans.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }

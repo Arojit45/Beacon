@@ -10,6 +10,10 @@ import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.problem.service.ProblemService;
 import com.beacon.codeservice.problem.utils.ProblemSearchFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +36,11 @@ public class iProblemService implements ProblemService {
     }
 
     @Override
-    public List<ProblemResDto> getAllProblem(Long problemId,String title, String description, String topic) {
-        List<Problem> problemsList = problemRepo.findAll(ProblemSearchFilter.filter(problemId,title,description,topic));
-        return problemsList.stream().map(problemMapper::EntityToDtoMapper).collect(Collectors.toList());
+    public Page<ProblemResDto> getAllProblem(Long problemId,String title, String description, String topic,int pageNo,int pageSize,String sortBy,String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase(sortDir)? Sort.by(sortBy).ascending():Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(pageNo,pageSize,sort);
+        Page<Problem> problemsList = problemRepo.findAll(ProblemSearchFilter.filter(problemId,title,description,topic),pageable);
+        return problemsList.map(problemMapper::EntityToDtoMapper);
     }
 
     @Override
@@ -65,6 +71,12 @@ public class iProblemService implements ProblemService {
     @Override
     public boolean problemIsDeleted(Long problemId) {
         return  problemRepo.deleteProblemById(problemId);
+    }
+
+    private int AcceptanceRate(){
+        //Need to connect with the submission and calculate how many submision done with these problem and then how many sucescc
+        //then we can send the AcceptenceRate
+        return -1;
     }
 
 

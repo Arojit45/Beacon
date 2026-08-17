@@ -2,6 +2,7 @@ package com.beacon.codeservice.problem.utils;
 
 import com.beacon.codeservice.problem.entity.Problem;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 

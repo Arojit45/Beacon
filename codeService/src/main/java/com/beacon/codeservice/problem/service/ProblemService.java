@@ -2,13 +2,14 @@ package com.beacon.codeservice.problem.service;
 
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
 
 public interface ProblemService {
     public ProblemResDto createService(ProblemReqDto problemReqDto);
-    public List<ProblemResDto> getAllProblem(Long problemId,String title, String description, String topic);
+    public Page<ProblemResDto> getAllProblem(Long problemId, String title, String description, String topic,int pageNo,int pageSize,String sortBy,String sortDir);
     public ProblemResDto getProblemById(Long problemId);
     public boolean problemIsUpdated(Long problemId,ProblemReqDto problemReqDto);
     public boolean problemIsDeleted(Long problemId);
