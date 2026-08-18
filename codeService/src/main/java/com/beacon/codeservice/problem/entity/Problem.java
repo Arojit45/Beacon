@@ -2,6 +2,7 @@ package com.beacon.codeservice.problem.entity;
 
 import com.beacon.codeservice.audit.BaseEntity;
 import com.beacon.codeservice.problem.Enum.Difficulty;
+import com.beacon.codeservice.testCase.entity.TestCase;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -49,4 +50,7 @@ public class Problem extends BaseEntity {
     // Memory limit in MB
     @Column(name = "memory_limit", nullable = false)
     private Long memoryLimit;
+
+    @OneToMany(mappedBy = "problem")
+    List<TestCase> testCases;
 }

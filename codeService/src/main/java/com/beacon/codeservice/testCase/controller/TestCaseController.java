@@ -1,0 +1,50 @@
+package com.beacon.codeservice.testCase.controller;
+
+import com.beacon.codeservice.testCase.dto.TestCaseResDto;
+import com.beacon.codeservice.testCase.dto.TestReqDto;
+import com.beacon.codeservice.testCase.service.TestCaseService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/testcase")
+@RequiredArgsConstructor
+@Validated
+public class TestCaseController {
+    private final TestCaseService itestCaseService;
+
+    @PostMapping(value = "/{problemId}",version = "1.0")
+    public ResponseEntity<?> createTestcase(@PathVariable @Valid @NotBlank(message = "problemId is never be empty") Long problemId, @RequestBody @Valid TestReqDto testReqDto){
+        TestCaseResDto testCaseResDto = itestCaseService.createTestCaseService(problemId,testReqDto);
+        if(testCaseResDto.testCaseId()==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(testCaseResDto);
+    }
+
+    @GetMapping(value = "/{problemId}",version = "1.0")
+    public ResponseEntity<?> getTestcases(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
+        List<TestCaseResDto> testCases = itestCaseService.getAllTestcaseOfProblem(problemId);
+        if(testCases.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.OK).body(testCases);
+    }
+
+    @PutMapping(value = "/{testCaseId}",version = "1.0")
+    public ResponseEntity<?> updateTestCase(@PathVariable @NotBlank(message = "testCaseId is never be empty") Long testCaseId,@RequestBody TestReqDto testReqDto){
+        boolean isTestcaseUpdate = itestCaseService.updateTestCase(testCaseId,testReqDto);
+        if(isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("update is not successfull");
+        return ResponseEntity.status(HttpStatus.OK).body("Update is Successfull");
+    }
+
+    @DeleteMapping(value = "/{testCaseId}",version = "1.0")
+    public ResponseEntity<?> deleteTestCase(@PathVariable @NotBlank(message = "testCaseId is never be empty") Long testCaseId){
+        boolean isTestcaseUpdate = itestCaseService.deleteTestCase(testCaseId);
+        if(isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("delete is not successfull");
+        return ResponseEntity.status(HttpStatus.OK).body("delete is Successfull");
+    }
+}
