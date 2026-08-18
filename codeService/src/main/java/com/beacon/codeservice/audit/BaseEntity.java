@@ -2,26 +2,31 @@ package com.beacon.codeservice.audit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.MappedSuperclass;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
+@MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public class BaseEntity{
     @CreatedDate
     @Column(name = "created_At",nullable = false,updatable = false)
-    @CreationTimestamp
-    private Instant createdAt;
+    private LocalDateTime createdAt;
     @CreatedBy
     @Column(name = "created_By",nullable = false,updatable = false)
     private String createdBy;
-    @UpdateTimestamp
+    @LastModifiedDate
     @Column(name = "updated_At",insertable = false)
-    private Instant updatedAt;
+    private LocalDateTime updatedAt;
+    @LastModifiedBy
     @Column(name = "updated_By",insertable = false)
     private String updatedBy;
 }

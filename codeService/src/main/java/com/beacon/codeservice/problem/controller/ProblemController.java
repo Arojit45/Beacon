@@ -3,9 +3,14 @@ package com.beacon.codeservice.problem.controller;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.service.ProblemService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,9 +22,10 @@ public class ProblemController {
     private final ProblemService problemService;
 
     @PostMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemCreate(ProblemReqDto problemReqDto){
+    public ResponseEntity<?> problemCreate(@RequestBody @Valid ProblemReqDto problemReqDto){
         ProblemResDto res = problemService.createService(problemReqDto);
-        if(res==null||res.problemId()==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not created sucessfully");
+        if(res==null||res.problemId()==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body("problem is Not created sucessfully");
         return ResponseEntity.status(HttpStatus.CREATED).body("problem creation is sucessfull");
     }
 
@@ -35,13 +41,15 @@ public class ProblemController {
                                      @RequestParam(defaultValue = "createdAt") String sortBy
 
     ){
-        List<ProblemResDto> ans = problemService.getAllProblem(problemId,title,description,topic,pageNo,pageSize,sortBy,sortdir);
+        Page<ProblemResDto> ans = problemService.getAllProblem(problemId,title,
+                description,topic,pageNo,pageSize,sortBy,sortdir);
         if(ans.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemGet(@PathVariable Long problemId
+    public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")
+                                            Long problemId
     ){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
@@ -49,14 +57,16 @@ public class ProblemController {
     }
 
     @PutMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemUpdate(@PathVariable Long problemId,@RequestParam ProblemReqDto problemReqDto){
+    public ResponseEntity<?> problemUpdate(@PathVariable @NotNull(message = "problem id never be null") Long problemId,
+                                           @Valid @RequestBody ProblemReqDto problemReqDto){
         boolean problem =  problemService.problemIsUpdated(problemId,problemReqDto);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is updated");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not able to Update");
     }
 
     @DeleteMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemDelete(@RequestParam Long problemId){
+    public ResponseEntity<?> problemDelete(@RequestParam @NotNull(message = "problem id never be null")
+                                               Long problemId){
         boolean problem =  problemService.problemIsDeleted(problemId);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is deleted");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not able to deleted");
