@@ -28,7 +28,14 @@ public class TestCaseController {
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> getTestcases(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
+    public ResponseEntity<?> getTestcasesForAdmin(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
+        List<TestCaseResDto> testCases = itestCaseService.getAllTestcaseOfProblem(problemId);
+        if(testCases.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.OK).body(testCases);
+    }
+
+    @GetMapping(value = "/user/{problemId}",version = "1.0")
+    public ResponseEntity<?> getTestcasesForUser(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
         List<TestCaseResDto> testCases = itestCaseService.getAllTestcaseOfProblem(problemId);
         if(testCases.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(testCases);

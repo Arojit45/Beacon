@@ -4,6 +4,7 @@ import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
+import com.beacon.codeservice.testCase.constent.TestcaseConstent;
 import com.beacon.codeservice.testCase.dto.TestCaseResDto;
 import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
@@ -42,6 +43,14 @@ public class ImplTestcaseService implements TestCaseService {
     public List<TestCaseResDto> getAllTestcaseOfProblem(Long problemId) {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problemId);
+        if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
+        return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId) {
+        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+        List<TestCase> testCases = testCaseRepo.findAllTestCaseWithExampleTestVisibility(problemId, TestcaseConstent.TestVisibilityDefault);
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
         return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());
     }
