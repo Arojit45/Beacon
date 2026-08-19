@@ -1,5 +1,5 @@
-import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useRef, useState, useCallback } from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { WorkspaceHeader } from '@/features/workspace/components/WorkspaceHeader';
 import { ProblemPanel } from '@/features/workspace/components/ProblemPanel/ProblemPanel';
@@ -21,75 +21,127 @@ export function WorkspacePage() {
   const handlePrev = () => { if (prevProblem) navigate(`/problems/${prevProblem.problemId}`); };
   const handleNext = () => { if (nextProblem) navigate(`/problems/${nextProblem.problemId}`); };
 
+  // Horizontal split: leftWidth as % of total workspace width (default 50%)
+  const [leftWidth, setLeftWidth] = useState(50);
+  // Vertical split on right column: editorHeight as % (default 60%)
+  const [editorHeight, setEditorHeight] = useState(60);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const rightColRef = useRef<HTMLDivElement>(null);
+
+  // Horizontal drag handler
+  const isDraggingH = useRef(false);
+  const onMouseDownH = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isDraggingH.current = true;
+    const onMove = (ev: MouseEvent) => {
+      if (!isDraggingH.current || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const pct = ((ev.clientX - rect.left) / rect.width) * 100;
+      setLeftWidth(Math.min(70, Math.max(20, pct)));
+    };
+    const onUp = () => {
+      isDraggingH.current = false;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }, []);
+
+  // Vertical drag handler
+  const isDraggingV = useRef(false);
+  const onMouseDownV = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isDraggingV.current = true;
+    const onMove = (ev: MouseEvent) => {
+      if (!isDraggingV.current || !rightColRef.current) return;
+      const rect = rightColRef.current.getBoundingClientRect();
+      const pct = ((ev.clientY - rect.top) / rect.height) * 100;
+      setEditorHeight(Math.min(80, Math.max(20, pct)));
+    };
+    const onUp = () => {
+      isDraggingV.current = false;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }, []);
+
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0d0d0d]">
-      {/* Main workspace column */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        {/* Top navbar with workspace nav injected on left */}
-        <AppHeader
-          showSearch={false}
-          leftContent={
-            <WorkspaceHeader
-              onPrevProblem={handlePrev}
-              onNextProblem={handleNext}
-            />
-          }
+    <div className="flex flex-col h-screen overflow-hidden bg-[#0d0d0d]">
+      {/* Top navbar */}
+      <AppHeader
+        showSearch={false}
+        leftContent={
+          <WorkspaceHeader
+            onPrevProblem={handlePrev}
+            onNextProblem={handleNext}
+          />
+        }
+      />
+
+      {/* Workspace body — fills remaining screen height */}
+      <div ref={containerRef} style={{ display: 'flex', flex: 1, overflow: 'hidden', minHeight: 0 }}>
+
+        {/* LEFT: Problem Description — leftWidth% wide */}
+        <div
+          style={{ width: `${leftWidth}%`, flexShrink: 0, overflow: 'hidden', borderRight: '1px solid #1f1f1f' }}
+        >
+          <ProblemPanel problem={state.problem} />
+        </div>
+
+        {/* Horizontal drag handle */}
+        <div
+          onMouseDown={onMouseDownH}
+          style={{ width: '4px', flexShrink: 0, cursor: 'col-resize', backgroundColor: 'transparent', zIndex: 10, touchAction: 'none' }}
+          className="hover:bg-amber-500/50 active:bg-amber-500/70 transition-colors duration-150"
         />
 
-        {/* 3-panel resizable layout */}
-        <div className="flex-1 overflow-hidden">
-          <PanelGroup
-            orientation="horizontal"
-            className="h-full"
-            defaultLayout={{ 'problem-panel': 28, 'editor-panel': 42, 'test-panel': 30 }}
+        {/* RIGHT: Editor on top + Testcase on bottom */}
+        <div
+          ref={rightColRef}
+          style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minWidth: 0 }}
+        >
+          {/* Top: Code Editor — editorHeight% tall */}
+          <div
+            style={{ height: `${editorHeight}%`, flexShrink: 0, overflow: 'hidden', borderBottom: '1px solid #1f1f1f' }}
           >
-            {/* Panel 1: Problem Description */}
-            <Panel id="problem-panel" defaultSize="28%" minSize="18%" maxSize="45%">
-              <div className="h-full border-r border-[#1f1f1f]">
-                <ProblemPanel problem={state.problem} />
-              </div>
-            </Panel>
+            <EditorPanel
+              code={state.code}
+              language={state.language}
+              languages={languages}
+              isSaved={state.isSaved}
+              isRunning={state.isRunning}
+              isSubmitting={state.isSubmitting}
+              onCodeChange={actions.setCode}
+              onLanguageChange={actions.setLanguage}
+              onRun={actions.runCode}
+              onSubmit={actions.submitCode}
+            />
+          </div>
 
-            <PanelResizeHandle className="panel-resize-handle" />
+          {/* Vertical drag handle */}
+          <div
+            onMouseDown={onMouseDownV}
+            style={{ height: '4px', flexShrink: 0, cursor: 'row-resize', backgroundColor: 'transparent', zIndex: 10, touchAction: 'none' }}
+            className="hover:bg-amber-500/50 active:bg-amber-500/70 transition-colors duration-150"
+          />
 
-            {/* Panel 2: Code Editor */}
-            <Panel id="editor-panel" defaultSize="42%" minSize="25%">
-              <div className="h-full border-r border-[#1f1f1f]">
-                <EditorPanel
-                  code={state.code}
-                  language={state.language}
-                  languages={languages}
-                  activeTab={state.activeEditorTab}
-                  consoleOutput={state.consoleOutput}
-                  isSaved={state.isSaved}
-                  isRunning={state.isRunning}
-                  onCodeChange={actions.setCode}
-                  onLanguageChange={actions.setLanguage}
-                  onTabChange={actions.setEditorTab}
-                  onClearConsole={() => {}}
-                />
-              </div>
-            </Panel>
-
-            <PanelResizeHandle className="panel-resize-handle" />
-
-            {/* Panel 3: Test Cases & Results */}
-            <Panel id="test-panel" defaultSize="30%" minSize="20%" maxSize="45%">
-              <TestPanel
-                testCases={state.testCases}
-                activeTestCaseId={state.activeTestCaseId}
-                activeTab={state.activeResultTab}
-                submissionResult={state.submissionResult}
-                isRunning={state.isRunning}
-                isSubmitting={state.isSubmitting}
-                onTabChange={actions.setResultTab}
-                onSelectTestCase={actions.setActiveTestCase}
-                onInputChange={actions.updateTestCaseInput}
-                onRun={actions.runCode}
-                onSubmit={actions.submitCode}
-              />
-            </Panel>
-          </PanelGroup>
+          {/* Bottom: Testcase & Results — fills remaining height */}
+          <div style={{ flex: 1, overflow: 'hidden', minHeight: 0 }}>
+            <TestPanel
+              testCases={state.testCases}
+              activeTestCaseId={state.activeTestCaseId}
+              activeTab={state.activeResultTab}
+              submissionResult={state.submissionResult}
+              isSubmitting={state.isSubmitting}
+              onTabChange={actions.setResultTab}
+              onSelectTestCase={actions.setActiveTestCase}
+              onInputChange={actions.updateTestCaseInput}
+            />
+          </div>
         </div>
       </div>
     </div>

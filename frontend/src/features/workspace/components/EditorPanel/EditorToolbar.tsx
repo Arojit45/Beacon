@@ -5,7 +5,10 @@ import {
   Maximize2,
   MoreHorizontal,
   Settings2,
+  Play,
+  Send,
 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { Language, SupportedLanguage } from '@/features/workspace/types/workspace.types';
 import { cn } from '@/lib/utils';
 
@@ -25,22 +28,31 @@ const LANGUAGE_ICONS: Record<string, string> = {
 interface EditorToolbarProps {
   language: Language;
   languages: Language[];
+  isRunning?: boolean;
+  isSubmitting?: boolean;
   onLanguageChange: (lang: Language) => void;
+  onRun?: () => void;
+  onSubmit?: () => void;
 }
 
 export function EditorToolbar({
   language,
   languages,
+  isRunning,
+  isSubmitting,
   onLanguageChange,
+  onRun,
+  onSubmit,
 }: EditorToolbarProps) {
   const [langOpen, setLangOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   return (
     <div className="relative flex items-center justify-between px-3 py-2 border-b border-[#1f1f1f] bg-[#0f0f0f] flex-shrink-0">
-      {/* Left: Language selector */}
-      <div className="relative">
-        <button
+      {/* Left: Language selector and Actions */}
+      <div className="flex items-center gap-3">
+        <div className="relative">
+          <button
           id="language-selector"
           onClick={() => setLangOpen(!langOpen)}
           className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#1a1a1a] border border-[#252525] text-sm text-[#ccc] hover:border-[#333] transition-all duration-150 cursor-pointer"
@@ -77,6 +89,33 @@ export function EditorToolbar({
                 {lang.label}
               </button>
             ))}
+          </div>
+        )}
+        </div>
+
+        {/* Run / Submit Actions */}
+        {(onRun || onSubmit) && (
+          <div className="flex items-center gap-2 border-l border-[#252525] pl-3">
+            <Button
+              id="run-code-btn"
+              variant="run"
+              size="sm"
+              leftIcon={<Play size={13} fill="currentColor" />}
+              loading={isRunning}
+              onClick={onRun}
+            >
+              {isRunning ? 'Running…' : 'Run'}
+            </Button>
+            <Button
+              id="submit-code-btn"
+              variant="submit"
+              size="sm"
+              leftIcon={<Send size={13} />}
+              loading={isSubmitting}
+              onClick={onSubmit}
+            >
+              {isSubmitting ? 'Submitting…' : 'Submit'}
+            </Button>
           </div>
         )}
       </div>
