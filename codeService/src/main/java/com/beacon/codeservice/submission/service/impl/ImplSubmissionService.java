@@ -1,6 +1,7 @@
 package com.beacon.codeservice.submission.service.impl;
 
 import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
@@ -26,6 +27,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final SubmissionMapper submissionMapper;
     private final TestCaseRepo testCaseRepo;
     private final ProblemRepo problemRepo;
+    private final IExecutorService iExecutorService;
 
     @Transactional
     @Override
@@ -38,6 +40,7 @@ public class ImplSubmissionService implements ISubmissionService {
         submissionRepo.save(submission);
         // judeg0
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
+
 
     }
 
