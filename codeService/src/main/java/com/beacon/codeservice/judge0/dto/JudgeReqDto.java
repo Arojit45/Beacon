@@ -4,5 +4,7 @@ public record JudgeReqDto(
                           String source_code,  // Base64 encoded code
                           int language_id,     // e.g., 62 for Java, 71 for Python
                           String stdin,
-                          String expected_output) {
+                          String expected_output,
+                          Long cpuTimeLimit,
+                          Long memoryLimit) {
 }

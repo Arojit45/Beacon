@@ -12,6 +12,10 @@ public record ExecutorReqDto(
         @NotBlank(message = "input never be Blank")
         String stdin,
         @NotBlank(message = "expected_output never be empty")
-        String expected_output
+        String expected_output,
+        @NotBlank(message = "cpuLimit Never be Blank")
+        Long cpuTimeLimit,
+        @NotBlank(message = "Never be Blank")
+        Long memoryLimit
 ) {
 }

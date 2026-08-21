@@ -16,7 +16,7 @@ public class ExecutorController {
     private final IExecutorService judge0Service;
     @PostMapping("/run")
     public JudgeSubmissionsResDto runcode(@RequestBody JudgeReqDto judgeReqDto){
-        return judge0Service.executeCode(judgeReqDto);
+        return null;
     }
 
 }

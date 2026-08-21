@@ -1,16 +1,20 @@
 package com.beacon.codeservice.submission.service.impl;
 
 import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
+import com.beacon.codeservice.submission.dto.ExecutionReqDto;
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
 import com.beacon.codeservice.submission.dto.SubmissionResDto;
 import com.beacon.codeservice.submission.entity.Submission;
+import com.beacon.codeservice.submission.mapper.ExecutionMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
 import com.beacon.codeservice.testCase.entity.TestCase;
+import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +32,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final TestCaseRepo testCaseRepo;
     private final ProblemRepo problemRepo;
     private final IExecutorService iExecutorService;
+    private final ExecutionMapper executionMapper;
 
     @Transactional
     @Override
@@ -38,9 +43,12 @@ public class ImplSubmissionService implements ISubmissionService {
         Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()-> new ProblemNotFoundException("Problem Not Found"));
         Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto, userid,problem);
         submissionRepo.save(submission);
-        // judeg0
+        // Execution req Prepare
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
-
+        if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
+        List<ExecutionReqDto> list = executionMapper.mapToExecutionReq(submission,testCases);
+        //Send the req
+        List<JudgeSubmissionsResDto> res = iExecutorService.executeCode(list);
 
     }
 
