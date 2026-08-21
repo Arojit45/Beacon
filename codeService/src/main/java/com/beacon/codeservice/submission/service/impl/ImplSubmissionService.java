@@ -1,6 +1,7 @@
 package com.beacon.codeservice.submission.service.impl;
 
 import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
@@ -46,9 +47,11 @@ public class ImplSubmissionService implements ISubmissionService {
         // Execution req Prepare
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
-        List<ExecutionReqDto> list = executionMapper.mapToExecutionReq(submission,testCases);
+        //DTO from Execution service
+        List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req
-        List<JudgeSubmissionsResDto> res = iExecutorService.executeCode(list);
+        List<JudgeSubmissionsResDto> res = iExecutorService.executeCode(Executionlist);
+
 
     }
 
