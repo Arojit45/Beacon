@@ -1,16 +1,12 @@
 package com.beacon.codeservice.judge0.mapper;
 
 import com.beacon.codeservice.judge0.constant.ApplicationConstant;
-import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
-import com.beacon.codeservice.judge0.dto.JudgeReqDto;
+import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.submission.exception.LanguageNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
@@ -37,6 +33,16 @@ public class JudgeOMapper {
                     Base64.getEncoder().encodeToString(executorReqDto.expected_output().getBytes()),
                     executorReqDto.cpuTimeLimit(),
                     executorReqDto.memoryLimit());
+        }).toList();
+    }
+    public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList) {
+        return judgeTokenResDtoList.stream().map(res -> {
+            return new JudgeSubmissionsResDto(res.token(),
+                    Arrays.toString(Base64.getDecoder().decode(res.stdout())),
+                    Arrays.toString(Base64.getDecoder().decode(res.stdout())),
+                    res.status(),
+                    res.time(),
+                    res.memory());
         }).toList();
     }
 }

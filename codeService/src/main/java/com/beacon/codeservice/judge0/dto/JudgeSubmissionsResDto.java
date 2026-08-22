@@ -4,7 +4,8 @@ public record JudgeSubmissionsResDto(
         String token,
         String stdout,       // Base64 encoded output
         String stderr,       // Base64 encoded compile error/runtime error
-        String compile_output,
-        JudgeSubmissionStatus status
+        JudgeSubmissionStatus status,
+        String execution_time,
+        float execution_memory
 ) {
 }

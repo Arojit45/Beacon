@@ -22,3 +22,8 @@ spring:
     apiversion:
       use:
         header: API-VERSION
+
+
+judge0:
+  api:
+    url: "http://localhost:2358/"

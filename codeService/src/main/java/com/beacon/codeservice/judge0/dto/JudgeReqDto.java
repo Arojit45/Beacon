@@ -5,6 +5,6 @@ public record JudgeReqDto(
                           int language_id,     // e.g., 62 for Java, 71 for Python
                           String stdin,
                           String expected_output,
-                          Long cpuTimeLimit,
-                          Long memoryLimit) {
+                          Long cpu_time_limit,
+                          Long memory_limit) {
 }
