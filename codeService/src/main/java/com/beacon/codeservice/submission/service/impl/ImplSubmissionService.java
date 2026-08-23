@@ -6,14 +6,17 @@ import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
+import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
 import com.beacon.codeservice.submission.dto.SubmissionResDto;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.mapper.ExecutionMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
+import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
@@ -36,6 +39,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final IExecutorService iExecutorService;
     private final ExecutionMapper executionMapper;
     private final DecisionMaker decisionMaker;
+    private final SubmissionTestResultRepo submissionTestResultRepo;
 
     @Transactional
     @Override
@@ -43,7 +47,8 @@ public class ImplSubmissionService implements ISubmissionService {
         //validation
         validationService.isValid(submissionReqDto.ProblemId(),submissionReqDto.language());
         //create submission
-        Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()-> new ProblemNotFoundException("Problem Not Found"));
+        Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
+                new ProblemNotFoundException("Problem Not Found"));
         Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto, userid,problem);
         Submission savedSubmission =  submissionRepo.save(submission);
         // Execution req Prepare
@@ -53,9 +58,24 @@ public class ImplSubmissionService implements ISubmissionService {
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req
         List<JudgeSubmissionsResDto> ExecutionResult = iExecutorService.executeCode(Executionlist);
-        //Take Final Verdict From DecisionMaker
-        SubmissionTestResult_Status FinalStatus = decisionMaker.verdict(ExecutionResult);
         //Create SubmissionTestResult
+        //save SubmissionTestResultRepo
+        ExecutionResult.forEach(judgeSubmissionsResDto -> {
+            submissionTestResultRepo.save(submissionMapper
+                    .mapToSubmissionTestResultEntity(judgeSubmissionsResDto,savedSubmission));
+        });
+        //Take Final Verdict From DecisionMaker
+        DecisionResultDto FinalStatus = decisionMaker.verdict(ExecutionResult);
+        //update submission status
+        if(FinalStatus.status().toString().equals(SubmissionStatus
+                .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);
+        else if(FinalStatus.status().toString().equals(SubmissionStatus
+                .REJECTED.toString())) savedSubmission.setStatus(SubmissionStatus.REJECTED);
+
+
+
+
+
 
     }
 

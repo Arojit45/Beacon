@@ -6,6 +6,7 @@ import com.beacon.codeservice.judge0.exception.ExecutionException;
 import com.beacon.codeservice.judge0.mapper.JudgeOMapper;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.submission.dto.ExecutionReqDto;
+import com.beacon.codeservice.testCase.entity.TestCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
@@ -26,6 +27,7 @@ public class ExecutorService implements IExecutorService {
     private final RestClient restClient;
     public List<JudgeSubmissionsResDto> executeCode(@Valid List<ExecutorReqDto> executorReqDtoList){
         List<JudgeReqDto> judgeReqList = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList);
+        List<TestCase> testCases = executorReqDtoList.stream().map(ExecutorReqDto::testCase).toList();
         //submit code
         List<JudgeResDto> submissionsResDtoList = restClient.post()
                 .uri("${/submissions/batch{?base64_encoded}}")
@@ -55,6 +57,6 @@ public class ExecutorService implements IExecutorService {
                  .retrieve()
                  .body(new ParameterizedTypeReference<List<JudgeTokenResDto>>() {});
          if(finalResult==null) throw new ExecutionException("Execution error,Final Result Not found");
-        return judgeOMapper.mapToJudgeSubmissionResDto(finalResult);
+        return judgeOMapper.mapToJudgeSubmissionResDto(finalResult,testCases);
     }
 }

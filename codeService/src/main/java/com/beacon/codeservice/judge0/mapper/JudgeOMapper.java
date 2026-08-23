@@ -3,6 +3,7 @@ package com.beacon.codeservice.judge0.mapper;
 import com.beacon.codeservice.judge0.constant.ApplicationConstant;
 import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.submission.exception.LanguageNotFoundException;
+import com.beacon.codeservice.testCase.entity.TestCase;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -35,15 +36,23 @@ public class JudgeOMapper {
                     executorReqDto.testCase().getProblem().getMemoryLimit());
         }).toList();
     }
-    public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList) {
-        return judgeTokenResDtoList.stream().map(res -> {
-            return new JudgeSubmissionsResDto(res.token(),
-                    Arrays.toString(Base64.getDecoder().decode(res.stdout())),
-                    Arrays.toString(Base64.getDecoder().decode(res.stdout())),
-                    res.expected_output(),
-                    res.status(),
-                    res.time(),
-                    res.memory());
+    public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList, List<TestCase> testCases) {
+        List<JudgeSubmissionsResDto> judgeSubmissionsResDtos = judgeTokenResDtoList.stream().map(res -> {
+            JudgeSubmissionsResDto judgeSubmissionsResDto = new JudgeSubmissionsResDto();
+            judgeSubmissionsResDto.setToken(res.token());
+            judgeSubmissionsResDto.setStatus(res.status());
+            judgeSubmissionsResDto.setStderr(res.stderr());
+            judgeSubmissionsResDto.setStdout(res.stdout());
+            judgeSubmissionsResDto.setExecution_memory(res.memory());
+            judgeSubmissionsResDto.setExecution_time(res.time());
+            judgeSubmissionsResDto.setExpected_output(res.expected_output());
+            return judgeSubmissionsResDto;
         }).toList();
+        for(int i = 0;i<testCases.size();i++){
+            TestCase testCaseId = testCases.get(i);
+            JudgeSubmissionsResDto judgeSubmissionsResDto = judgeSubmissionsResDtos.get(i);
+            judgeSubmissionsResDto.setTestcase(testCaseId);
+        }
+        return judgeSubmissionsResDtos;
     }
 }

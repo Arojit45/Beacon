@@ -1,12 +1,18 @@
 package com.beacon.codeservice.judge0.dto;
 
-public record JudgeSubmissionsResDto(
-        String token,
-        String stdout,       // Base64 encoded output
-        String stderr,       // Base64 encoded compile error/runtime error
-        String expected_output,
-        JudgeSubmissionStatus status,
-        String execution_time,
-        float execution_memory
-) {
+import com.beacon.codeservice.testCase.entity.TestCase;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class JudgeSubmissionsResDto {
+    private TestCase testcase;
+    private String token;
+    private String stdout;       // Base64 encoded output
+    private String stderr;     // Base64 encoded compile error/runtime error
+    private String expected_output;
+    private JudgeSubmissionStatus status;
+    private String execution_time;
+    private float execution_memory;
 }

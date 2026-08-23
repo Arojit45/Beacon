@@ -32,6 +32,11 @@ public class SubmissionMapper {
     public SubmissionTestResult mapToSubmissionTestResultEntity(JudgeSubmissionsResDto judgeSubmissionsResDto,Submission submission){
         SubmissionTestResult submissionTestResult = new SubmissionTestResult();
         submissionTestResult.setSubmission(submission);
-        submissionTestResult.setTestCase(judgeSubmissionsResDto.);
+        submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
+        submissionTestResult.setStatus(String.valueOf(judgeSubmissionsResDto.getStatus()));
+        submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
+        submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
+        submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
+        return submissionTestResult;
     }
 }

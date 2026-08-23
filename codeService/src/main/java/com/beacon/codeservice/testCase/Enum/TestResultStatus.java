@@ -1,7 +1,6 @@
 package com.beacon.codeservice.testCase.Enum;
 
 public enum TestResultStatus {
-
     PASSED,
     WRONG_ANSWER,
     RUNTIME_ERROR,
