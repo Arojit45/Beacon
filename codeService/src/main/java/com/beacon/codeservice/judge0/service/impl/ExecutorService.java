@@ -2,6 +2,7 @@ package com.beacon.codeservice.judge0.service.impl;
 
 import com.beacon.codeservice.judge0.config.Judge0Config;
 import com.beacon.codeservice.judge0.dto.*;
+import com.beacon.codeservice.judge0.exception.ExecutionException;
 import com.beacon.codeservice.judge0.mapper.JudgeOMapper;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.submission.dto.ExecutionReqDto;
@@ -48,12 +49,12 @@ public class ExecutorService implements IExecutorService {
          JudgeSubmissionsResDto judgeSubmissionsResDto;
          String Url = "/submissions/batch"+"?tokens="+st.toString()+
                  "&base64_encoded=true"+
-                 "&fields=token,stdout,stderr,status,time,memory";
+                 "&fields=token,stdout,stderr,status,time,memory,expected_output";
          List<JudgeTokenResDto> finalResult = restClient.get()
                  .uri(Url)
                  .retrieve()
                  .body(new ParameterizedTypeReference<List<JudgeTokenResDto>>() {});
-         if(finalResult==null) throw new RuntimeException("Execution Error");
+         if(finalResult==null) throw new ExecutionException("Execution error,Final Result Not found");
         return judgeOMapper.mapToJudgeSubmissionResDto(finalResult);
     }
 }

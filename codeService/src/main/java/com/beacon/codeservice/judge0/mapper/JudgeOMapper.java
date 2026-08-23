@@ -29,10 +29,10 @@ public class JudgeOMapper {
             return new JudgeReqDto(
                     Base64.getEncoder().encodeToString(executorReqDto.source_code().getBytes()),
                     LANG_ID,
-                    Base64.getEncoder().encodeToString(executorReqDto.stdin().getBytes()),
-                    Base64.getEncoder().encodeToString(executorReqDto.expected_output().getBytes()),
-                    executorReqDto.cpuTimeLimit(),
-                    executorReqDto.memoryLimit());
+                    Base64.getEncoder().encodeToString(executorReqDto.testCase().getInput().getBytes()),
+                    Base64.getEncoder().encodeToString(executorReqDto.testCase().getExpectedOutput().getBytes()),
+                    executorReqDto.testCase().getProblem().getTimeLimit(),
+                    executorReqDto.testCase().getProblem().getMemoryLimit());
         }).toList();
     }
     public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList) {
@@ -40,6 +40,7 @@ public class JudgeOMapper {
             return new JudgeSubmissionsResDto(res.token(),
                     Arrays.toString(Base64.getDecoder().decode(res.stdout())),
                     Arrays.toString(Base64.getDecoder().decode(res.stdout())),
+                    res.expected_output(),
                     res.status(),
                     res.time(),
                     res.memory());
