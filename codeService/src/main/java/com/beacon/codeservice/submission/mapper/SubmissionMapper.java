@@ -5,13 +5,21 @@ import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
+import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
+import com.beacon.codeservice.submission.dto.SubmissionResDto;
+import com.beacon.codeservice.submission.dto.SubmissionResultMetaDTo;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
+import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
+import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -38,5 +46,32 @@ public class SubmissionMapper {
         submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
         return submissionTestResult;
+    }
+
+    public SubmissionResDto mapToSubmissionResDto(Submission submission,SubmissionResultMetaDTo submissionResultMetaDTo){
+        return new SubmissionResDto(
+                submission.getId(),
+                submission.getStatus(),
+                submission.getSourceCode(),
+                submission.getLang(),
+                submissionResultMetaDTo,
+                submission.getSubmittedAt()
+                );
+    }
+
+    public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<JudgeSubmissionsResDto> judgeSubmissionsResDtos,DecisionResultDto dto){
+        Integer executionTime = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_time).max(Integer::compare).orElseThrow();
+        Integer memoryUsed = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_memory).max(Integer::compareTo).orElseThrow();
+        List<TestCase> testCase = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getTestcase).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
+        TestCase errorTestcase = dto.testCase();
+        Integer totalTestcase = judgeSubmissionsResDtos.size();
+        Integer testCasePass = dto.TestcasePass();
+        return new SubmissionResultMetaDTo(
+                executionTime,
+                memoryUsed,
+                testCase,
+                errorTestcase,
+                totalTestcase,
+                testCasePass);
     }
 }

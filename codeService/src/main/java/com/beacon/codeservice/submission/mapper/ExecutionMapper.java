@@ -17,11 +17,8 @@ public class ExecutionMapper {
             list.add(new ExecutorReqDto(
                     submission.getSourceCode(),
                     submission.getLang(),
-                    testCase.getInput(),
-                    testCase.getExpectedOutput(),
-                    testCase.getProblem().getTimeLimit(),
-                    testCase.getProblem().getMemoryLimit())
-            );
+                    testCase
+            ));
             return list;
         });
         return list;

@@ -12,6 +12,7 @@ import com.beacon.codeservice.submission.decision.DecisionMaker;
 import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
 import com.beacon.codeservice.submission.dto.SubmissionResDto;
+import com.beacon.codeservice.submission.dto.SubmissionResultMetaDTo;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.mapper.ExecutionMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
@@ -57,26 +58,25 @@ public class ImplSubmissionService implements ISubmissionService {
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req
-        List<JudgeSubmissionsResDto> ExecutionResult = iExecutorService.executeCode(Executionlist);
+        List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //Create SubmissionTestResult
         //save SubmissionTestResultRepo
-        ExecutionResult.forEach(judgeSubmissionsResDto -> {
+        executionResult.forEach(judgeSubmissionsResDto -> {
             submissionTestResultRepo.save(submissionMapper
                     .mapToSubmissionTestResultEntity(judgeSubmissionsResDto,savedSubmission));
         });
         //Take Final Verdict From DecisionMaker
-        DecisionResultDto FinalStatus = decisionMaker.verdict(ExecutionResult);
+        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
         //update submission status
-        if(FinalStatus.status().toString().equals(SubmissionStatus
+        if(finalStatus.status().toString().equals(SubmissionStatus
                 .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);
-        else if(FinalStatus.status().toString().equals(SubmissionStatus
+        else if(finalStatus.status().toString().equals(SubmissionStatus
                 .REJECTED.toString())) savedSubmission.setStatus(SubmissionStatus.REJECTED);
 
-
-
-
-
-
+        //Return the Submission Response
+        SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
+                mapToSubmissionResultMetaDto(executionResult,finalStatus);
+        return submissionMapper.mapToSubmissionResDto(savedSubmission,submissionResultMetaDTo);
     }
 
     @Override

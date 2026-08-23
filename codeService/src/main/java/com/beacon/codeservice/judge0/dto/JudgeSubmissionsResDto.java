@@ -13,6 +13,6 @@ public class JudgeSubmissionsResDto {
     private String stderr;     // Base64 encoded compile error/runtime error
     private String expected_output;
     private JudgeSubmissionStatus status;
-    private String execution_time;
-    private float execution_memory;
+    private Integer execution_time;
+    private Integer execution_memory;
 }

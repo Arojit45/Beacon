@@ -25,7 +25,7 @@ public class SubmissionController {
         Long UserId = Long.valueOf(authentication.getName());
         SubmissionResDto submissionResDto = iSubmissionService.createSubmission(UserId,submissionReqDto);
         if(submissionResDto==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(submissionReqDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(submissionResDto);
     }
 
     @GetMapping(value = "/{submissionId}",version = "1.0")

@@ -43,8 +43,8 @@ public class JudgeOMapper {
             judgeSubmissionsResDto.setStatus(res.status());
             judgeSubmissionsResDto.setStderr(res.stderr());
             judgeSubmissionsResDto.setStdout(res.stdout());
-            judgeSubmissionsResDto.setExecution_memory(res.memory());
-            judgeSubmissionsResDto.setExecution_time(res.time());
+            judgeSubmissionsResDto.setExecution_memory(res.memory().intValue());
+            judgeSubmissionsResDto.setExecution_time(Integer.valueOf(res.time()));
             judgeSubmissionsResDto.setExpected_output(res.expected_output());
             return judgeSubmissionsResDto;
         }).toList();
