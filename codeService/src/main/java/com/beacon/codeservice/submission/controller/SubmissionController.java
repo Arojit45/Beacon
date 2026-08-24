@@ -1,17 +1,19 @@
 package com.beacon.codeservice.submission.controller;
 
 import com.beacon.codeservice.submission.dto.SubmissionReqDto;
+import com.beacon.codeservice.submission.dto.SubmissionExecuteResDto;
 import com.beacon.codeservice.submission.dto.SubmissionResDto;
+import com.beacon.codeservice.submission.dto.SubmissionUserProfileView;
 import com.beacon.codeservice.submission.service.ISubmissionService;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Validated
 @RestController
@@ -23,15 +25,29 @@ public class SubmissionController {
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto, Authentication authentication){
         Long UserId = Long.valueOf(authentication.getName());
-        SubmissionResDto submissionResDto = iSubmissionService.createSubmission(UserId,submissionReqDto);
+        SubmissionExecuteResDto submissionExecuteResDto = iSubmissionService.createSubmission(UserId,submissionReqDto);
+        if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(submissionExecuteResDto);
+    }
+
+    @GetMapping(value = "/{userId}") //Do not Expose UserId in url After Authentication extract Userid from auth
+    public ResponseEntity<?> getAllSubmission(@PathVariable @NotNull(message = "userId Never be empty") Long userId){
+        List<SubmissionUserProfileView> submissionResDto = iSubmissionService.getAllSubmission(userId);
         if(submissionResDto==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(submissionResDto);
+        return ResponseEntity.status(HttpStatus.OK).body(submissionResDto);
+    }
+
+    @GetMapping(value = "/{problemId}")
+    public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @NotNull(message = "problemId Never be empty") Long problemId){
+        List<SubmissionResDto> submissionExecuteResDto = iSubmissionService.getAllSubmissionOfProblem(problemId);
+        if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
     }
 
     @GetMapping(value = "/{submissionId}",version = "1.0")
     public ResponseEntity<?> getSubmission(@PathVariable @NotNull(message = "submissionId Never be Null") Long submissionId){
-        SubmissionResDto submissionResDto = iSubmissionService.getSubmission(submissionId);
-        if(submissionResDto==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.OK).body(submissionResDto);
+        SubmissionResDto submissionExecuteResDto = iSubmissionService.getSubmission(submissionId);
+        if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
     }
 }

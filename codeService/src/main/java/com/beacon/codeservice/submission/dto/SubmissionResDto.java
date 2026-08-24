@@ -1,17 +1,19 @@
 package com.beacon.codeservice.submission.dto;
 
+import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
-import com.beacon.codeservice.testCase.entity.TestCase;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public record SubmissionResDto(
         Long id,
-        SubmissionStatus status,
+        Long user,
+        Problem problem,
+        String lang,
         String sourceCode,
-        String language,
-        SubmissionResultMetaDTo submissionResultMetaDTo,
+        SubmissionStatus status,
+        Long executionTime,
+        Long memoryUsed,
         LocalDateTime submittedAt
-        ) {
+) {
 }

@@ -1,8 +1,6 @@
 package com.beacon.codeservice.testCase.exception;
 
 import com.beacon.codeservice.exception.dto.ErrorResPonseDto;
-import com.beacon.codeservice.exception.dto.GlobalExceptionDto;
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;

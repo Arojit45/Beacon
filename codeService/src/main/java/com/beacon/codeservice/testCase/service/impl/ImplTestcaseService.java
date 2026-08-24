@@ -1,6 +1,6 @@
 package com.beacon.codeservice.testCase.service.impl;
 
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
@@ -31,7 +31,7 @@ public class ImplTestcaseService implements TestCaseService {
     @Transactional
     @Override
     public TestCaseResDto createTestCaseService(Long problemId, TestReqDto testReqDto) {
-        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         TestCase testCase = testCaseMapper.mapTestcaseDtoToTestCaseEntity(testReqDto,problem);
         if( testReqDto.testCaseVisibility()== TestCaseVisibility.EXAMPLE && TestCaseVisibilityValidation(problemId, String.valueOf(testReqDto.testCaseVisibility())))
             throw new TestCaseVisibilityTypeOutOfBound("This problem already have 3 Example type testcases");
@@ -41,7 +41,7 @@ public class ImplTestcaseService implements TestCaseService {
 
     @Override
     public List<TestCaseResDto> getAllTestcaseOfProblem(Long problemId) {
-        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problemId);
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
         return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());
@@ -49,7 +49,7 @@ public class ImplTestcaseService implements TestCaseService {
 
     @Override
     public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId) {
-        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         List<TestCase> testCases = testCaseRepo.findAllTestCaseWithExampleTestVisibility(problemId, TestcaseConstent.TestVisibilityDefault);
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
         return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());

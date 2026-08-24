@@ -1,7 +1,7 @@
 package com.beacon.codeservice.problem.service.impl;
 
 import com.beacon.codeservice.exception.handler.AlreadyProblemExist;
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.entity.Problem;
@@ -16,9 +16,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -46,14 +43,14 @@ public class iProblemService implements ProblemService {
     @Override
     public ProblemResDto getProblemById(Long problemId) {
         Problem problem = problemRepo.findById(problemId)
-                .orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+                .orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         return problemMapper.EntityToDtoMapper(problem);
     }
 
     @Transactional
     @Override
     public boolean problemIsUpdated(Long problemId,ProblemReqDto problemReqDto) {
-        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ProblemNotFoundException("Problem Not Found"));
+        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         if(problem.getTitle()!=null){
             Problem problem1 = problemRepo.findByTitle(problemReqDto.title());
             if(problem1.getId()!=null) throw new AlreadyProblemExist("Problem Exist With These Title");

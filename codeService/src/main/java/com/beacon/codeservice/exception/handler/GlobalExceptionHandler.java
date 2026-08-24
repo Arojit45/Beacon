@@ -11,14 +11,13 @@ import org.springframework.web.context.request.WebRequest;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ProblemNotFoundException.class)
-    public ResponseEntity<GlobalExceptionDto> problemNotFound(ProblemNotFoundException p, WebRequest webRequest){
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<GlobalExceptionDto> problemNotFound(ResourceNotFoundException p, WebRequest webRequest){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new GlobalExceptionDto(webRequest.getContextPath(),
                 p.getMessage(),
                 HttpStatus.BAD_REQUEST,

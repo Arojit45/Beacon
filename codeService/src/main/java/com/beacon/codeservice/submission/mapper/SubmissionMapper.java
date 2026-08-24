@@ -1,14 +1,10 @@
 package com.beacon.codeservice.submission.mapper;
 
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
-import com.beacon.codeservice.submission.dto.DecisionResultDto;
-import com.beacon.codeservice.submission.dto.SubmissionReqDto;
-import com.beacon.codeservice.submission.dto.SubmissionResDto;
-import com.beacon.codeservice.submission.dto.SubmissionResultMetaDTo;
+import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
@@ -16,10 +12,9 @@ import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -47,9 +42,8 @@ public class SubmissionMapper {
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
         return submissionTestResult;
     }
-
-    public SubmissionResDto mapToSubmissionResDto(Submission submission,SubmissionResultMetaDTo submissionResultMetaDTo){
-        return new SubmissionResDto(
+    public SubmissionExecuteResDto mapToSubmissionResDto(Submission submission, SubmissionResultMetaDTo submissionResultMetaDTo){
+        return new SubmissionExecuteResDto(
                 submission.getId(),
                 submission.getStatus(),
                 submission.getSourceCode(),
@@ -58,7 +52,6 @@ public class SubmissionMapper {
                 submission.getSubmittedAt()
                 );
     }
-
     public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<JudgeSubmissionsResDto> judgeSubmissionsResDtos,DecisionResultDto dto){
         Integer executionTime = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_time).max(Integer::compare).orElseThrow();
         Integer memoryUsed = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_memory).max(Integer::compareTo).orElseThrow();
@@ -73,5 +66,23 @@ public class SubmissionMapper {
                 errorTestcase,
                 totalTestcase,
                 testCasePass);
+    }
+
+    public SubmissionResDto mapToSubmission(Submission submission){
+        return new SubmissionResDto(submission.getId()
+                ,submission.getUser()
+                ,submission.getProblem()
+                ,submission.getLang()
+                ,submission.getSourceCode()
+                ,submission.getStatus()
+                ,submission.getExecutionTime()
+                ,submission.getMemoryUsed()
+                ,submission.getSubmittedAt()
+        );
+    }
+
+    public SubmissionUserProfileView mapToSubmissionUserProfileView(String title,LocalDateTime submissionAt){
+        Long submissionDaysPass = Duration.between(submissionAt,LocalDateTime.now()).toDays();
+        return new SubmissionUserProfileView(title,submissionDaysPass);
     }
 }

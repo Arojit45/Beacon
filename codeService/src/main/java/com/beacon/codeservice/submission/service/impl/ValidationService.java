@@ -1,8 +1,5 @@
 package com.beacon.codeservice.submission.service.impl;
 
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
-import com.beacon.codeservice.problem.entity.Problem;
-import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.Enum.LanguageSupport;
 import com.beacon.codeservice.submission.exception.LanguageNotFoundException;
 import lombok.RequiredArgsConstructor;

@@ -1,18 +1,14 @@
 package com.beacon.codeservice.submission.service.impl;
 
-import com.beacon.codeservice.exception.handler.ProblemNotFoundException;
+import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
-import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
-import com.beacon.codeservice.submission.dto.DecisionResultDto;
-import com.beacon.codeservice.submission.dto.SubmissionReqDto;
-import com.beacon.codeservice.submission.dto.SubmissionResDto;
-import com.beacon.codeservice.submission.dto.SubmissionResultMetaDTo;
+import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.mapper.ExecutionMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
@@ -44,12 +40,12 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional
     @Override
-    public SubmissionResDto createSubmission(Long userid,SubmissionReqDto submissionReqDto) {
+    public SubmissionExecuteResDto createSubmission(Long userid, SubmissionReqDto submissionReqDto) {
         //validation
         validationService.isValid(submissionReqDto.ProblemId(),submissionReqDto.language());
         //create submission
         Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
-                new ProblemNotFoundException("Problem Not Found"));
+                new ResourceNotFoundException("Problem Not Found"));
         Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto, userid,problem);
         Submission savedSubmission =  submissionRepo.save(submission);
         // Execution req Prepare
@@ -81,6 +77,22 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Override
     public SubmissionResDto getSubmission(Long submissionId) {
-        return null;
+        Submission submission = submissionRepo.findById(submissionId)
+                .orElseThrow(()->new ResourceNotFoundException("submission Not found of This submissionId"));
+        return submissionMapper.mapToSubmission(submission);
+    }
+
+    @Override
+    public List<SubmissionUserProfileView> getAllSubmission(Long userId) {
+        List<Submission> submissions = submissionRepo.findSubmissionByUser(userId);
+        return submissions.stream().map(res->submissionMapper
+                .mapToSubmissionUserProfileView(res.getProblem().getTitle(),res.getSubmittedAt())).toList();
+    }
+
+    @Override
+    public List<SubmissionResDto> getAllSubmissionOfProblem(Long problemId) {
+        List<Submission> submission = submissionRepo.findSubmissionByProblem_Id(problemId);
+        if(submission.isEmpty()) throw new ResourceNotFoundException("Submission Not found");
+        return submission.stream().map(submissionMapper::mapToSubmission).toList();
     }
 }
