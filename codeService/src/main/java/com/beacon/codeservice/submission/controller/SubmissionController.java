@@ -1,9 +1,6 @@
 package com.beacon.codeservice.submission.controller;
 
-import com.beacon.codeservice.submission.dto.SubmissionReqDto;
-import com.beacon.codeservice.submission.dto.SubmissionExecuteResDto;
-import com.beacon.codeservice.submission.dto.SubmissionResDto;
-import com.beacon.codeservice.submission.dto.SubmissionUserProfileView;
+import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.service.ISubmissionService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -49,5 +46,12 @@ public class SubmissionController {
         SubmissionResDto submissionExecuteResDto = iSubmissionService.getSubmission(submissionId);
         if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
+    }
+    @PostMapping(value = "/run",version = "1.0")
+    public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto, Authentication authentication){
+        Long UserId = Long.valueOf(authentication.getName());
+        RunResultResDto runResultResDto = iSubmissionService.runSubmission(UserId,runReqDto);
+        if(runResultResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(runResultResDto);
     }
 }

@@ -16,6 +16,6 @@ public interface TestCaseRepo extends JpaRepository<TestCase,Long> {
     int testVisibilityCount(@Param("problem") Long problemId,
                                     @Param("testVisibility") String testVisibility);
     @Query("SELECT t from TestCase t WHERE t.problem.id= :problem AND t.visibility= :testVisibility")
-    List<TestCase> findAllTestCaseWithExampleTestVisibility (@Param("problem") Long problemId,
+    List<TestCase> findAllTestCaseByTestVisibility (@Param("problem") Long problemId,
                             @Param("testVisibility") String testVisibility);
 }

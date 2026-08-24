@@ -11,10 +11,13 @@ import com.beacon.codeservice.submission.decision.DecisionMaker;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.mapper.ExecutionMapper;
+import com.beacon.codeservice.submission.mapper.RunTestMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
+import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
+import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
@@ -37,6 +40,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final ExecutionMapper executionMapper;
     private final DecisionMaker decisionMaker;
     private final SubmissionTestResultRepo submissionTestResultRepo;
+    private final RunTestMapper runTestMapper;
 
     @Transactional
     @Override
@@ -46,7 +50,7 @@ public class ImplSubmissionService implements ISubmissionService {
         //create submission
         Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
-        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto, userid,problem);
+        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), userid,problem);
         Submission savedSubmission =  submissionRepo.save(submission);
         // Execution req Prepare
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
@@ -94,5 +98,30 @@ public class ImplSubmissionService implements ISubmissionService {
         List<Submission> submission = submissionRepo.findSubmissionByProblem_Id(problemId);
         if(submission.isEmpty()) throw new ResourceNotFoundException("Submission Not found");
         return submission.stream().map(submissionMapper::mapToSubmission).toList();
+    }
+
+    @Override
+    public RunResultResDto runSubmission(Long userId, RunReqDto runReqDto) {
+        //validation
+        validationService.isValid(runReqDto.ProblemId(),runReqDto.language());
+        Problem problem = problemRepo.findById(runReqDto.ProblemId()).orElseThrow(()->
+                new ResourceNotFoundException("Problem Not Found"));
+        Submission submission = submissionMapper.mapToSubmissionEntity(runReqDto.sourceCode(),
+                runReqDto.language(), userId,problem);
+        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problem.getId(),
+                String.valueOf(TestCaseVisibility.EXAMPLE));
+        if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
+        //DTO from Execution service
+        List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
+        //Send the req
+        List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
+        //DecisionMaker
+        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
+        if(finalStatus.status().toString().equals(SubmissionStatus
+                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
+        else if(finalStatus.status().toString().equals(SubmissionStatus
+                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
+        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
+
     }
 }

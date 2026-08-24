@@ -24,11 +24,11 @@ public class DecisionMaker {
         String ExecutionResult = j.getStatus().description();
         SubmissionTestResult_Status Verdict;
         if(!j.getExpected_output().equalsIgnoreCase(j.getStdout())) Verdict = SubmissionTestResult_Status.WRONG_ANSWER;
-        else if(j.getStatus().description().equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.COMPILATION_ERROR))) Verdict=SubmissionTestResult_Status.COMPILATION_ERROR;
-        else if(j.getStatus().description().equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED))) Verdict=SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
-        else if(j.getStatus().description().equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNTIME_ERROR))) Verdict=SubmissionTestResult_Status.RUNTIME_ERROR;
-        else if(j.getStatus().description().equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.ACCEPTED))) Verdict=SubmissionTestResult_Status.ACCEPTED;
-        else if(j.getStatus().description().equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNNING))) Verdict=SubmissionTestResult_Status.RUNNING;
+        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.COMPILATION_ERROR))) Verdict=SubmissionTestResult_Status.COMPILATION_ERROR;
+        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED))) Verdict=SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
+        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNTIME_ERROR))) Verdict=SubmissionTestResult_Status.RUNTIME_ERROR;
+        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.ACCEPTED))) Verdict=SubmissionTestResult_Status.ACCEPTED;
+        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNNING))) Verdict=SubmissionTestResult_Status.RUNNING;
         else Verdict=SubmissionTestResult_Status.PENDING;
         return Verdict;
     }

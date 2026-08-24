@@ -20,15 +20,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubmissionMapper {
     private final ProblemRepo problemRepo;
-    public Submission mapToSubmissionEntity(SubmissionReqDto submissionReqDto,Long userId,Problem problem){
+    public Submission mapToSubmissionEntity(String sourceCode,String language,Long userId,Problem problem){
         Submission submission = new Submission();
         submission.setUser(userId);
-        submission.setLang(submissionReqDto.language());
+        submission.setLang(language);
         submission.setProblem(problem);
         submission.setStatus(SubmissionStatus.PENDING);
         submission.setMemoryUsed(problem.getMemoryLimit());
         submission.setExecutionTime(problem.getTimeLimit());
-        submission.setSourceCode(submissionReqDto.sourceCode());
+        submission.setSourceCode(sourceCode);
         submission.setSubmittedAt(LocalDateTime.now());
         return submission;
     }
