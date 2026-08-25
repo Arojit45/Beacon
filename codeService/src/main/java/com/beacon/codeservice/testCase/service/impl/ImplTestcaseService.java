@@ -50,7 +50,7 @@ public class ImplTestcaseService implements TestCaseService {
     @Override
     public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId) {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
-        List<TestCase> testCases = testCaseRepo.findAllTestCaseWithExampleTestVisibility(problemId, TestcaseConstent.TestVisibilityDefault);
+        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problemId, TestcaseConstent.TestVisibilityDefault);
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
         return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());
     }

@@ -20,6 +20,7 @@ import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
 import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
+import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final DecisionMaker decisionMaker;
     private final SubmissionTestResultRepo submissionTestResultRepo;
     private final RunTestMapper runTestMapper;
+    private final TestCaseMapper testCaseMapper;
 
     @Transactional
     @Override
@@ -111,6 +113,11 @@ public class ImplSubmissionService implements ISubmissionService {
         List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problem.getId(),
                 String.valueOf(TestCaseVisibility.EXAMPLE));
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
+        if(runReqDto.testCases()!=null){
+            //if User Give Custom Testcase Then Add in the testcase list;
+            Long problemId = runReqDto.ProblemId();
+             runReqDto.testCases().forEach(res->testCases.add(testCaseMapper.mapTestcaseDtoToTestCaseEntity(res,problem)));
+        }
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req

@@ -27,11 +27,15 @@ public class JudgeOMapper {
             } catch (IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
+            String ExpectedOutput=executorReqDto.testCase().getExpectedOutput();
+            String encodedExpectedOutput = ExpectedOutput==null?null
+                    :Base64.getEncoder().
+                    encodeToString(ExpectedOutput.getBytes(StandardCharsets.UTF_8));
             return new JudgeReqDto(
                     Base64.getEncoder().encodeToString(executorReqDto.source_code().getBytes()),
                     LANG_ID,
                     Base64.getEncoder().encodeToString(executorReqDto.testCase().getInput().getBytes()),
-                    Base64.getEncoder().encodeToString(executorReqDto.testCase().getExpectedOutput().getBytes()),
+                    encodedExpectedOutput,
                     executorReqDto.testCase().getProblem().getTimeLimit(),
                     executorReqDto.testCase().getProblem().getMemoryLimit());
         }).toList();
@@ -49,9 +53,8 @@ public class JudgeOMapper {
             return judgeSubmissionsResDto;
         }).toList();
         for(int i = 0;i<testCases.size();i++){
-            TestCase testCaseId = testCases.get(i);
             JudgeSubmissionsResDto judgeSubmissionsResDto = judgeSubmissionsResDtos.get(i);
-            judgeSubmissionsResDto.setTestcase(testCaseId);
+            judgeSubmissionsResDto.setTestcase(testCases.get(i));
         }
         return judgeSubmissionsResDtos;
     }
