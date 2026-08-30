@@ -15,6 +15,6 @@ public record RunReqDto(
         @Size(max = 100_000) //100kb size limit
         @NotBlank(message = "sourceCode never be empty")
         String sourceCode,
-        List<TestReqDto> testCases
+        List<RunReqTestDto> testCases
 ) {
 }

@@ -1,5 +1,6 @@
 package com.beacon.codeservice.submission.entity;
 
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.testCase.Enum.TestResultStatus;
 import com.beacon.codeservice.testCase.entity.TestCase;
@@ -31,7 +32,7 @@ public class SubmissionTestResult {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private String status;
+    private SubmissionStatus status;
 
     @Lob
     @Column(name = "actual_output")

@@ -36,7 +36,7 @@ public class SubmissionMapper {
         SubmissionTestResult submissionTestResult = new SubmissionTestResult();
         submissionTestResult.setSubmission(submission);
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
-        submissionTestResult.setStatus(String.valueOf(judgeSubmissionsResDto.getStatus()));
+        submissionTestResult.setStatus(SubmissionStatus.valueOf(judgeSubmissionsResDto.getStatus().description()));
         submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
         submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());

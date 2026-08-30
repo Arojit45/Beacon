@@ -15,7 +15,6 @@ public class ExecutionMapper {
         List<ExecutorReqDto> list = new ArrayList<>();
         testCases.stream().map(testCase -> {
             list.add(new ExecutorReqDto(
-
                     submission.getSourceCode(),
                     submission.getLang(),
                     testCase

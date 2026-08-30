@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -110,16 +111,13 @@ public class ImplSubmissionService implements ISubmissionService {
                 new ResourceNotFoundException("Problem Not Found"));
         Submission submission = submissionMapper.mapToSubmissionEntity(runReqDto.sourceCode(),
                 runReqDto.language(), userId,problem);
-        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problem.getId(),
-                String.valueOf(TestCaseVisibility.EXAMPLE));
-        if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
-        if(runReqDto.testCases()!=null){
-            //if User Give Custom Testcase Then Add in the testcase list;
-            Long problemId = runReqDto.ProblemId();
-             runReqDto.testCases().forEach(res->testCases.add(testCaseMapper.mapTestcaseDtoToTestCaseEntity(res,problem)));
-        }
+        List<TestCase> testCaseList = new ArrayList<>();
+        if(runReqDto.testCases().isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
+        //converting runReqTestcaseDto into testCaseEntity
+        Long problemId = runReqDto.ProblemId();
+        runReqDto.testCases().forEach(res->testCaseList.add(testCaseMapper.mapTestcaseDtoToTestCaseEntity(res.stdin(),res.expectedOutput(),problem)));
         //DTO from Execution service
-        List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
+        List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCaseList);
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //DecisionMaker

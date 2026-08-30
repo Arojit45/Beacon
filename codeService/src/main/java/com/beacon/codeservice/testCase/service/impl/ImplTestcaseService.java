@@ -32,7 +32,7 @@ public class ImplTestcaseService implements TestCaseService {
     @Override
     public TestCaseResDto createTestCaseService(Long problemId, TestReqDto testReqDto) {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
-        TestCase testCase = testCaseMapper.mapTestcaseDtoToTestCaseEntity(testReqDto,problem);
+        TestCase testCase = testCaseMapper.mapTestcaseDtoToTestCaseEntity(testReqDto.input(),testReqDto.expectedOutput(),problem);
         if( testReqDto.testCaseVisibility()== TestCaseVisibility.EXAMPLE && TestCaseVisibilityValidation(problemId, String.valueOf(testReqDto.testCaseVisibility())))
             throw new TestCaseVisibilityTypeOutOfBound("This problem already have 3 Example type testcases");
         testCase.setVisibility(testReqDto.testCaseVisibility());

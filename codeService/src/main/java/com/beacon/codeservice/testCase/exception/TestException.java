@@ -18,7 +18,7 @@ public class TestException {
                 LocalDateTime.now())
         );
     }
-    @ExceptionHandler(TestCaseNotFoundException.class)
+    @ExceptionHandler(TestCaseVisibilityTypeOutOfBound.class)
     public ResponseEntity<ErrorResPonseDto> TestCaseVisibilityTypeOutOfBound(TestCaseVisibilityTypeOutOfBound t, WebRequest webRequest){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResPonseDto(HttpStatus.BAD_REQUEST,
                 t.getMessage(),

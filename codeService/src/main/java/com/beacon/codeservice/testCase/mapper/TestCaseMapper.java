@@ -11,14 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class TestCaseMapper {
 
-    public TestCase mapTestcaseDtoToTestCaseEntity(TestReqDto testReqDto, Problem problem){
-        String expectedOutput;
-        if(testReqDto.expectedOutput()==null) expectedOutput = null;
-        else expectedOutput = testReqDto.expectedOutput();
+    public TestCase mapTestcaseDtoToTestCaseEntity(String stdin,String Output, Problem problem){
         TestCase testCase = new TestCase();
-        testCase.setInput(testReqDto.input());
+        testCase.setInput(stdin);
         testCase.setProblem(problem);
-        testCase.setExpectedOutput(expectedOutput);
+        testCase.setExpectedOutput(Output);
         return testCase;
     }
 

@@ -3,6 +3,7 @@ package com.beacon.codeservice.submission.Enum;
 public enum SubmissionTestResult_Status {
     PENDING,
     RUNNING,
+    EXECUTED,
     ACCEPTED,
     WRONG_ANSWER,
     COMPILATION_ERROR,
