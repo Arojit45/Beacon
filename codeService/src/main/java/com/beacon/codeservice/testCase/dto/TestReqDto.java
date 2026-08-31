@@ -13,7 +13,6 @@ public record TestReqDto(
         String input,
         @NotBlank(message = "expectedOutput is never be empty")
         String expectedOutput,
-        @NotBlank(message = "testCaseVisibility is never be empty")
         @Enumerated(EnumType.STRING)
         TestCaseVisibility testCaseVisibility
 ) {

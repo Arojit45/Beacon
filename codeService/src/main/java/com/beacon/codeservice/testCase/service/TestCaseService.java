@@ -6,7 +6,7 @@ import com.beacon.codeservice.testCase.dto.TestReqDto;
 import java.util.List;
 
 public interface TestCaseService {
-    public TestCaseResDto createTestCaseService(Long problemId, TestReqDto testReqDto);
+    public boolean createTestCaseService(Long problemId, List<TestReqDto> testReqDto);
     public List<TestCaseResDto> getAllTestcaseOfProblem(Long problemId);
     public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId);
     public boolean updateTestCase(Long testcaseId,TestReqDto testReqDto);

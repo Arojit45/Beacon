@@ -13,6 +13,7 @@ import com.beacon.codeservice.testCase.exception.TestCaseVisibilityTypeOutOfBoun
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import com.beacon.codeservice.testCase.service.TestCaseService;
+import com.beacon.codeservice.testCase.service.helper.HelperTestCaseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,16 +28,16 @@ public class ImplTestcaseService implements TestCaseService {
     private final TestCaseRepo testCaseRepo;
     private final ProblemRepo problemRepo;
     private final TestCaseMapper testCaseMapper;
+    private final HelperTestCaseService helper;
 
     @Transactional
     @Override
-    public TestCaseResDto createTestCaseService(Long problemId, TestReqDto testReqDto) {
+    public boolean createTestCaseService(Long problemId, List<TestReqDto> testReqDto) {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
-        TestCase testCase = testCaseMapper.mapTestcaseDtoToTestCaseEntity(testReqDto.input(),testReqDto.expectedOutput(),problem);
-        if( testReqDto.testCaseVisibility()== TestCaseVisibility.EXAMPLE && TestCaseVisibilityValidation(problemId, String.valueOf(testReqDto.testCaseVisibility())))
-            throw new TestCaseVisibilityTypeOutOfBound("This problem already have 3 Example type testcases");
-        testCase.setVisibility(testReqDto.testCaseVisibility());
-        return testCaseMapper.mapTestEntityToTestCaseResDto(testCaseRepo.save(testCase));
+        List<TestCase> testCase = testReqDto.stream().map(
+                res->testCaseMapper.mapTestcaseDtoToTestCaseWithVisibilityEntity(res.input(),res.expectedOutput(),res.testCaseVisibility(),problem)).toList();
+        List<TestCase> testCases = testCaseRepo.saveAll(testCase);
+        return !testCase.isEmpty();
     }
 
     @Override
@@ -62,7 +63,7 @@ public class ImplTestcaseService implements TestCaseService {
         testCase.setExpectedOutput(testReqDto.expectedOutput());
         testCase.setInput(testReqDto.input());
         if( testCase.getVisibility()!=testReqDto.testCaseVisibility() && testReqDto.testCaseVisibility()== TestCaseVisibility.EXAMPLE
-                && TestCaseVisibilityValidation(testCase.getProblem().getId(), String.valueOf(testReqDto.testCaseVisibility())))
+                && helper.TestCaseVisibilityValidation(testCase.getProblem().getId(),testReqDto.testCaseVisibility()))
             throw new TestCaseVisibilityTypeOutOfBound("This problem already have 3 Example type testcases");
         testCase.setVisibility(testReqDto.testCaseVisibility());
         return true;
@@ -74,8 +75,4 @@ public class ImplTestcaseService implements TestCaseService {
         return testCaseRepo.deleteTestCaseById(testcaseId);
     }
 
-    private boolean TestCaseVisibilityValidation(Long problemId, String visibility){
-        int count = testCaseRepo.testVisibilityCount(problemId, visibility);
-        return count >= 3;
-    }
 }

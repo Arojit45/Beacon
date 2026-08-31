@@ -5,6 +5,7 @@ import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.service.TestCaseService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,14 +22,14 @@ public class TestCaseController {
     private final TestCaseService itestCaseService;
 
     @PostMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> createTestcase(@PathVariable @Valid @NotBlank(message = "problemId is never be empty") Long problemId, @RequestBody @Valid TestReqDto testReqDto){
-        TestCaseResDto testCaseResDto = itestCaseService.createTestCaseService(problemId,testReqDto);
-        if(testCaseResDto.testCaseId()==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(testCaseResDto);
+    public ResponseEntity<?> createTestcase(@PathVariable @Valid @NotNull(message = "problemId is never be empty") Long problemId, @RequestBody List< TestReqDto> testReqDto){
+        boolean testCaseResDto = itestCaseService.createTestCaseService(problemId,testReqDto);
+        if(!testCaseResDto) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(true +"Created Sucessfully");
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> getTestcasesForAdmin(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
+    public ResponseEntity<?> getTestcasesForAdmin(@PathVariable @NotNull(message = "problemId is never be empty") Long problemId){
         List<TestCaseResDto> testCases = itestCaseService.getAllTestcaseOfProblem(problemId);
         if(testCases.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(testCases);

@@ -33,6 +33,6 @@ public class TestCase extends BaseEntity {
     private String expectedOutput;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false)
     private TestCaseVisibility visibility;
 }
