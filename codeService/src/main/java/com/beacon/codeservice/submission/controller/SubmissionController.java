@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,9 +19,9 @@ public class SubmissionController {
     private final ISubmissionService iSubmissionService;
 
     @PostMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto, Authentication authentication){
-        Long UserId = Long.valueOf(authentication.getName());
-        SubmissionExecuteResDto submissionExecuteResDto = iSubmissionService.createSubmission(UserId,submissionReqDto);
+    public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto, Long userId){
+//        Long UserId = Long.valueOf(authentication.getName());
+        SubmissionExecuteResDto submissionExecuteResDto = iSubmissionService.createSubmission(userId,submissionReqDto);
         if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(submissionExecuteResDto);
     }
@@ -48,9 +47,9 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
     }
     @PostMapping(value = "/run",version = "1.0")
-    public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto, Authentication authentication){
-        Long UserId = Long.valueOf(authentication.getName());
-        RunResultResDto runResultResDto = iSubmissionService.runSubmission(UserId,runReqDto);
+    public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto,Long userId){
+//        Long UserId = Long.valueOf(authentication.getName());
+        RunResultResDto runResultResDto = iSubmissionService.runSubmission(userId,runReqDto);
         if(runResultResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(runResultResDto);
     }

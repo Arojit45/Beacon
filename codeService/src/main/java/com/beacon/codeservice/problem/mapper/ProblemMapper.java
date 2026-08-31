@@ -12,6 +12,7 @@ public class ProblemMapper {
         problem1.setTitle(problemReqDto.title());
         problem1.setDescription(problemReqDto.description());
         problem1.setTopic(problemReqDto.topic());
+        problem1.setDifficulty(problemReqDto.difficulty());
         problem1.setConstraints(problemReqDto.constrain());
         problem1.setMemoryLimit(problemReqDto.memoryLimit());
         problem1.setTimeLimit(problemReqDto.timeLimit());

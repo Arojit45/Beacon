@@ -15,7 +15,6 @@ public record ProblemReqDto(
                          String description,
                          @NotBlank(message = "topic never be empty")
                          String topic,
-                         @NotBlank(message = "difficulty never be empty")
                          @Enumerated(EnumType.STRING)
                          Difficulty difficulty,
                          List<@NotBlank(message = "constrain cannot be blank") String> constrain,

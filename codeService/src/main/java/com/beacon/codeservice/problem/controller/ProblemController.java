@@ -64,8 +64,8 @@ public class ProblemController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not able to Update");
     }
 
-    @DeleteMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> problemDelete(@RequestParam @NotNull(message = "problem id never be null")
+    @DeleteMapping(value = "/{problemId}",version = "1.0")
+    public ResponseEntity<?> problemDelete(@PathVariable @NotNull(message = "problem id never be null")
                                                Long problemId){
         boolean problem =  problemService.problemIsDeleted(problemId);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is deleted");

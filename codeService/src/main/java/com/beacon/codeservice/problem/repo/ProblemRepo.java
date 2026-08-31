@@ -11,5 +11,5 @@ import java.util.Optional;
 @Repository
 public interface ProblemRepo extends JpaRepository<Problem,Long>, JpaSpecificationExecutor<Problem> {
     Problem findByTitle(String title);
-    boolean deleteProblemById(Long problemId);
+
 }

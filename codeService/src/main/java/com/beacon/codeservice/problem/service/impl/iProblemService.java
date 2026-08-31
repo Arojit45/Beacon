@@ -17,6 +17,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -24,10 +26,11 @@ public class iProblemService implements ProblemService {
     private final ProblemRepo problemRepo;
     private final ProblemMapper problemMapper;
 
+    @Transactional
     @Override
     public ProblemResDto createService(ProblemReqDto problemReqDto) {
         Problem problem = problemRepo.findByTitle(problemReqDto.title());
-        if(problem.getId()!=null) throw new AlreadyProblemExist("These title already exist");
+        if(problem!=null) throw new AlreadyProblemExist("These title already exist");
         Problem problem1 = problemMapper.DtoToEntityMapper(problemReqDto);
         return problemMapper.EntityToDtoMapper(problemRepo.save(problem1));
     }
@@ -53,11 +56,15 @@ public class iProblemService implements ProblemService {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         if(problem.getTitle()!=null){
             Problem problem1 = problemRepo.findByTitle(problemReqDto.title());
-            if(problem1.getId()!=null) throw new AlreadyProblemExist("Problem Exist With These Title");
+            if(problem1!=null && !Objects.equals(problem1.getId(),
+                    problem.getId()) && problem1.getTitle().
+                    equalsIgnoreCase(problem.getTitle()))
+                throw new AlreadyProblemExist("Problem Exist With This Title");
         }
         problem.setTitle(problemReqDto.title());
         problem.setDescription(problemReqDto.description());
         problem.setTopic(problemReqDto.topic());
+        problem.setDifficulty(problemReqDto.difficulty());
         problem.setConstraints(problemReqDto.constrain());
         problem.setMemoryLimit(problemReqDto.memoryLimit());
         problem.setTimeLimit(problemReqDto.timeLimit());
@@ -67,7 +74,9 @@ public class iProblemService implements ProblemService {
     @Transactional
     @Override
     public boolean problemIsDeleted(Long problemId) {
-        return  problemRepo.deleteProblemById(problemId);
+        System.out.println(problemId);
+        problemRepo.deleteById(problemId);
+        return true;
     }
 
     private int AcceptanceRate(){
