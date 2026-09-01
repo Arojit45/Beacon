@@ -10,6 +10,6 @@ public interface TestCaseService {
     public List<TestCaseResDto> getAllTestcaseOfProblem(Long problemId);
     public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId);
     public boolean updateTestCase(Long testcaseId,TestReqDto testReqDto);
-    public boolean deleteTestCase(Long testcaseId);
+    public boolean deleteTestCase( Long problemid,Long testcaseId);
 
 }

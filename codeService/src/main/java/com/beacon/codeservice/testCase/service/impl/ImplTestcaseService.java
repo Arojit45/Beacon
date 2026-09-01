@@ -51,7 +51,7 @@ public class ImplTestcaseService implements TestCaseService {
     @Override
     public List<TestCaseResDto> getAllValidTestCaseForUser(Long problemId) {
         Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
-        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problemId, TestcaseConstent.TestVisibilityDefault);
+        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problemId, TestCaseVisibility.PRIVATE);
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("Tests Not Found of these testId");
         return testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).collect(Collectors.toList());
     }
@@ -71,8 +71,12 @@ public class ImplTestcaseService implements TestCaseService {
 
     @Transactional
     @Override
-    public boolean deleteTestCase(Long testcaseId) {
-        return testCaseRepo.deleteTestCaseById(testcaseId);
+    public boolean deleteTestCase(Long problemId,Long testcaseId) {
+        //First check the count of Example testcases;
+        int count = testCaseRepo.testVisibilityCount(problemId,TestCaseVisibility.EXAMPLE);
+        if(count>1) testCaseRepo.deleteTestCaseById(testcaseId);
+        else throw new RuntimeException("AtLeast 1 Example type visibility testcase Needed");
+        return true;
     }
 
 }

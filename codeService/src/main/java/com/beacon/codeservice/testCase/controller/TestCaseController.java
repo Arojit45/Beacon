@@ -36,23 +36,24 @@ public class TestCaseController {
     }
 
     @GetMapping(value = "/user/{problemId}",version = "1.0")
-    public ResponseEntity<?> getTestcasesForUser(@PathVariable @NotBlank(message = "problemId is never be empty") Long problemId){
-        List<TestCaseResDto> testCases = itestCaseService.getAllTestcaseOfProblem(problemId);
+    public ResponseEntity<?> getTestcasesForUser(@PathVariable @NotNull(message = "problemId is never be empty") Long problemId){
+        List<TestCaseResDto> testCases = itestCaseService.getAllValidTestCaseForUser(problemId);
         if(testCases.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(testCases);
     }
 
     @PutMapping(value = "/{testCaseId}",version = "1.0")
-    public ResponseEntity<?> updateTestCase(@PathVariable @NotBlank(message = "testCaseId is never be empty") Long testCaseId,@RequestBody TestReqDto testReqDto){
+    public ResponseEntity<?> updateTestCase(@PathVariable @NotNull(message = "testCaseId is never be empty") Long testCaseId,@RequestBody TestReqDto testReqDto){
         boolean isTestcaseUpdate = itestCaseService.updateTestCase(testCaseId,testReqDto);
-        if(isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("update is not successfull");
-        return ResponseEntity.status(HttpStatus.OK).body("Update is Successfull");
+        if(!isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Unsuccessfull");
+        return ResponseEntity.status(HttpStatus.OK).body("Update IS Sucessfull");
     }
 
-    @DeleteMapping(value = "/{testCaseId}",version = "1.0")
-    public ResponseEntity<?> deleteTestCase(@PathVariable @NotBlank(message = "testCaseId is never be empty") Long testCaseId){
-        boolean isTestcaseUpdate = itestCaseService.deleteTestCase(testCaseId);
-        if(isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("delete is not successfull");
-        return ResponseEntity.status(HttpStatus.OK).body("delete is Successfull");
+    @DeleteMapping(value = "/{problemId}/{testCaseId}",version = "1.0")
+    public ResponseEntity<?> deleteTestCase(@PathVariable @NotNull(message = "ProblemId Never be null") Long problemId
+            , @PathVariable @NotNull(message = "testCaseId is never be empty") Long testCaseId){
+        boolean isTestcaseUpdate = itestCaseService.deleteTestCase(problemId,testCaseId);
+        if(!isTestcaseUpdate) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("delete is not successfull");
+        return ResponseEntity.status(HttpStatus.OK).body("delete is Successfully");
     }
 }
