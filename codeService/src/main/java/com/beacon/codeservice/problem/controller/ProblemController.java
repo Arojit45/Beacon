@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProblemController {
     private final ProblemService problemService;
+    @Value("${build.version}")
+    private String buildVersion;
 
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> problemCreate(@RequestBody @Valid ProblemReqDto problemReqDto){
@@ -70,5 +73,9 @@ public class ProblemController {
         boolean problem =  problemService.problemIsDeleted(problemId);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is deleted");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("problem is Not able to deleted");
+    }
+    @GetMapping(value = "/checkProperties")
+    public ResponseEntity<?> check(){
+        return ResponseEntity.status(HttpStatus.OK).body(buildVersion);
     }
 }

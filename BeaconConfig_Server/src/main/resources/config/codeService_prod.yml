@@ -1,0 +1,9 @@
+build:
+  version: "1.0"
+codeService:
+  message: "Welcome To BeaconSpace"
+  ContactDetails:
+    name: "ArojitBro @Developer"
+    email: "Paularijit368@gmail.com"
+    onCallSupport:
+      - 6009335633

@@ -1,0 +1,23 @@
+server:
+  port: 8088
+  servlet:
+    context-path: "/api/config/"
+spring:
+  application:
+    name: "configServer"
+  profiles:
+    active: git
+  cloud:
+    config:
+      discovery:
+        enabled: true
+      server:
+        git:
+          uri: https://github.com/Arojit45/Beacon_Config.git
+          default-label: main
+          clone-on-start: true
+          force-pull: true
+          username: Arojit45
+          password: ${SSH_PASSWORD}
+encrypt:
+  key: ${ENCRYPT_PASSWORD}
