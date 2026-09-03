@@ -6,8 +6,6 @@ server:
 spring:
   application:
     name: "codeService"
-  profiles:
-    active: "prod"
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
     username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
@@ -30,5 +28,18 @@ spring:
 judge0:
   api:
     url: "http://localhost:2358/"
-
-
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true
+    refresh:
+      enable: true
+    fetch-registry: true
+    serviceUrl:
+      defaultZone: "http://localhost:8070/eureka/"
+logging:
+  level:
+    com.netflix.discovery: DEBUG
+    com.netflix.eureka: DEBUG
