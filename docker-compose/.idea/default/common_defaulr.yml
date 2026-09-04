@@ -1,0 +1,7 @@
+services:
+  network-deploy-service:
+    networks:
+      - BeaconNetwork
+networks:
+  BeaconNetwork:
+    driver: bridge

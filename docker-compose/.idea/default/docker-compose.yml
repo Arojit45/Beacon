@@ -20,6 +20,16 @@ services:
       - judge0.conf
     restart: always
 
+  keycloak:
+    container_name: Authserver
+    image: quay.io/keycloak/keycloak:25.0.5
+    ports:
+      - 9090:8080
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: password
+    command:
+      - 'start-dev'
   db:
     image: postgres:16.2
     env_file: judge0.conf
