@@ -1,5 +1,7 @@
 server:
   port: 8070
+  servlet:
+    context-path: "${SERVLET_CONTEXT_PATH:/beacon/api/v1}"
 
 eureka:
   instance:
@@ -8,7 +10,7 @@ eureka:
     register-with-eureka: false
     fetch-registry: false
     service-url:
-      defaultZone: "http://${eureka.instance.hostname}:${server.port}/beacon/api/v1/eureka"
+      defaultZone: "http://${eureka.instance.hostname}:${server.port}${server.servlet.context-path}/eureka"
   server:
     metrics:
       enabled: true

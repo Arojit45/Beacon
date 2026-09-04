@@ -1,0 +1,24 @@
+server:
+  port: 8071
+spring:
+  config:
+    import: "optional:configserver:http://localhost:8088/api/config/"
+  application:
+    name: BeaconGateway
+  cloud:
+    config:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true
+    refresh:
+      enable: true
+    fetch-registry: true
+    serviceUrl:
+      defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
