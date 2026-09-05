@@ -10,6 +10,25 @@ services:
       - judge0.conf
     restart: always
 
+  mysql:
+    image: mysql:8.0
+    container_name: keycloak-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: keycloak
+      MYSQL_USER: keycloak
+      MYSQL_PASSWORD: keycloakpassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - keycloak-net
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "keycloak", "-pkeycloakpassword" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   worker:
     image: judge0/judge0:latest
     command: ["./scripts/workers"]
@@ -21,15 +40,25 @@ services:
     restart: always
 
   keycloak:
-    container_name: Authserver
-    image: quay.io/keycloak/keycloak:25.0.5
-    ports:
-      - 9090:8080
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    restart: always
+    command: start-dev
     environment:
+      KC_DB: mysql
+      KC_DB_URL_HOST: keycloak-mysql
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloakpassword
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: password
-    command:
-      - 'start-dev'
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "9090:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - keycloak-net
   db:
     image: postgres:16.2
     env_file: judge0.conf
@@ -48,3 +77,6 @@ services:
 
 volumes:
   data:
+  mysql_data:
+networks:
+  keycloak-net:
