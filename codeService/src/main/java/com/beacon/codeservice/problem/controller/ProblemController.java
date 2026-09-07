@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.Authenticator;
 import java.util.List;
 
 @RestController
@@ -52,8 +53,8 @@ public class ProblemController {
 
     @GetMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")
-                                            Long problemId
-    ){
+                                            Long problemId, Authenticator authenticator
+                                        ){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);

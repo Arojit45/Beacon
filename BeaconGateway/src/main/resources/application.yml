@@ -44,7 +44,7 @@ eureka:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
 app:
   frontend-url: "http://localhost:5173/"
-logging:
-  level:
-    org.springframework.security: TRACE
-    org.springframework.security.oauth2: TRACE
+#logging:
+#  level:
+#    org.springframework.security: TRACE
+#    org.springframework.security.oauth2: TRACE
