@@ -13,9 +13,10 @@ public class RouteConfig {
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
        return   routeLocatorBuilder.routes()
                 .route(predicateSpec -> predicateSpec.
-                                path("/beacon/api/v1/codeService/**").
+                                path("/beacon/api/v1/code/**").
                                 filters(fn->fn.rewritePath(
-                                        "/beacon/api/v1/codeService/<?segment>.*","/${segment}")
+                                        "/beacon/api/v1/code/<?segment>.*","/${segment}")
+                                        .addRequestHeader("API-VERSION","1.0")
                                         .addRequestHeader("X-API-REQUEST_TIME",
                                                 String.valueOf(LocalDateTime.now()))
                                         .addResponseHeader("X-API-REQUEST_TIME",

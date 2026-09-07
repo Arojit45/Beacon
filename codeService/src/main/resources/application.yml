@@ -2,7 +2,7 @@
 server:
   port: 8080
   servlet:
-    context-path: "/code"
+    context-path: "/beacon/api/v1/code"
 spring:
   application:
     name: "CODESERVICE"

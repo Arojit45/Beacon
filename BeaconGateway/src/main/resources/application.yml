@@ -11,6 +11,26 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: "Beacon-Auth-Flow"
+            client-secret: "${KEYCLOAK_CLIENT_SECRET:Demo_ct7fzDIW4fRHwQFEpeZ5irPmiqxklELvFiB0OV1F}"
+            authorization-grant-type: authorization_code
+            redirect-uri: "http://localhost:8071/login/oauth2/code/keycloak"
+            scope:
+              - openid
+              - email
+              - profile
+        provider:
+          keycloak:
+            issuer-uri: "http://localhost:9090/realms/Beacon"
+      resourceserver:
+        jwt:
+          jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
 eureka:
   instance:
     hostname: localhost
@@ -22,3 +42,9 @@ eureka:
     fetch-registry: true
     serviceUrl:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
+app:
+  frontend-url: "http://localhost:5173/"
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2: TRACE
