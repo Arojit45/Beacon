@@ -1,5 +1,6 @@
 package com.beacon.beacongateway.security;
 
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -11,8 +12,8 @@ import java.util.stream.Collectors;
 public class JwtConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
     @Override
     public Collection<GrantedAuthority> convert(Jwt source) {
-        System.out.println("source......"+source);
-        Map<String, Object> realm_access = (Map<String, Object>) source.getClaims().get("realms_access");
+        Map<String, Object> realm_access = (Map<String, Object>) source.getClaims().get("realm_access");
+        System.out.println("realm Acess"+realm_access);
         if(realm_access==null||realm_access.isEmpty()){
             return new ArrayList<>();
         }

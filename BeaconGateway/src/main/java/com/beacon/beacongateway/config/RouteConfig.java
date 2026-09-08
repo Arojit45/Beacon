@@ -16,12 +16,15 @@ public class RouteConfig {
                                 path("/beacon/api/v1/code/**").
                                 filters(fn->fn.rewritePath(
                                         "/beacon/api/v1/code/<?segment>.*","/${segment}")
+                                        .tokenRelay()
                                         .addRequestHeader("API-VERSION","1.0")
                                         .addRequestHeader("X-API-REQUEST_TIME",
                                                 String.valueOf(LocalDateTime.now()))
                                         .addResponseHeader("X-API-REQUEST_TIME",
-                                        String.valueOf(LocalDateTime.now())))
-                                        .uri("lb://CODESERVICE")
+
+                                        String.valueOf(LocalDateTime.now()))
+                                )
+                        .uri("lb://CODESERVICE")
                 )
                .build();
     }
