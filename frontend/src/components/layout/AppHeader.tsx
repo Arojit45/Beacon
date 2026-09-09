@@ -1,5 +1,6 @@
-import { Bell, Crown, Flame, Search, ChevronDown, User } from 'lucide-react';
+import { Bell, Crown, Flame, Search, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { BeaconLogo } from '@/components/ui/BeaconLogo';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -16,7 +17,7 @@ export function AppHeader({ leftContent, showSearch = true }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isProblemsPage = location.pathname === '/';
+  const isProblemsPage = location.pathname === '/dashboard';
 
   return (
     <header className="h-14 flex items-center justify-between px-5 gap-4 border-b border-[#1f1f1f] bg-[#0f0f0f] flex-shrink-0 z-50">
@@ -24,12 +25,10 @@ export function AppHeader({ leftContent, showSearch = true }: AppHeaderProps) {
       <div className="flex items-center gap-3 min-w-0">
         {/* Logo */}
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/dashboard')}
           className="flex items-center gap-2 flex-shrink-0 group cursor-pointer"
         >
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center flex-shrink-0 group-hover:from-amber-300 group-hover:to-amber-500 transition-all duration-200">
-            <span className="text-black font-black text-xs select-none">B</span>
-          </div>
+          <BeaconLogo size={28} variant="gradient" />
           <span className="text-[#e8e8e8] font-bold text-base tracking-tight hidden sm:block select-none">
             beacon
           </span>

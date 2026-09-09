@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 public class RouteConfig {
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
+        System.out.println("RouteLocator");
        return   routeLocatorBuilder.routes()
                 .route(predicateSpec -> predicateSpec.
                                 path("/beacon/api/v1/code/**").

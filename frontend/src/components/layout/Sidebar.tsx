@@ -24,7 +24,7 @@ interface NavItem {
 }
 
 const TOP_NAV_ITEMS: NavItem[] = [
-  { id: 'problems',    label: 'Problems',      icon: <Code2        size={18} />, path: '/' },
+  { id: 'problems',    label: 'Problems',      icon: <Code2        size={18} />, path: '/dashboard' },
   { id: 'playground',  label: 'Playground',    icon: <Gamepad2     size={18} />, path: '/playground' },
   { id: 'contests',    label: 'Contests',      icon: <Trophy       size={18} />, path: '/contests' },
   { id: 'discuss',     label: 'Discuss',       icon: <MessageSquare size={18}/>, path: '/discuss' },
@@ -56,7 +56,7 @@ export function Sidebar({ activeItem }: SidebarProps) {
   const currentPath = location.pathname;
   const resolvedActive = activeItem ?? (
     [...TOP_NAV_ITEMS, ...STUDY_NAV_ITEMS, ...BOTTOM_NAV_ITEMS]
-      .find(i => i.path && (i.path === currentPath || (i.path !== '/' && currentPath.startsWith(i.path))))
+      .find(i => i.path && (i.path === currentPath || currentPath.startsWith(i.path + '/')))
       ?.id ?? 'problems'
   );
 

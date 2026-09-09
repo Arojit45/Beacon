@@ -28,9 +28,6 @@ spring:
         provider:
           keycloak:
             issuer-uri: "http://localhost:9090/realms/Beacon"
-      resourceserver:
-        jwt:
-          jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
 eureka:
   instance:
     hostname: localhost
@@ -44,7 +41,7 @@ eureka:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
 app:
   frontend-url: "http://localhost:5173/"
-#logging:
-#  level:
-#    org.springframework.security: TRACE
-#    org.springframework.security.oauth2: TRACE
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2: TRACE
