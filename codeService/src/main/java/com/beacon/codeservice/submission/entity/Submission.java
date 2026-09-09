@@ -22,8 +22,8 @@ public class Submission extends BaseEntity {
     private Long id;
 
     // User who submitted the code
-    @Column(name = "user_id")
-    private Long user;
+    @Column(name = "user_email")
+    private String user;
 
     // Problem for which the code was submitted
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

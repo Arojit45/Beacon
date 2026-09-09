@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public record SubmissionResDto(
         Long id,
-        Long user,
+        String user,
         Problem problem,
         String lang,
         String sourceCode,

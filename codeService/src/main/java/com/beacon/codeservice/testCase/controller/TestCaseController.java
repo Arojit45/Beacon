@@ -1,5 +1,6 @@
 package com.beacon.codeservice.testCase.controller;
 
+import com.beacon.codeservice.security.CurrentUserProvider;
 import com.beacon.codeservice.testCase.dto.TestCaseResDto;
 import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.service.TestCaseService;
@@ -9,6 +10,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +24,7 @@ import java.util.List;
 @Validated
 public class TestCaseController {
     private final TestCaseService itestCaseService;
+    private final CurrentUserProvider currentUserProvider;
 
     @PostMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> createTestcase(@PathVariable @Valid @NotNull(message = "problemId is never be empty") Long problemId, @RequestBody List< TestReqDto> testReqDto){

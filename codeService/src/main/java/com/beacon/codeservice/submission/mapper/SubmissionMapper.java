@@ -20,7 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubmissionMapper {
     private final ProblemRepo problemRepo;
-    public Submission mapToSubmissionEntity(String sourceCode,String language,Long userId,Problem problem){
+    public Submission mapToSubmissionEntity(String sourceCode,String language,String userId,Problem problem){
         Submission submission = new Submission();
         submission.setUser(userId);
         submission.setLang(language);

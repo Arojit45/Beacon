@@ -47,13 +47,13 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional
     @Override
-    public SubmissionExecuteResDto createSubmission(Long userid, SubmissionReqDto submissionReqDto) {
+    public SubmissionExecuteResDto createSubmission(String user_email, SubmissionReqDto submissionReqDto) {
         //validation
         validationService.isValid(submissionReqDto.ProblemId(),submissionReqDto.language());
         //create submission
         Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
-        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), userid,problem);
+        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), user_email,problem);
         Submission savedSubmission =  submissionRepo.save(submission);
         // Execution req Prepare
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
@@ -90,8 +90,8 @@ public class ImplSubmissionService implements ISubmissionService {
     }
 
     @Override
-    public List<SubmissionUserProfileView> getAllSubmission(Long userId) {
-        List<Submission> submissions = submissionRepo.findSubmissionByUser(userId);
+    public List<SubmissionUserProfileView> getAllSubmission(String user_email) {
+        List<Submission> submissions = submissionRepo.findSubmissionByUser(user_email);
         return submissions.stream().map(res->submissionMapper
                 .mapToSubmissionUserProfileView(res.getProblem().getTitle(),res.getSubmittedAt())).toList();
     }
@@ -104,13 +104,13 @@ public class ImplSubmissionService implements ISubmissionService {
     }
 
     @Override
-    public RunResultResDto runSubmission(Long userId, RunReqDto runReqDto) {
+    public RunResultResDto runSubmission(String user_email, RunReqDto runReqDto) {
         //validation
         validationService.isValid(runReqDto.ProblemId(),runReqDto.language());
         Problem problem = problemRepo.findById(runReqDto.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
         Submission submission = submissionMapper.mapToSubmissionEntity(runReqDto.sourceCode(),
-                runReqDto.language(), userId,problem);
+                runReqDto.language(), user_email,problem);
         List<TestCase> testCaseList = new ArrayList<>();
         if(runReqDto.testCases().isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
         //converting runReqTestcaseDto into testCaseEntity

@@ -24,6 +24,11 @@ spring:
         header: API-VERSION
   config:
     import: "optional:configserver:http://localhost:8088/api/config/"
+  security:
+    oauth2:
+     resourceserver:
+       jwt:
+         jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
 
 judge0:
   api:
