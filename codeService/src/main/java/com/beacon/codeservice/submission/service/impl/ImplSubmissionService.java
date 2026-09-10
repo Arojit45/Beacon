@@ -65,7 +65,6 @@ public class ImplSubmissionService implements ISubmissionService {
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
-        log.debug(executionResult+"Execution result........");
         //Create SubmissionTestResult
         //save SubmissionTestResultRepo
         executionResult.forEach(judgeSubmissionsResDto -> {

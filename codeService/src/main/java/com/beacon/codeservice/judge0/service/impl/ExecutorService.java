@@ -9,10 +9,12 @@ import com.beacon.codeservice.submission.dto.ExecutionReqDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,19 +27,25 @@ public class ExecutorService implements IExecutorService {
     private final Judge0Config judge0Config;
     private final JudgeOMapper judgeOMapper;
     private final RestClient restClient;
+    @Value("${judge0.api.url}")
+    private String baseUrl;
 
     @Override
     public List<JudgeSubmissionsResDto> executeCode(List<ExecutorReqDto> executorReqDtoList){
-        List<JudgeReqDto> judgeReqList = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList);
+        ObjectMapper objectMapper = new ObjectMapper();
+        //change the List into Json format
+        List<JudgeReqDto> judgeReqDtos = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList);
+        String judgeReqList = objectMapper.writeValueAsString(new SubmissionFormatReqDto(judgeReqDtos));
         List<TestCase> testCases = executorReqDtoList.stream().map(ExecutorReqDto::testCase).toList();
         //submit code
+        System.out.println(judgeReqList);
         List<JudgeResDto> submissionsResDtoList = restClient.post()
-                .uri("${/submissions/batch{?base64_encoded}}")
+                .uri("http://localhost:2358/submissions/batch?base64_encoded=true")
+                .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
-        assert submissionsResDtoList != null;
-        System.out.println(submissionsResDtoList.isEmpty());
+        System.out.println(submissionsResDtoList); ---->>>>>>>>> check from here
         //Collecting Token
         List<JudgeResDto> judgeResDtoList = new ArrayList<>();
         if(submissionsResDtoList!=null) {

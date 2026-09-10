@@ -32,7 +32,7 @@ spring:
 
 judge0:
   api:
-    url: "http://localhost:2358/"
+    url: "http://localhost:2358"
 eureka:
   instance:
     hostname: localhost

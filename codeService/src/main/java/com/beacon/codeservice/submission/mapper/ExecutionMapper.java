@@ -11,18 +11,11 @@ import java.util.List;
 
 @Component
 public class ExecutionMapper {
-
     public List<ExecutorReqDto> mapToExecutionReq(Submission submission, List<TestCase> testCases){
-        List<ExecutorReqDto> list = new ArrayList<>();
-        testCases.stream().map(testCase -> {
-            list.add(new ExecutorReqDto(
-                    submission.getSourceCode(),
-                    submission.getLang(),
-                    testCase
-            ));
-            return list;
-        });
-        list.forEach(System.out::println);
-        return list;
+        return testCases.stream().map(test->
+            new ExecutorReqDto(submission.getSourceCode()
+                    ,submission.getLang()
+                    ,test)
+        ).toList();
     }
 }
