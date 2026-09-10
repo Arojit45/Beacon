@@ -11,6 +11,7 @@ import java.util.List;
 
 @Component
 public class ExecutionMapper {
+
     public List<ExecutorReqDto> mapToExecutionReq(Submission submission, List<TestCase> testCases){
         List<ExecutorReqDto> list = new ArrayList<>();
         testCases.stream().map(testCase -> {
@@ -21,6 +22,7 @@ public class ExecutionMapper {
             ));
             return list;
         });
+        list.forEach(System.out::println);
         return list;
     }
 }

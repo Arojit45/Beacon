@@ -10,7 +10,6 @@ public record ExecutorReqDto(
         String source_code,
         @NotBlank(message = "Language Never be Blank")
         String language,
-        @NotBlank(message = "TestCase Never be Blank")
         TestCase testCase
 ) {
 }

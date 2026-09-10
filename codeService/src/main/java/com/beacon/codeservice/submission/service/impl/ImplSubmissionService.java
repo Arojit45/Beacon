@@ -23,6 +23,8 @@ import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class ImplSubmissionService implements ISubmissionService {
     private final ValidationService validationService;
     private final SubmissionRepo submissionRepo;
@@ -62,6 +65,7 @@ public class ImplSubmissionService implements ISubmissionService {
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
+        log.debug(executionResult+"Execution result........");
         //Create SubmissionTestResult
         //save SubmissionTestResultRepo
         executionResult.forEach(judgeSubmissionsResDto -> {

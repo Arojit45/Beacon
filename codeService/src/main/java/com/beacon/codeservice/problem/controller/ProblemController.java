@@ -52,9 +52,7 @@ public class ProblemController {
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")
-                                            Long problemId, Authenticator authenticator
-                                        ){
+    public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);

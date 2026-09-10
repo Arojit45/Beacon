@@ -15,18 +15,7 @@ import java.util.stream.Collectors;
 public class JudgeOMapper {
     public List<JudgeReqDto> mapToJudgeReqDtos(List<ExecutorReqDto> executorReqDtoList){
         return executorReqDtoList.stream().map(executorReqDto->{
-            int LANG_ID = 0;
-            if(Objects.equals(executorReqDto.language(), "JAVA")) LANG_ID = ApplicationConstant.LANGUAGE_JAVA_ID;
-            else if(Objects.equals(executorReqDto.language(), "C")) LANG_ID = ApplicationConstant.LANGUAGE_C_ID;
-            else if(Objects.equals(executorReqDto.language(), "CPP")) LANG_ID = ApplicationConstant.LANGUAGE_CPP_ID;
-            else if(Objects.equals(executorReqDto.language(), "PYTHON")) LANG_ID = ApplicationConstant.LANGUAGE_PYTHON_ID;
-            else if(Objects.equals(executorReqDto.language(), "JAVASCRIPT")) LANG_ID=ApplicationConstant.LANGUAGE_JAVASCRIPT_ID;
-            else if(Objects.equals(executorReqDto.language(), "ASSEMBLY"))LANG_ID = ApplicationConstant.LANGUAGE_ASSEMBLY_ID;
-            if(LANG_ID==0) try {
-                throw new IllegalAccessException("UnSupported Language"+executorReqDto.language());
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
+            int LANG_ID = getLangId(executorReqDto);
             String ExpectedOutput=executorReqDto.testCase().getExpectedOutput();
             String encodedExpectedOutput = ExpectedOutput==null?null
                     :Base64.getEncoder().
@@ -40,6 +29,23 @@ public class JudgeOMapper {
                     executorReqDto.testCase().getProblem().getMemoryLimit());
         }).toList();
     }
+
+    private static int getLangId(ExecutorReqDto executorReqDto) {
+        int LANG_ID = 0;
+        if(Objects.equals(executorReqDto.language(), "JAVA")) LANG_ID = ApplicationConstant.LANGUAGE_JAVA_ID;
+        else if(Objects.equals(executorReqDto.language(), "C")) LANG_ID = ApplicationConstant.LANGUAGE_C_ID;
+        else if(Objects.equals(executorReqDto.language(), "CPP")) LANG_ID = ApplicationConstant.LANGUAGE_CPP_ID;
+        else if(Objects.equals(executorReqDto.language(), "PYTHON")) LANG_ID = ApplicationConstant.LANGUAGE_PYTHON_ID;
+        else if(Objects.equals(executorReqDto.language(), "JAVASCRIPT")) LANG_ID=ApplicationConstant.LANGUAGE_JAVASCRIPT_ID;
+        else if(Objects.equals(executorReqDto.language(), "ASSEMBLY"))LANG_ID = ApplicationConstant.LANGUAGE_ASSEMBLY_ID;
+        if(LANG_ID==0) try {
+            throw new IllegalAccessException("UnSupported Language"+ executorReqDto.language());
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        return LANG_ID;
+    }
+
     public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList, List<TestCase> testCases) {
         List<JudgeSubmissionsResDto> judgeSubmissionsResDtos = judgeTokenResDtoList.stream().map(res -> {
             JudgeSubmissionsResDto judgeSubmissionsResDto = new JudgeSubmissionsResDto();

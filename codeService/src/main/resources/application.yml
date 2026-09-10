@@ -46,5 +46,6 @@ eureka:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
 logging:
   level:
-    com.netflix.discovery: DEBUG
-    com.netflix.eureka: DEBUG
+    org.springframework.transaction: DEBUG
+    org.springframework.orm.jpa: DEBUG
+    org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG

@@ -4,6 +4,7 @@ import com.beacon.codeservice.audit.BaseEntity;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import jakarta.persistence.*;
+import jakarta.ws.rs.DefaultValue;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -33,8 +34,7 @@ public class Submission extends BaseEntity {
     @Column(nullable = false, length = 30)
     private String lang;
 
-    @Lob
-    @Column(name = "source_code", nullable = false)
+    @Column(name = "source_code", nullable = false,columnDefinition = "TEXT")
     private String sourceCode;
 
     @Enumerated(EnumType.STRING)
@@ -50,8 +50,4 @@ public class Submission extends BaseEntity {
     @Column(name = "submitted_at", nullable = false)
     private LocalDateTime submittedAt;
 
-    @PrePersist
-    protected void onCreate() {
-        submittedAt = LocalDateTime.now();
-    }
 }

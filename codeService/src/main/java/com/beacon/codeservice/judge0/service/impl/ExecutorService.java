@@ -25,7 +25,9 @@ public class ExecutorService implements IExecutorService {
     private final Judge0Config judge0Config;
     private final JudgeOMapper judgeOMapper;
     private final RestClient restClient;
-    public List<JudgeSubmissionsResDto> executeCode(@Valid List<ExecutorReqDto> executorReqDtoList){
+
+    @Override
+    public List<JudgeSubmissionsResDto> executeCode(List<ExecutorReqDto> executorReqDtoList){
         List<JudgeReqDto> judgeReqList = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList);
         List<TestCase> testCases = executorReqDtoList.stream().map(ExecutorReqDto::testCase).toList();
         //submit code
@@ -34,6 +36,8 @@ public class ExecutorService implements IExecutorService {
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
+        assert submissionsResDtoList != null;
+        System.out.println(submissionsResDtoList.isEmpty());
         //Collecting Token
         List<JudgeResDto> judgeResDtoList = new ArrayList<>();
         if(submissionsResDtoList!=null) {

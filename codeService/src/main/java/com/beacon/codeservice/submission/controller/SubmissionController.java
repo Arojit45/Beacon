@@ -22,6 +22,7 @@ public class SubmissionController {
 
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto){
+        System.out.println(submissionReqDto.language());
         SubmissionExecuteResDto submissionExecuteResDto = iSubmissionService.createSubmission(currentUserProvider.getCurrentUser().email(),submissionReqDto);
         if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(submissionExecuteResDto);
