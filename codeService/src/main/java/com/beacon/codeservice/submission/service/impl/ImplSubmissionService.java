@@ -63,6 +63,7 @@ public class ImplSubmissionService implements ISubmissionService {
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
+
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //Create SubmissionTestResult
