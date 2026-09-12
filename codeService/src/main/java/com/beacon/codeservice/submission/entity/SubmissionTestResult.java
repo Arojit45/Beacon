@@ -22,7 +22,7 @@ public class SubmissionTestResult {
 
     // Submission to which this test result belongs
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "submission_id", nullable = false)
+    @JoinColumn(name = "submission", nullable = false)
     private Submission submission;
 
     // Test case executed
@@ -31,8 +31,8 @@ public class SubmissionTestResult {
     private TestCase testCase;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private SubmissionStatus status;
+    @Column(name = "status", length = 30)
+    private SubmissionTestResult_Status status;
 
     @Lob
     @Column(name = "actual_output")
@@ -43,4 +43,7 @@ public class SubmissionTestResult {
 
     @Column(name = "memory_used")
     private Long memoryUsed;
+
+    @Column(name = "execution_token")
+    private String token;
 }

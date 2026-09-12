@@ -6,7 +6,7 @@ import com.beacon.codeservice.testCase.dto.TestReqDto;
 import java.util.List;
 
 public interface ISubmissionService {
-    public SubmissionExecuteResDto createSubmission(String user_email, SubmissionReqDto submissionReqDto);
+    public Long createSubmission(String user_email, SubmissionReqDto submissionReqDto);
     public SubmissionResDto getSubmission(Long submissionId);
     public List<SubmissionUserProfileView> getAllSubmission(String user_email);
     public List<SubmissionResDto> getAllSubmissionOfProblem(Long problemId);

@@ -1,9 +1,11 @@
 package com.beacon.codeservice.submission.mapper;
 
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
+import com.beacon.codeservice.judge0.dto.JudgeTokenResDto;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
+import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
@@ -36,7 +38,7 @@ public class SubmissionMapper {
         SubmissionTestResult submissionTestResult = new SubmissionTestResult();
         submissionTestResult.setSubmission(submission);
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
-        submissionTestResult.setStatus(SubmissionStatus.valueOf(judgeSubmissionsResDto.getStatus().description()));
+        submissionTestResult.setStatus(setStus(String.valueOf(SubmissionStatus.valueOf(judgeSubmissionsResDto.getStatus().description()))));
         submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
         submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
@@ -84,5 +86,24 @@ public class SubmissionMapper {
     public SubmissionUserProfileView mapToSubmissionUserProfileView(String title,LocalDateTime submissionAt){
         Long submissionDaysPass = Duration.between(submissionAt,LocalDateTime.now()).toDays();
         return new SubmissionUserProfileView(title,submissionDaysPass);
+    }
+
+    public SubmissionTestResult_Status setStus(String description) {
+        if (description.equals("PENDING")) return SubmissionTestResult_Status.PENDING;
+        else if (description.equals("WRONG_ANSWER"))
+            return SubmissionTestResult_Status.WRONG_ANSWER;
+        else if (description.equals("COMPILATION_ERROR"))
+            return SubmissionTestResult_Status.COMPILATION_ERROR;
+        else if (description.equals("RUNTIME_ERROR"))
+            return SubmissionTestResult_Status.RUNTIME_ERROR;
+        else if (description.equals("TIME_LIMIT_EXCEEDED"))
+            return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
+        else if (description.equals("MEMORY_LIMIT_EXCEEDED"))
+            return SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
+        else if (description.equals("ACCEPTED"))
+            return SubmissionTestResult_Status.ACCEPTED;
+        else if (description.equals("EXECUTED"))
+            return SubmissionTestResult_Status.EXECUTED;
+        else return SubmissionTestResult_Status.RUNNING;
     }
 }

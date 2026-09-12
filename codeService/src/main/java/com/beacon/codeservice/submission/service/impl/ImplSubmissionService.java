@@ -50,7 +50,7 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional
     @Override
-    public SubmissionExecuteResDto createSubmission(String user_email, SubmissionReqDto submissionReqDto) {
+    public Long createSubmission(String user_email, SubmissionReqDto submissionReqDto) {
         //validation
         validationService.isValid(submissionReqDto.ProblemId(),submissionReqDto.language());
         //create submission
@@ -72,18 +72,7 @@ public class ImplSubmissionService implements ISubmissionService {
             submissionTestResultRepo.save(submissionMapper
                     .mapToSubmissionTestResultEntity(judgeSubmissionsResDto,savedSubmission));
         });
-        //Take Final Verdict From DecisionMaker
-        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
-        //update submission status
-        if(finalStatus.status().toString().equals(SubmissionStatus
-                .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);
-        else if(finalStatus.status().toString().equals(SubmissionStatus
-                .REJECTED.toString())) savedSubmission.setStatus(SubmissionStatus.REJECTED);
-
-        //Return the Submission Response
-        SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
-                mapToSubmissionResultMetaDto(executionResult,finalStatus);
-        return submissionMapper.mapToSubmissionResDto(savedSubmission,submissionResultMetaDTo);
+       return savedSubmission.getId();
     }
 
     @Override

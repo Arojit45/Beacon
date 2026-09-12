@@ -1,4 +1,4 @@
 package com.beacon.codeservice.judge0.dto;
 
-public record JudgeSubmissionStatus(int id, String description) {
+public record JudgeSubmissionStatus(Integer id, String description) {
 }

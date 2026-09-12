@@ -14,7 +14,7 @@ export default function App() {
         <Route path="/dashboard" element={<ProblemsPage />} />
 
         {/* Workspace / code editor for a specific problem */}
-        <Route path="/problems/:problemId" element={<WorkspacePage />} />
+        <Route path="/codespace" element={<WorkspacePage />} />
 
         {/* Fallback: redirect unknown routes to landing */}
         <Route path="*" element={<Navigate to="/" replace />} />
