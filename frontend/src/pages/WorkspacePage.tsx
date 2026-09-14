@@ -7,6 +7,8 @@ import { EditorPanel } from '@/features/workspace/components/EditorPanel/EditorP
 import { TestPanel } from '@/features/workspace/components/TestPanel/TestPanel';
 import { useWorkspace } from '@/features/workspace/hooks/useWorkspace';
 import { MOCK_PROBLEMS } from '@/features/problems/data/mockProblems';
+import { useAITeacher } from '@/features/ai-teacher/hooks/useAITeacher';
+import { AITeacherFloatingWindow } from '@/features/ai-teacher/components/AITeacherFloatingWindow';
 
 export function WorkspacePage() {
   const { problemId } = useParams<{ problemId: string }>();
@@ -21,6 +23,23 @@ export function WorkspacePage() {
   const handlePrev = () => { if (prevProblem) navigate(`/problems/${prevProblem.problemId}`); };
   const handleNext = () => { if (nextProblem) navigate(`/problems/${nextProblem.problemId}`); };
 
+  // ── AI Teacher ──────────────────────────────────────────────────────────────
+  const { state: teacherState, actions: teacherActions } = useAITeacher({
+    problem: state.problem,
+    code: state.code,
+    language: state.language,
+    submissionResult: state.submissionResult,
+  });
+
+  const handleAskTeacher = useCallback(() => {
+    if (teacherState.isOpen) {
+      teacherActions.close();
+    } else {
+      teacherActions.open();
+    }
+  }, [teacherState.isOpen, teacherActions]);
+
+  // ── Panel resizing ──────────────────────────────────────────────────────────
   // Horizontal split: leftWidth as % of total workspace width (default 50%)
   const [leftWidth, setLeftWidth] = useState(50);
   // Vertical split on right column: editorHeight as % (default 60%)
@@ -115,10 +134,12 @@ export function WorkspacePage() {
               isSaved={state.isSaved}
               isRunning={state.isRunning}
               isSubmitting={state.isSubmitting}
+              isTeacherOpen={teacherState.isOpen}
               onCodeChange={actions.setCode}
               onLanguageChange={actions.setLanguage}
               onRun={actions.runCode}
               onSubmit={actions.submitCode}
+              onAskTeacher={handleAskTeacher}
             />
           </div>
 
@@ -144,6 +165,14 @@ export function WorkspacePage() {
           </div>
         </div>
       </div>
+
+      {/* ── AI Teacher floating window (portal into body) ── */}
+      <AITeacherFloatingWindow
+        state={teacherState}
+        actions={teacherActions}
+        problemTitle={state.problem.title}
+        language={state.language.label}
+      />
     </div>
   );
 }

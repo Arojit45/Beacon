@@ -38,7 +38,7 @@ public class SubmissionMapper {
         SubmissionTestResult submissionTestResult = new SubmissionTestResult();
         submissionTestResult.setSubmission(submission);
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
-        submissionTestResult.setStatus(setStus(String.valueOf(SubmissionStatus.valueOf(judgeSubmissionsResDto.getStatus().description()))));
+        submissionTestResult.setStatus(setStaus(String.valueOf(submission.getStatus()))); ///because submission also have PENDING status
         submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
         submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
@@ -54,12 +54,12 @@ public class SubmissionMapper {
                 submission.getSubmittedAt()
                 );
     }
-    public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<JudgeSubmissionsResDto> judgeSubmissionsResDtos,DecisionResultDto dto){
-        Integer executionTime = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_time).max(Integer::compare).orElseThrow();
-        Integer memoryUsed = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getExecution_memory).max(Integer::compareTo).orElseThrow();
-        List<TestCase> testCase = judgeSubmissionsResDtos.stream().map(JudgeSubmissionsResDto::getTestcase).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
+    public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<SubmissionTestResult> submissionTestResults,DecisionResultDto dto){
+        Long executionTime = submissionTestResults.stream().map(SubmissionTestResult::getExecutionTime).max(Long::compare).orElseThrow();
+        Long memoryUsed = submissionTestResults.stream().map(SubmissionTestResult::getMemoryUsed).max(Long::compareTo).orElseThrow();
+        List<TestCase> testCase = submissionTestResults.stream().map(SubmissionTestResult::getTestCase).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
         TestCase errorTestcase = dto.testCase();
-        Integer totalTestcase = judgeSubmissionsResDtos.size();
+        Integer totalTestcase = submissionTestResults.size();
         Integer testCasePass = dto.TestcasePass();
         return new SubmissionResultMetaDTo(
                 executionTime,
@@ -88,7 +88,7 @@ public class SubmissionMapper {
         return new SubmissionUserProfileView(title,submissionDaysPass);
     }
 
-    public SubmissionTestResult_Status setStus(String description) {
+    public SubmissionTestResult_Status setStaus(String description) {
         if (description.equals("PENDING")) return SubmissionTestResult_Status.PENDING;
         else if (description.equals("WRONG_ANSWER"))
             return SubmissionTestResult_Status.WRONG_ANSWER;

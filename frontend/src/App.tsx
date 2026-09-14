@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from '@/pages/LandingPage';
 import { ProblemsPage } from '@/pages/ProblemsPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
+import { TeacherFullPage } from '@/pages/TeacherFullPage';
 
 export default function App() {
   return (
@@ -15,6 +16,9 @@ export default function App() {
 
         {/* Workspace / code editor for a specific problem */}
         <Route path="/codespace" element={<WorkspacePage />} />
+
+        {/* Full-screen AI Teacher experience */}
+        <Route path="/teacher" element={<TeacherFullPage />} />
 
         {/* Fallback: redirect unknown routes to landing */}
         <Route path="*" element={<Navigate to="/" replace />} />

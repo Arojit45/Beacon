@@ -7,10 +7,14 @@ import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.judge0.exception.ExecutionException;
 import com.beacon.codeservice.judge0.mapper.JudgeOMapper;
 import com.beacon.codeservice.judge0.service.IExecutorService;
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
+import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
+import com.beacon.codeservice.submission.service.ISubmissionService;
+import com.beacon.codeservice.submission.service.impl.SubmissionFinalResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +40,7 @@ public class ExecutorSubmissionService implements IExecutorService {
     @Value("${judge0.api.url}")
     private String baseUrl;
     private SubmissionTestResult_Status status;
+    private final SubmissionFinalResult submissionFinalResult;
 
     @Override
     public List<JudgeSubmissionsResDto> executeCode(List<ExecutorReqDto> executorReqDtoList){
@@ -70,7 +75,15 @@ public class ExecutorSubmissionService implements IExecutorService {
         submissionTestResult.setActualOutput(null);
         submissionTestResult.setExecutionTime(null);
         submissionTestResult.setMemoryUsed(null);
-        submissionTestResult.setStatus(submissionMapper.setStus(judgeTokenResDto.status().description()));
+        submissionTestResult.setStatus(submissionMapper.setStaus(judgeTokenResDto.status().description()));
         //Updated submissionTest Result;
+        //find The Problem Id
+        if(submissionTestResultRepo.areAllTestResultsCompleted(
+                submissionTestResult.getSubmission().getId(), SubmissionTestResult_Status.PENDING)) {
+            List<SubmissionTestResult> submissionFinal = submissionTestResultRepo
+                    .findSubmissionTestResultBySubmission_Id(submissionTestResult.getSubmission().getId());
+            submissionFinalResult.FinalSubmissionResult(submissionFinal,submissionTestResult.getSubmission().getId());
+        }
+        return;
     }
 }

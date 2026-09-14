@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AITeacherButton } from '@/features/ai-teacher/components/AITeacherButton';
 import type { Language, SupportedLanguage } from '@/features/workspace/types/workspace.types';
 import { cn } from '@/lib/utils';
 
@@ -30,9 +31,11 @@ interface EditorToolbarProps {
   languages: Language[];
   isRunning?: boolean;
   isSubmitting?: boolean;
+  isTeacherOpen?: boolean;
   onLanguageChange: (lang: Language) => void;
   onRun?: () => void;
   onSubmit?: () => void;
+  onAskTeacher?: () => void;
 }
 
 export function EditorToolbar({
@@ -40,9 +43,11 @@ export function EditorToolbar({
   languages,
   isRunning,
   isSubmitting,
+  isTeacherOpen,
   onLanguageChange,
   onRun,
   onSubmit,
+  onAskTeacher,
 }: EditorToolbarProps) {
   const [langOpen, setLangOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -93,8 +98,8 @@ export function EditorToolbar({
         )}
         </div>
 
-        {/* Run / Submit Actions */}
-        {(onRun || onSubmit) && (
+        {/* Run / Submit / Ask Teacher Actions */}
+        {(onRun || onSubmit || onAskTeacher) && (
           <div className="flex items-center gap-2 border-l border-[#252525] pl-3">
             <Button
               id="run-code-btn"
@@ -116,6 +121,12 @@ export function EditorToolbar({
             >
               {isSubmitting ? 'Submitting…' : 'Submit'}
             </Button>
+            {onAskTeacher && (
+              <AITeacherButton
+                onClick={onAskTeacher}
+                isOpen={isTeacherOpen}
+              />
+            )}
           </div>
         )}
       </div>

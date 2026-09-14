@@ -18,6 +18,6 @@ public class PathConfig {
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
-        return List.of("/beacon/api/v1/code/**");
+        return List.of("/beacon/api/v1/code/**","beacon/api/v1/ws");
     }
 }

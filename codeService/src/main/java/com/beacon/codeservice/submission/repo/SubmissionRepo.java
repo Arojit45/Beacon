@@ -9,4 +9,7 @@ import java.util.Optional;
 public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     List<Submission> findSubmissionByProblem_Id(Long problemId);
     List<Submission> findSubmissionByUser(String userId);
+    Optional<Submission> findSubmissionByIdAndUser(Long id, String userEmail);
+
+    Optional<Object> findSubmissionById(Long id);
 }

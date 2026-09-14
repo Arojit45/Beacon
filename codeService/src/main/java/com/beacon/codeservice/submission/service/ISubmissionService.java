@@ -11,4 +11,5 @@ public interface ISubmissionService {
     public List<SubmissionUserProfileView> getAllSubmission(String user_email);
     public List<SubmissionResDto> getAllSubmissionOfProblem(Long problemId);
     public RunResultResDto runSubmission(String user_email, RunReqDto runReqDto);
+    public SubmissionResDto getSubmissionResult(Long submissionId);
 }

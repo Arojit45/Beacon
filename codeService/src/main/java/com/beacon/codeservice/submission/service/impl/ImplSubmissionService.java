@@ -6,6 +6,7 @@ import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
+import com.beacon.codeservice.security.CurrentUserProvider;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
 import com.beacon.codeservice.submission.dto.*;
@@ -47,6 +48,7 @@ public class ImplSubmissionService implements ISubmissionService {
     private final SubmissionTestResultRepo submissionTestResultRepo;
     private final RunTestMapper runTestMapper;
     private final TestCaseMapper testCaseMapper;
+    private final CurrentUserProvider currentUserProvider;
 
     @Transactional
     @Override
@@ -114,12 +116,24 @@ public class ImplSubmissionService implements ISubmissionService {
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //DecisionMaker
-        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
-        if(finalStatus.status().toString().equals(SubmissionStatus
-                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
-        else if(finalStatus.status().toString().equals(SubmissionStatus
-                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
-        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
+//        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
+//        if(finalStatus.status().toString().equals(SubmissionStatus
+//                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
+//        else if(finalStatus.status().toString().equals(SubmissionStatus
+//                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
+//        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
+        return null;
+
+    }
+
+    @Override
+    public SubmissionResDto getSubmissionResult(Long submissionId){
+        //check these submission is Present or not
+        Submission submission = submissionRepo.findSubmissionByIdAndUser(submissionId,
+                currentUserProvider.getCurrentUser().email()).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
+        //check all the submissionTestResult process Done or not
+
+        return null;
 
     }
 }

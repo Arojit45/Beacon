@@ -6,8 +6,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record SubmissionResultMetaDTo(
-        Integer executionTime,
-        Integer memoryUsed,
+        Long executionTime,
+        Long memoryUsed,
         List<TestCase> testCase,
         TestCase errorTestcase,
         Integer totalTestcase,
