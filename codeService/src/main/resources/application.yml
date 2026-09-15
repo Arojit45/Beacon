@@ -49,3 +49,8 @@ logging:
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
     org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
+
+    postgresql://beacon_db_yco7_user:UX8isRNxFLuQFFKyJbCDMgpoUIluVaij@dpg-dakgomp594qs73e18th0-a:
+      singapore-postgres:
+        render:
+          com/beacon_db_yco7:
