@@ -29,9 +29,6 @@ spring:
         jwt:
           jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
 
-judge0:
-  api:
-    url: "http://localhost:2358"
 eureka:
   instance:
     hostname: localhost
@@ -48,8 +45,3 @@ logging:
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
     org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
-
-    postgresql://beacon_db_f4jv_user:VolvomnYEL0WrQkHxorBNLi2H3BsC2IS@dpg-dakga5142hec73ag578g-a:
-      singapore-postgres:
-        render:
-          com/beacon_db_f4jv:

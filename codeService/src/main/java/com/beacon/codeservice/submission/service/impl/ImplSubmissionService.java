@@ -116,14 +116,13 @@ public class ImplSubmissionService implements ISubmissionService {
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //DecisionMaker
-//        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
-//        if(finalStatus.status().toString().equals(SubmissionStatus
-//                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
-//        else if(finalStatus.status().toString().equals(SubmissionStatus
-//                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
-//        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
+        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
+        if(finalStatus.status().toString().equals(SubmissionStatus
+                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
+        else if(finalStatus.status().toString().equals(SubmissionStatus
+                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
+        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
         return null;
-
     }
 
     @Override

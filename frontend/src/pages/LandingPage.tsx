@@ -13,12 +13,13 @@ import {
   CheckCircle2, XCircle, Clock, AlertTriangle, Wrench,
   ChevronRight, Sparkles, ArrowRight, Menu, X,
   Globe, Send, MessageCircle, BookOpen, ShieldCheck,
-  Lightbulb, Play, Check,
+  Lightbulb, Play, Check, Sun, Moon,
 } from 'lucide-react';
 import { BeaconLogo } from '@/components/ui/BeaconLogo';
 import { MouseCodeTrail } from '@/components/ui/MouseCodeTrail';
+import { SkyCanvas } from '@/components/ui/SkyCanvas';
 import { cn } from '@/lib/utils';
-import './LandingPage.css';
+import '../styles/LandingPage.css';
 
 // ─── Golden-ratio starfield ───────────────────────────────────────────
 const PHI = 1.618033988749;
@@ -87,14 +88,20 @@ function Counter({ target, suffix }: { target: number; suffix: string }) {
 
 // ─── Data ─────────────────────────────────────────────────────────────
 const STATS = [
-  { value: 10000,   suffix: '+', label: 'Active Students' },
-  { value: 500,     suffix: '+', label: 'Problems' },
-  { value: 1000,    suffix: '+', label: 'Playgroups' },
-  { value: 50,      suffix: '+', label: 'Contests' },
-  { value: 98,      suffix: '%', label: 'Would Recommend' },
+  { value: 10000, suffix: '+', label: 'Active Students' },
+  { value: 500, suffix: '+', label: 'Problems' },
+  { value: 1000, suffix: '+', label: 'Playgroups' },
+  { value: 50, suffix: '+', label: 'Contests' },
+  { value: 98, suffix: '%', label: 'Would Recommend' },
 ];
 
-const NAV_LINKS = ['Problems', 'Playground', 'Contest', 'Community', 'Pricing'];
+const NAV_LINKS = [
+  { label: 'Problems', path: '/dashboard' },
+  { label: 'Playground', path: '/codespace' },
+  { label: 'Contest', id: 'features' },
+  { label: 'Community', id: 'features' },
+  { label: 'Pricing', id: 'cta' },
+];
 
 const FEATURE_NODES = [
   {
@@ -179,21 +186,37 @@ const FEATURES = [
 ];
 
 const VERDICTS = [
-  { label: 'Accepted',           sub: 'All test cases passed',         color: '#22c55e' },
-  { label: 'Wrong Answer',       sub: 'Output mismatch on test case',  color: '#ef4444' },
-  { label: 'Time Limit Exceeded', sub: 'Exceeded time constraints',    color: '#f59e0b' },
-  { label: 'Runtime Error',      sub: 'Crashed during execution',       color: '#f97316' },
-  { label: 'Compilation Error',  sub: 'Failed to compile',             color: '#3b82f6' },
+  { label: 'Accepted', sub: 'All test cases passed', color: '#22c55e' },
+  { label: 'Wrong Answer', sub: 'Output mismatch on test case', color: '#ef4444' },
+  { label: 'Time Limit Exceeded', sub: 'Exceeded time constraints', color: '#f59e0b' },
+  { label: 'Runtime Error', sub: 'Crashed during execution', color: '#f97316' },
+  { label: 'Compilation Error', sub: 'Failed to compile', color: '#3b82f6' },
 ];
 
 // ─── Main Component ───────────────────────────────────────────────────
 export function LandingPage() {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const stars = useMemo(() => makeStars(160), []);
+  const [menuOpen, setMenuOpen]       = useState(false);
+  const [theme, setTheme]             = useState<'dark' | 'light'>('dark');
+  const [transState, setTransState]   = useState<'idle' | 'dawn' | 'dusk'>('idle');
+  const stars      = useMemo(() => makeStars(160), []);
+  const transTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  // Clean up transition timers on unmount
+  useEffect(() => { return () => { transTimers.current.forEach(clearTimeout); }; }, []);
 
   useNavScroll();
   useScrollReveal();
+
+  // Theme toggle with cinematic night↔morning transition
+  const toggleTheme = useCallback(() => {
+    transTimers.current.forEach(clearTimeout);
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTransState(next === 'light' ? 'dawn' : 'dusk');
+    const t1 = setTimeout(() => setTheme(next), 480);
+    const t2 = setTimeout(() => setTransState('idle'), 1700);
+    transTimers.current = [t1, t2];
+  }, [theme]);
 
   const go = useCallback(() => navigate('/dashboard'), [navigate]);
   const scrollTo = useCallback((id: string) => {
@@ -202,11 +225,19 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div className="lp">
+    <div className={`lp${theme === 'light' ? ' lp--light' : ''}`}>
       {/* ── Interactive Background ───────────────────────────── */}
       <MouseCodeTrail />
 
-      {/* ── Starfield ──────────────────────────────────────────── */}
+      {/* Theme transition veil — cinematic night↔morning */}
+      {transState !== 'idle' && (
+        <div className={`lp-trans-veil lp-trans-veil--${transState}`} aria-hidden />
+      )}
+
+      {/* ── Canvas Sky — animated clouds + interactive puffs (light mode) ─ */}
+      <SkyCanvas visible={theme === 'light'} />
+
+      {/* ── Starfield (dark mode) ────────────────────────────────── */}
       <div className="lp-starfield" aria-hidden>
         {stars.map((s, i) => (
           <div
@@ -239,9 +270,15 @@ export function LandingPage() {
         {/* Desktop links */}
         <ul className="lp-nav-links">
           {NAV_LINKS.map((l) => (
-            <li key={l}>
-              <button className="lp-nav-link" onClick={() => scrollTo(l.toLowerCase())}>
-                {l}
+            <li key={l.label}>
+              <button
+                className="lp-nav-link"
+                onClick={() => {
+                  if (l.path) navigate(l.path);
+                  else if (l.id) scrollTo(l.id);
+                }}
+              >
+                {l.label}
               </button>
             </li>
           ))}
@@ -249,6 +286,14 @@ export function LandingPage() {
 
         {/* Actions */}
         <div className="lp-nav-actions">
+          <button
+            className="lp-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+          >
+            {theme === 'dark' ? <Sun size={15} strokeWidth={2} /> : <Moon size={15} strokeWidth={2} />}
+          </button>
           <button className="lp-nav-signin">Sign in</button>
           <button className="lp-nav-cta" onClick={go}>
             Get Started <ArrowRight size={14} />
@@ -266,8 +311,15 @@ export function LandingPage() {
       {/* Mobile menu */}
       <div className={`lp-mobile-nav${menuOpen ? ' open' : ''}`}>
         {NAV_LINKS.map((l) => (
-          <button key={l} className="lp-nav-link" onClick={() => scrollTo(l.toLowerCase())}>
-            {l}
+          <button
+            key={l.label}
+            className="lp-nav-link"
+            onClick={() => {
+              if (l.path) navigate(l.path);
+              else if (l.id) scrollTo(l.id);
+            }}
+          >
+            {l.label}
           </button>
         ))}
         <button className="lp-nav-cta" style={{ marginTop: 8 }} onClick={go}>
@@ -324,9 +376,9 @@ export function LandingPage() {
             <div className="lp-hero-stats">
               {[
                 { val: '10K+', label: 'Active Students' },
-                { val: '1K+',  label: 'Problems' },
+                { val: '1K+', label: 'Problems' },
                 { val: '500+', label: 'Playgroups' },
-                { val: '98%',  label: 'Would Recommend' },
+                { val: '98%', label: 'Would Recommend' },
               ].map((s) => (
                 <div key={s.label} className="lp-hero-stat">
                   <span className="lp-hero-stat-val">{s.val}</span>
@@ -337,27 +389,32 @@ export function LandingPage() {
           </div>
 
           {/* ── Right: Cinematic image panel ─────────────── */}
-          <div className="lp-hero-right">
-            {/* The cinematic AI-generated art */}
+          <div className={`lp-hero-right${theme === 'light' ? ' lp-hero-right--day' : ''}`}>
+            {/* Cinematic art — swaps with theme */}
             <img
-              src="/hero-cinematic.jpg"
-              alt="A developer and AI companion gazing at the Beacon star"
+              src={theme === 'light' ? '/beacon-light-hero-v2.jpg' : '/hero-cinematic.jpg'}
+              alt={theme === 'light'
+                ? 'A developer and AI companion on a futuristic glowing platform in the morning sky'
+                : 'A developer and AI companion gazing at the Beacon star'}
               className="lp-hero-image"
             />
             {/* Gradient fades */}
             <div className="lp-hero-image-fade" aria-hidden />
             <div className="lp-hero-image-vignette" aria-hidden />
-            {/* Floating inspirational text overlays */}
+            {/* Floating inspirational overlays */}
             <div className="lp-hero-quote lp-hero-quote--1" aria-hidden>
-              Small Steps<br />Brighter Futures
+              {theme === 'light' ? <>Rise Above<br />Keep Growing</> : <>Small Steps<br />Brighter Futures</>}
             </div>
             <div className="lp-hero-quote lp-hero-quote--2" aria-hidden>
-              Good Coders · Build · Better Tomorrows
+              {theme === 'light'
+                ? 'Good Coders · Build · Brighter Futures'
+                : 'Good Coders · Build · Better Tomorrows'}
             </div>
             <div className="lp-hero-quote lp-hero-quote--3" aria-hidden>
-              {'<'} keep learning · keep growing {'/>'}  
+              {'<'} keep learning · keep growing {'/>'}
             </div>
           </div>
+
         </section>
 
         {/* ═══════════════════════════════════════════════════════
