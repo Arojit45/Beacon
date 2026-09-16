@@ -12,8 +12,8 @@ public class PathConfig {
     public List<String> allowOrigin(){
        return   List.of("http://localhost:8071/**","http://localhost:5173/");
     }
-    @Bean(name = "PublicPath")
-    public List<String> publicPath(){
+    @Bean(name = "PrivatePath")
+    public List<String> privatePath(){
         return List.of("/ai/**"
         );
     }

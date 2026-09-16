@@ -9,14 +9,19 @@ import lombok.Setter;
 @Getter@Setter
 @Table(name = "teacher_message")
 public class TeacherMessages {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "conversation_Id",nullable = false)
-    private Long conversationId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conversation_id")
+    private TeacherConversation conversation;
+
     @Column(name = "role",nullable = false)
     @Enumerated(EnumType.STRING)
     private MessageRole role;
+
     @Column(name = "content",nullable = false,columnDefinition = "TEXT")
     private String content;
 }

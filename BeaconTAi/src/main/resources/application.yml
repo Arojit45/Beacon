@@ -28,7 +28,14 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
-
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_LLM_API_KEY:djjduklalajj235sgbbauiaydhnciwoww@rtcbatwpcks}
+        chat:
+          model: "gemini-3.8-flash"
+          response-mime-type: "application/json"
+          temperature: "0.5"
 eureka:
   instance:
     hostname: localhost
@@ -45,3 +52,6 @@ logging:
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
     org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
+    org.springframework.security: DEBUG
+    com.beacon.beacontai.controller: DEBUG
+
