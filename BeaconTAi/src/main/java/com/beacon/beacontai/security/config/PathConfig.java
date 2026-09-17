@@ -14,7 +14,7 @@ public class PathConfig {
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
-        return List.of("/ai/**"
+        return List.of("/teacher/**"
         );
     }
 }

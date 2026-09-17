@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .sessionManagement(session->session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->{
-                    pathConfig.privatePath().forEach(res-> auth.requestMatchers(res).authenticated());
+                    pathConfig.privatePath().forEach(res-> auth.requestMatchers(res).hasRole("USER"));
                 })
                 .oauth2ResourceServer(config->config
                         .jwt(jwtConfigurer -> jwtConfigurer

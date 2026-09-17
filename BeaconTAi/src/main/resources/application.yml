@@ -33,8 +33,7 @@ spring:
       genai:
         api-key: ${SPRING_LLM_API_KEY:djjduklalajj235sgbbauiaydhnciwoww@rtcbatwpcks}
         chat:
-          model: "gemini-3.8-flash"
-          response-mime-type: "application/json"
+          model: "gemini-3.6-flash"
           temperature: "0.5"
 eureka:
   instance:
@@ -52,6 +51,7 @@ logging:
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
     org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
-    org.springframework.security: DEBUG
     com.beacon.beacontai.controller: DEBUG
-
+app:
+  config:
+    baseUrl: "http://localhost:8080/beacon/api/v1/code/problem/"

@@ -14,7 +14,7 @@ public class TeacherConversation extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "userEmail",nullable = false)
-    private Long userEmail;
+    private String userEmail;
     @Column(name = "problemId",nullable = false)
     private Long problemId;
     @Column(name = "problem_title",nullable = false)

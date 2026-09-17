@@ -9,7 +9,7 @@ public class BeaconAiClient {
     public RestClient restClient;
     public ProblemResDto restProblemServer(String baseUrl,Long id){
         return restClient.get()
-                .uri(baseUrl,id)
+                .uri(baseUrl+"/"+id)
                 .header("API-VERSION","1.0")
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
