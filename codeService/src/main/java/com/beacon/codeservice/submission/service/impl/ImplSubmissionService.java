@@ -11,6 +11,7 @@ import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
+import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.submission.mapper.ExecutionMapper;
 import com.beacon.codeservice.submission.mapper.RunTestMapper;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
@@ -58,11 +59,11 @@ public class ImplSubmissionService implements ISubmissionService {
         //create submission
         Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
-        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), user_email,problem);
-        Submission savedSubmission =  submissionRepo.save(submission);
-        // Execution req Prepare
+        //check TestCases
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
+        Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), user_email,problem);
+        Submission savedSubmission =  submissionRepo.save(submission);
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
 
@@ -70,11 +71,10 @@ public class ImplSubmissionService implements ISubmissionService {
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
         //Create SubmissionTestResult
         //save SubmissionTestResultRepo
-        executionResult.forEach(judgeSubmissionsResDto -> {
-            submissionTestResultRepo.save(submissionMapper
-                    .mapToSubmissionTestResultEntity(judgeSubmissionsResDto,savedSubmission));
-        });
-       return savedSubmission.getId();
+       List<SubmissionTestResult> submissionTestResults =  executionResult.stream().map(result ->
+                       submissionMapper.mapToSubmissionTestResultEntity(result,savedSubmission)).toList();
+       submissionTestResultRepo.saveAll(submissionTestResults);
+        return savedSubmission.getId();
     }
 
     @Override
@@ -115,13 +115,13 @@ public class ImplSubmissionService implements ISubmissionService {
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCaseList);
         //Send the req
         List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
-        //DecisionMaker
-        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
-        if(finalStatus.status().toString().equals(SubmissionStatus
-                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
-        else if(finalStatus.status().toString().equals(SubmissionStatus
-                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
-        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
+//        //DecisionMaker
+//        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
+//        if(finalStatus.status().toString().equals(SubmissionStatus
+//                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
+//        else if(finalStatus.status().toString().equals(SubmissionStatus
+//                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
+//        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
         return null;
     }
 

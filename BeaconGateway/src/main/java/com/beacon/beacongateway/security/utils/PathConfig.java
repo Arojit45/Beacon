@@ -14,10 +14,15 @@ public class PathConfig {
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
-        return List.of("/oauth2/**","/login/**");
+        return List.of("/oauth2/**",
+                "/login/**"
+        );
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
-        return List.of("/beacon/api/v1/code/**","beacon/api/v1/ws");
+        return List.of("/beacon/api/v1/code/**",
+                "/beacon/api/v1/ws/**",
+                "/beacon/api/v1/ai/**"
+        );
     }
 }

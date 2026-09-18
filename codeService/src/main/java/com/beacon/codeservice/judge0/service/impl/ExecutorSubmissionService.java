@@ -56,6 +56,7 @@ public class ExecutorSubmissionService implements IExecutorService {
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
+        System.out.println(submissionsResDtoList);
          if(submissionsResDtoList==null) throw new ExecutionException("Execution error,Final Result Not found");
          //convert the token with testCases into
         List<JudgeTokenResDto> judgeTokenResDto = submissionsResDtoList.stream().map(res->{

@@ -392,7 +392,7 @@ export function LandingPage() {
           <div className={`lp-hero-right${theme === 'light' ? ' lp-hero-right--day' : ''}`}>
             {/* Cinematic art — swaps with theme */}
             <img
-              src={theme === 'light' ? '/beacon-light-hero-v2.jpg' : '/hero-cinematic.jpg'}
+              src={theme === 'light' ? '/hero-cinematic-light.jpg' : '/hero-cinematic.jpg'}
               alt={theme === 'light'
                 ? 'A developer and AI companion on a futuristic glowing platform in the morning sky'
                 : 'A developer and AI companion gazing at the Beacon star'}

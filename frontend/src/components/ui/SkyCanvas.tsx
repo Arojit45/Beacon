@@ -82,11 +82,6 @@ function drawSparks(ctx: CanvasRenderingContext2D, sparks: Spark[], dt: number):
     ctx.arc(s.x, s.y, 2 + s.life * 2, 0, Math.PI * 2);
     ctx.fill();
     
-    // Add a little glow
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = s.color;
-    ctx.fill();
-    
     alive.push(s);
   }
   
@@ -101,6 +96,9 @@ export function SkyCanvas({ visible }: { visible: boolean }) {
   const rafRef    = useRef(0);
   const lastTRef  = useRef(0);
 
+  const targetScrollRef = useRef(0);
+  const scrollRatioRef  = useRef(0);
+
   /* spawn sparks at client coordinates */
   const spawnSparks = useCallback((cx: number, cy: number) => {
     if (!visible) return;
@@ -112,7 +110,7 @@ export function SkyCanvas({ visible }: { visible: boolean }) {
     const x = (cx - rect.left) * dpr;
     const y = (cy - rect.top) * dpr;
     
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 8; i++) { // Reduced spark count for performance
       const angle = Math.random() * Math.PI * 2;
       const speed = 50 + Math.random() * 150;
       sparksRef.current.push({
@@ -127,6 +125,14 @@ export function SkyCanvas({ visible }: { visible: boolean }) {
 
   useEffect(() => {
     if (!visible) return;
+
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      targetScrollRef.current = h > 0 ? Math.max(0, Math.min(1, window.scrollY / h)) : 0;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    scrollRatioRef.current = targetScrollRef.current; // Initialize instantly
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -163,23 +169,49 @@ export function SkyCanvas({ visible }: { visible: boolean }) {
       const dt = Math.min((now - lastTRef.current) / 1000, 0.08); // cap dt
       lastTRef.current = now;
 
+      // Smooth interpolation for scroll ratio
+      scrollRatioRef.current += (targetScrollRef.current - scrollRatioRef.current) * 8 * dt;
+      const sr = scrollRatioRef.current;
+
       ctx.clearRect(0, 0, W, H);
 
       /* — sky base gradient — */
+      const r1 = Math.round(74 + sr * (24 - 74));
+      const g1 = Math.round(157 + sr * (24 - 157));
+      const b1 = Math.round(241 + sr * (60 - 241));
+      
+      const r2 = Math.round(144 + sr * (160 - 144));
+      const g2 = Math.round(203 + sr * (50 - 203));
+      const b2 = Math.round(248 + sr * (90 - 248));
+      
+      const r3 = Math.round(210 + sr * (240 - 210));
+      const g3 = Math.round(238 + sr * (130 - 238));
+      const b3 = Math.round(255 + sr * (50 - 255));
+      
+      const r4 = 255;
+      const g4 = Math.round(255 + sr * (200 - 255));
+      const b4 = Math.round(255 + sr * (150 - 255));
+
       const skyG = ctx.createLinearGradient(0, 0, 0, H);
-      skyG.addColorStop(0.00, '#4a9df1'); // Clear sky blue
-      skyG.addColorStop(0.50, '#90cbf8');
-      skyG.addColorStop(0.80, '#d2eeff');
-      skyG.addColorStop(1.00, '#ffffff'); // bright horizon
+      skyG.addColorStop(0.00, `rgb(${r1},${g1},${b1})`);
+      skyG.addColorStop(0.50, `rgb(${r2},${g2},${b2})`);
+      skyG.addColorStop(0.80, `rgb(${r3},${g3},${b3})`);
+      skyG.addColorStop(1.00, `rgb(${r4},${g4},${b4})`);
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, W, H);
 
-      /* — sun glow (center right to match image) — */
-      const sx = W * 0.70, sy = H * 0.35; 
-      const sunG = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.6);
+      /* — sun glow (moves East to West in an arc) — */
+      // sr = 0: morning (sx = 0.7, sy = 0.3)
+      // sr = 0.5: noon (sx = 0.4, sy = 0.15)
+      // sr = 1: evening (sx = 0.1, sy = 0.8)
+      const sx = W * (0.70 - sr * 0.6); 
+      const sy = H * (1.6 * sr * sr - 1.1 * sr + 0.3);
+      const sunSize = W * (0.6 + sr * 0.2);
+
+      const sunG = ctx.createRadialGradient(sx, sy, 0, sx, sy, sunSize);
       sunG.addColorStop(0.00, 'rgba(255,250,210,0.8)');
-      sunG.addColorStop(0.20, 'rgba(255,220,100,0.3)');
-      sunG.addColorStop(0.50, 'rgba(255,180,50,0.05)');
+      sunG.addColorStop(0.20, `rgba(255,220,100,${0.3 + sr * 0.2})`);
+      sunG.addColorStop(0.50, `rgba(255,180,50,${0.05 + sr * 0.15})`);
       sunG.addColorStop(1.00, 'rgba(0,0,0,0)');
       ctx.fillStyle = sunG;
       ctx.fillRect(0, 0, W, H);
@@ -199,6 +231,7 @@ export function SkyCanvas({ visible }: { visible: boolean }) {
 
     return () => {
       cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize',     init);
       window.removeEventListener('click',      onClick);
       window.removeEventListener('touchstart', onTouch);

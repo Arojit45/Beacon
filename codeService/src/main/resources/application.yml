@@ -33,6 +33,7 @@ spring:
 judge0:
   api:
     url: "http://localhost:2358"
+    callbackUrl: "http://host.docker.internal:8080/beacon/api/v1/code/judge0/callback"
 eureka:
   instance:
     hostname: localhost
@@ -49,8 +50,4 @@ logging:
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
     org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
-
-    postgresql://beacon_db_yco7_user:UX8isRNxFLuQFFKyJbCDMgpoUIluVaij@dpg-dakgomp594qs73e18th0-a:
-      singapore-postgres:
-        render:
-          com/beacon_db_yco7:
+    com.beacon.codeservice.submission: DEBUG

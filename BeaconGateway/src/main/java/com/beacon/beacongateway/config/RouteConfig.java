@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 public class RouteConfig {
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
-        System.out.println("RouteLocator");
        return   routeLocatorBuilder.routes()
                 .route(predicateSpec -> predicateSpec.
                                 path("/beacon/api/v1/code/**").
@@ -37,6 +36,20 @@ public class RouteConfig {
                                .addResponseHeader("X-API-RESPONSE_TIME",
                                        String.valueOf(LocalDateTime.now()))
                        ).uri("lb:ws//CODESERVICE")
+               )
+               .route(predicateSpec -> predicateSpec.
+                       path("/beacon/api/v1/ai/**").
+                       filters(fn->fn.rewritePath(
+                                       "/beacon/api/v1/ai/<?segment>.*","/${segment}")
+                               .tokenRelay()
+                               .addRequestHeader("API-VERSION","1.0")
+                               .addRequestHeader("X-API-REQUEST_TIME",
+                                       String.valueOf(LocalDateTime.now()))
+                               .addResponseHeader("X-API-RESPONSE_TIME",
+
+                                       String.valueOf(LocalDateTime.now()))
+                       )
+                       .uri("lb://AISERVICE")
                )
                .build();
     }

@@ -29,7 +29,8 @@ public class SecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(authorizeExchangeSpec ->{
-                    pathConfig.privatePath().forEach(res->{authorizeExchangeSpec.
+                    pathConfig.privatePath().forEach(res->{
+                        authorizeExchangeSpec.
                             pathMatchers(res).authenticated();});
                     pathConfig.publicPath().forEach(res->{
                         authorizeExchangeSpec.pathMatchers(res).permitAll();

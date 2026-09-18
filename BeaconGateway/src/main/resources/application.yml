@@ -43,5 +43,5 @@ app:
   frontend-url: "http://localhost:5173/"
 logging:
   level:
-    org.springframework.security: TRACE
-    org.springframework.security.oauth2: TRACE
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG

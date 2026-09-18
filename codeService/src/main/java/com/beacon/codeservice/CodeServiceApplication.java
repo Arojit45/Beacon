@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @EnableJpaAuditing(auditorAwareRef ="auditorawareimpl")
 @SpringBootApplication
 public class CodeServiceApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(CodeServiceApplication.class, args);
     }

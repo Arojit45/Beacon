@@ -5,6 +5,7 @@ import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,29 +13,31 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class DecisionMaker {
 
-    AtomicInteger passed = new AtomicInteger();
-    public DecisionResultDto verdict(List<SubmissionTestResult> FinalResult){
-
-        DecisionResultDto dto = FinalResult.stream().map(res->{
-            SubmissionTestResult_Status statusResponse = status(res);
-            if(statusResponse.equals(SubmissionTestResult_Status.ACCEPTED)) passed.incrementAndGet();
-            return new DecisionResultDto(statusResponse,res.getTestCase(), passed.intValue());
-        }).filter(decisionResultDto -> decisionResultDto.status()!=SubmissionTestResult_Status.ACCEPTED).findFirst().orElse(null);
-        return dto;
+    private final RestClient restClient;
+    public DecisionMaker(RestClient restClient) {
+        this.restClient = restClient;
     }
-    private SubmissionTestResult_Status status(SubmissionTestResult j){
-        String ExecutionResult = String.valueOf(j.getStatus());
-        SubmissionTestResult_Status Verdict = null;
-        if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.COMPILATION_ERROR))) Verdict=SubmissionTestResult_Status.COMPILATION_ERROR;
-        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED))) Verdict=SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
-        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNTIME_ERROR))) Verdict=SubmissionTestResult_Status.RUNTIME_ERROR;
-        else if(!j.getActualOutput().equalsIgnoreCase(j.getTestCase().getExpectedOutput())) Verdict = SubmissionTestResult_Status.WRONG_ANSWER;
-        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.ACCEPTED))){
-            if(j.getStatus()==SubmissionTestResult_Status.PENDING) Verdict=SubmissionTestResult_Status.EXECUTED;
-            else Verdict = SubmissionTestResult_Status.ACCEPTED;
+
+    public DecisionResultDto verdict(List<SubmissionTestResult> FinalResult,Long timeLimit){
+        int passed = 0;
+        for(SubmissionTestResult submissionTestResult:FinalResult){
+            SubmissionTestResult_Status stat = status(submissionTestResult,timeLimit);
+            if(stat==SubmissionTestResult_Status.ACCEPTED) passed++;
+            else {
+                return new DecisionResultDto(stat,submissionTestResult.getTestCase(),passed);
+            }
         }
-        else if(ExecutionResult.equalsIgnoreCase(String.valueOf(SubmissionTestResult_Status.RUNNING))) Verdict=SubmissionTestResult_Status.RUNNING;
-        else Verdict=SubmissionTestResult_Status.PENDING;
-        return Verdict;
+        return new DecisionResultDto(SubmissionTestResult_Status.ACCEPTED,null,passed);
+    }
+    /// This is in review some of the Status of the Judge0 is not Implemented so Take care of them later
+    private SubmissionTestResult_Status status(SubmissionTestResult result,Long timeLimit){
+        SubmissionTestResult_Status executionStatus = result.getStatus();
+        if (executionStatus == SubmissionTestResult_Status.COMPILATION_ERROR) return SubmissionTestResult_Status.COMPILATION_ERROR;
+        if (executionStatus == SubmissionTestResult_Status.RUNTIME_ERROR) return SubmissionTestResult_Status.RUNTIME_ERROR;
+        if (result.getExecutionTime() > timeLimit) return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
+        if (executionStatus == SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED) return SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
+        if (!result.getActualOutput().equals(result.getTestCase().getExpectedOutput())) return SubmissionTestResult_Status.WRONG_ANSWER;
+        if (executionStatus == SubmissionTestResult_Status.ACCEPTED) return SubmissionTestResult_Status.ACCEPTED;
+        return executionStatus;
     }
 }

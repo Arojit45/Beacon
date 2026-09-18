@@ -39,8 +39,12 @@ public class SubmissionMapper {
         submissionTestResult.setSubmission(submission);
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
         submissionTestResult.setStatus(setStaus(String.valueOf(submission.getStatus()))); ///because submission also have PENDING status
-        submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
-        submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
+        if(judgeSubmissionsResDto.getExecution_memory()!=null){
+            submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
+        }
+        if(judgeSubmissionsResDto.getExecution_time()!=null){
+            submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
+        }
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
         return submissionTestResult;
     }

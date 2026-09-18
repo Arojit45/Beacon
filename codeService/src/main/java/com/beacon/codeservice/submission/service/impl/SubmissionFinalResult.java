@@ -28,15 +28,14 @@ public class SubmissionFinalResult {
     private final IWebSocketService iWebSocketService;
     private final SubmissionTestResultRepo submissionTestResultRepo;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
-        //send the list to the decision so Final Verdict Come
-        DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults);
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
+        //send the list to the decision so Final Verdict Come
+        DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,savedSubmission.getExecutionTime());
         //update submission status
         if(finalStatus.status().toString().equals(SubmissionStatus
                 .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);
         else if(finalStatus.status().toString().equals(SubmissionStatus
                 .REJECTED.toString())) savedSubmission.setStatus(SubmissionStatus.REJECTED);
-
         //Return the Submission Response
         SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
                 mapToSubmissionResultMetaDto(submissionTestResults,finalStatus);
