@@ -14,7 +14,7 @@ public class PathConfig {
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
-        return List.of("/beacon/api/v1/code/judge0/callback");
+        return List.of("/judge0/callback","/ws");
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){

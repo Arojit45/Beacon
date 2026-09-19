@@ -5,6 +5,7 @@
     import lombok.RequiredArgsConstructor;
     import org.springframework.context.annotation.Bean;
     import org.springframework.context.annotation.Configuration;
+    import org.springframework.core.annotation.Order;
     import org.springframework.core.convert.converter.Converter;
     import org.springframework.security.authentication.AbstractAuthenticationToken;
     import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -30,12 +31,13 @@
             jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new KeyCloakTokenConverter());
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
-                    .sessionManagement(session->session
-                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth->{
+                        auth.requestMatchers("/beacon/api/v1/code/judge0/callback").permitAll();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                     })
+                    .sessionManagement(session->session
+                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .oauth2ResourceServer(config->config
                             .jwt(jwtConfigurer -> jwtConfigurer
                                     .jwtAuthenticationConverter(jwtAuthenticationConverter)))
