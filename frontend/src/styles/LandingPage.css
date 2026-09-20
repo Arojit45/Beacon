@@ -2111,20 +2111,21 @@
   transition: opacity 0.6s ease;
 }
 
-/* Day panel — let the sky photo merge into the canvas sky via masking */
 .lp-hero-right--day .lp-hero-image {
   mix-blend-mode: normal;
-  object-position: center;
-  /* Fade out the left, top, and bottom edges to seamless transparency */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%),
-    linear-gradient(to bottom, transparent 2%, black 15%, black 85%, transparent 100%);
+  object-position: center top;
+  /* Mask the image to fade out the edges without washing out the subject */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 15%),
+    linear-gradient(to bottom, black 85%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, black 15%),
-    linear-gradient(to bottom, transparent 2%, black 15%, black 85%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 15%),
+    linear-gradient(to bottom, black 85%, transparent 100%);
   mask-composite: intersect;
 }
 
-/* We don't need the overlay gradients in light mode anymore because mask-image handles the blending perfectly */
+/* We use the mask-image in light mode instead of overlay gradients because the background is a complex sky gradient */
 .lp--light .lp-hero-image-fade,
 .lp--light .lp-hero-image-vignette {
   display: none;
@@ -2420,4 +2421,10 @@
   .lp-theme-toggle {
     transition: none !important;
   }
+}
+
+transform: none !important;
+
+.lp-theme-toggle {
+  transition: none !important;
 }
