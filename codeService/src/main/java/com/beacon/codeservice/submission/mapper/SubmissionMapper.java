@@ -14,6 +14,7 @@ import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,14 +37,22 @@ public class SubmissionMapper {
     }
     public SubmissionTestResult mapToSubmissionTestResultEntity(JudgeSubmissionsResDto judgeSubmissionsResDto,Submission submission){
         SubmissionTestResult submissionTestResult = new SubmissionTestResult();
+        //these section is Not null
         submissionTestResult.setSubmission(submission);
+        submissionTestResult.setToken(judgeSubmissionsResDto.getToken());
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
-        submissionTestResult.setStatus(setStaus(String.valueOf(submission.getStatus()))); ///because submission also have PENDING status
+
+        if(judgeSubmissionsResDto.getStatus()!=null) {
+            submissionTestResult.setStatus(setStaus(judgeSubmissionsResDto.getStatus().description()));
+        } ///Status come from the Function SetStatus
+        else submissionTestResult.setStatus(SubmissionTestResult_Status.PENDING);
+
         if(judgeSubmissionsResDto.getExecution_memory()!=null){
             submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
         }
         if(judgeSubmissionsResDto.getExecution_time()!=null){
-            submissionTestResult.setExecutionTime(Long.valueOf(judgeSubmissionsResDto.getExecution_time()));
+            System.out.println(judgeSubmissionsResDto.getExecution_time());
+            submissionTestResult.setExecutionTime(BigDecimal.valueOf(judgeSubmissionsResDto.getExecution_time()));
         }
         submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
         return submissionTestResult;
@@ -59,7 +68,8 @@ public class SubmissionMapper {
                 );
     }
     public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<SubmissionTestResult> submissionTestResults,DecisionResultDto dto){
-        Long executionTime = submissionTestResults.stream().map(SubmissionTestResult::getExecutionTime).max(Long::compare).orElseThrow();
+        BigDecimal executionTime = submissionTestResults.stream().map(SubmissionTestResult::getExecutionTime).max(BigDecimal::compareTo).orElseThrow();
+        System.out.println("FROM SUBMISSIONMAPPER ...."+executionTime);
         Long memoryUsed = submissionTestResults.stream().map(SubmissionTestResult::getMemoryUsed).max(Long::compareTo).orElseThrow();
         List<TestCase> testCase = submissionTestResults.stream().map(SubmissionTestResult::getTestCase).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
         TestCase errorTestcase = dto.testCase();
@@ -93,21 +103,17 @@ public class SubmissionMapper {
     }
 
     public SubmissionTestResult_Status setStaus(String description) {
-        if (description.equals("PENDING")) return SubmissionTestResult_Status.PENDING;
-        else if (description.equals("WRONG_ANSWER"))
-            return SubmissionTestResult_Status.WRONG_ANSWER;
-        else if (description.equals("COMPILATION_ERROR"))
-            return SubmissionTestResult_Status.COMPILATION_ERROR;
-        else if (description.equals("RUNTIME_ERROR"))
-            return SubmissionTestResult_Status.RUNTIME_ERROR;
-        else if (description.equals("TIME_LIMIT_EXCEEDED"))
-            return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
-        else if (description.equals("MEMORY_LIMIT_EXCEEDED"))
-            return SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
-        else if (description.equals("ACCEPTED"))
-            return SubmissionTestResult_Status.ACCEPTED;
-        else if (description.equals("EXECUTED"))
-            return SubmissionTestResult_Status.EXECUTED;
-        else return SubmissionTestResult_Status.RUNNING;
+        System.out.println(description);
+        return switch (description) {
+            case "In Queue" -> SubmissionTestResult_Status.PENDING;
+            case "Accepted" -> SubmissionTestResult_Status.ACCEPTED;
+            case "Wrong Answer" -> SubmissionTestResult_Status.WRONG_ANSWER;
+            case "Compilation Error" -> SubmissionTestResult_Status.COMPILATION_ERROR;
+            case "Runtime Error (SIGSEGV)","Runtime Error (SIGXFSZ)","Runtime Error (SIGFPE)","Runtime Error (SIGABRT)","Runtime Error (NZEC)","Runtime Error (Other)" -> SubmissionTestResult_Status.RUNTIME_ERROR;
+            case "Time Limit Exceeded" -> SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
+            case "Internal Error" -> SubmissionTestResult_Status.INTERNAL_ERROR;
+            case "Exec Format Error" ->SubmissionTestResult_Status.EXEC_FORMAT_ERROR;
+            default -> SubmissionTestResult_Status.RUNNING;
+        };
     }
 }

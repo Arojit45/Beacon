@@ -7,6 +7,8 @@ import com.beacon.codeservice.testCase.entity.TestCase;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "submission_test_results")
 @Getter
@@ -39,11 +41,11 @@ public class SubmissionTestResult {
     private String actualOutput;
 
     @Column(name = "execution_time")
-    private Long executionTime;
+    private BigDecimal executionTime;
 
     @Column(name = "memory_used")
     private Long memoryUsed;
 
-    @Column(name = "execution_token")
+    @Column(name = "execution_token",nullable = false)
     private String token;
 }

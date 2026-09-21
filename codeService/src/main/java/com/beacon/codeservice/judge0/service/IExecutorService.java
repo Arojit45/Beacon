@@ -4,10 +4,12 @@ import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.dto.JudgeTokenResDto;
 import com.beacon.codeservice.submission.dto.ExecutionReqDto;
+import com.beacon.codeservice.submission.entity.Submission;
+import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 
 import java.util.List;
 
 public interface IExecutorService {
-    public List<JudgeSubmissionsResDto> executeCode(List<ExecutorReqDto> executorReqDtoList);
+    public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission);
     void process(JudgeTokenResDto judgeTokenResDto);
 }

@@ -17,7 +17,7 @@ public interface SubmissionTestResultRepo extends JpaRepository<SubmissionTestRe
     @Query("SELECT t FROM SubmissionTestResult t WHERE t.token=:token")
     Optional<SubmissionTestResult> searchSubmissionTestByToken(@RequestParam String token);
 
-    @Query("SELECT CASE WHEN COUNT(s)=0 THEN TRUE ELSE FALSE END FROM SubmissionTestResult s WHERE s.submission.id=: submissionId AND s.status=:status")
+    @Query("SELECT CASE WHEN COUNT(s)=0 THEN TRUE ELSE FALSE END FROM SubmissionTestResult s WHERE s.submission.id=:submissionId AND s.status=:status")
     boolean areAllTestResultsCompleted(@Param("submissionId") Long submissionId,
                                           @Param("status") SubmissionTestResult_Status status);
 

@@ -22,6 +22,7 @@ spring:
     apiversion:
       use:
         header: API-VERSION
+      default: "1.0"
   config:
     import: "optional:configserver:http://localhost:8088/api/config/"
   security:
@@ -45,9 +46,3 @@ eureka:
     fetch-registry: true
     serviceUrl:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
-logging:
-  level:
-    org.springframework.transaction: DEBUG
-    org.springframework.orm.jpa: DEBUG
-    org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
-    com.beacon.codeservice.submission: DEBUG

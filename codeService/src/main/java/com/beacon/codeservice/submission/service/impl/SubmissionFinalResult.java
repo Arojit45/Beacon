@@ -15,12 +15,14 @@ import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.IWebSocketService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class SubmissionFinalResult {
     private final DecisionMaker decisionMaker;
     private final SubmissionRepo submissionRepo;
@@ -28,9 +30,11 @@ public class SubmissionFinalResult {
     private final IWebSocketService iWebSocketService;
     private final SubmissionTestResultRepo submissionTestResultRepo;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
+        System.out.println("ok NOW reach to  FINAL SUBMISSION RESULT");
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
         //send the list to the decision so Final Verdict Come
         DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,savedSubmission.getExecutionTime());
+        log.debug("come from decisionResult maker{}", finalStatus);
         //update submission status
         if(finalStatus.status().toString().equals(SubmissionStatus
                 .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);

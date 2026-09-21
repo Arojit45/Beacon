@@ -30,6 +30,6 @@ public class TeacherAiController {
     }
     @GetMapping(value = "/",version = "1.0")
     public ResponseEntity<?> teacher(@AuthenticationPrincipal Jwt jwt){
-        return ResponseEntity.status(HttpStatus.OK).body("message");
+        return ResponseEntity.status(HttpStatus.OK).body(client.prompt("Hello").call().content());
     }
 }

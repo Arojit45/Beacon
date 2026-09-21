@@ -7,6 +7,7 @@ import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -30,14 +31,13 @@ public class DecisionMaker {
         return new DecisionResultDto(SubmissionTestResult_Status.ACCEPTED,null,passed);
     }
     /// This is in review some of the Status of the Judge0 is not Implemented so Take care of them later
-    private SubmissionTestResult_Status status(SubmissionTestResult result,Long timeLimit){
+    private SubmissionTestResult_Status status(SubmissionTestResult result, Long timeLimit){
         SubmissionTestResult_Status executionStatus = result.getStatus();
         if (executionStatus == SubmissionTestResult_Status.COMPILATION_ERROR) return SubmissionTestResult_Status.COMPILATION_ERROR;
         if (executionStatus == SubmissionTestResult_Status.RUNTIME_ERROR) return SubmissionTestResult_Status.RUNTIME_ERROR;
-        if (result.getExecutionTime() > timeLimit) return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
+        if (result.getExecutionTime().longValue()<timeLimit) return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
         if (executionStatus == SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED) return SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
         if (!result.getActualOutput().equals(result.getTestCase().getExpectedOutput())) return SubmissionTestResult_Status.WRONG_ANSWER;
-        if (executionStatus == SubmissionTestResult_Status.ACCEPTED) return SubmissionTestResult_Status.ACCEPTED;
         return executionStatus;
     }
 }

@@ -45,3 +45,5 @@ logging:
   level:
     org.springframework.security: DEBUG
     org.springframework.security.oauth2: DEBUG
+    com.beacon.beacongateway.config.RouteConfig: DEBUG
+    io.netty.handler.codec.http.websocketx.WebSocketClientHandshakeException: DEBUG

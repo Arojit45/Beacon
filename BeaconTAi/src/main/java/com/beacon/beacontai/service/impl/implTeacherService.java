@@ -38,7 +38,7 @@ public class implTeacherService implements ITeacherService {
         TeacherMessages teacherMessages = teacherConversationMapper.mapToteacherMessages(teacherAiReqDto.userMessage(),savedTeacherConversation, MessageRole.USER);
         teacherMessageRepo.save(teacherMessages);
         //set to send to Ai
-
+        return null;
 
     }
 }

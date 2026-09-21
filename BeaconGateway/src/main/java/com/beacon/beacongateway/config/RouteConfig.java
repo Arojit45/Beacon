@@ -12,6 +12,17 @@ public class RouteConfig {
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
        return   routeLocatorBuilder.routes()
+               .route(predicateSpec -> predicateSpec.
+                       path("/beacon/api/v1/code/ws")
+                       .filters(fn->fn.rewritePath(
+                                       "/beacon/api/v1/code/ws","/beacon/api/v1/code/ws")
+                               .tokenRelay()
+                               .addRequestHeader("X-API-REQUEST_TIME",
+                                       String.valueOf(LocalDateTime.now()))
+                               .addResponseHeader("X-API-RESPONSE_TIME",
+                                       String.valueOf(LocalDateTime.now()))
+                       ).uri("lb:ws://CODESERVICE")
+               )
                 .route(predicateSpec -> predicateSpec.
                                 path("/beacon/api/v1/code/**").
                                 filters(fn->fn.rewritePath(
@@ -26,17 +37,6 @@ public class RouteConfig {
                                 )
                         .uri("lb://CODESERVICE")
                 )
-               .route(predicateSpec -> predicateSpec.
-                       path("/beacon/api/v1/ws")
-                       .filters(fn->fn.rewritePath(
-                               "/beacon/api/v1/ws","/beacon/api/v1/code/ws")
-                               .tokenRelay()
-                               .addRequestHeader("X-API-REQUEST_TIME",
-                                       String.valueOf(LocalDateTime.now()))
-                               .addResponseHeader("X-API-RESPONSE_TIME",
-                                       String.valueOf(LocalDateTime.now()))
-                       ).uri("lb:ws//CODESERVICE")
-               )
                .route(predicateSpec -> predicateSpec.
                        path("/beacon/api/v1/ai/**").
                        filters(fn->fn.rewritePath(

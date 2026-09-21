@@ -28,7 +28,7 @@ public class JudgeOMapper {
                     Base64.getEncoder().encodeToString(executorReqDto.source_code().getBytes()),
                     LANG_ID,
                     Base64.getEncoder().encodeToString(executorReqDto.testCase().getInput().getBytes()),
-                    Base64.getEncoder().encodeToString(callbackUrl.getBytes()),
+                    callbackUrl,
                     encodedExpectedOutput,
                     executorReqDto.testCase().getProblem().getTimeLimit(),
                     executorReqDto.testCase().getProblem().getMemoryLimit());
