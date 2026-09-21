@@ -2,6 +2,9 @@ package com.beacon.codeservice.submission.repo;
 
 import com.beacon.codeservice.submission.entity.Submission;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +13,8 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     List<Submission> findSubmissionByProblem_Id(Long problemId);
     List<Submission> findSubmissionByUser(String userId);
     Optional<Submission> findSubmissionByIdAndUser(Long id, String userEmail);
-
     Optional<Object> findSubmissionById(Long id);
+    //so by one call we get the current number
+    @Query(value = "UPDATE Submission SET pending_count= pending_count-1 WHERE id=:id RETURNING pending_count",nativeQuery = true)
+    Integer updateSubmissionPending_countById(@Param("id") Long id);
 }

@@ -11,5 +11,5 @@ import java.util.List;
 
 public interface IExecutorService {
     public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission);
-    void process(JudgeTokenResDto judgeTokenResDto);
+    void process(JudgeTokenResDto judgeTokenResDto,Long resultId);
 }

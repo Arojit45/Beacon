@@ -51,4 +51,7 @@ public class Submission extends BaseEntity {
     @Column(name = "submitted_at", nullable = false)
     private LocalDateTime submittedAt;
 
+    @Column(name = "pending_count")
+    private int Pending_count;
+
 }

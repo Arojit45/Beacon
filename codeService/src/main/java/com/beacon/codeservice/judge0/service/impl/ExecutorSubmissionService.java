@@ -15,6 +15,7 @@ import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
+import com.beacon.codeservice.submission.service.impl.SaveSubmissiontestResultServeice;
 import com.beacon.codeservice.submission.service.impl.SubmissionFinalResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -45,51 +47,52 @@ public class ExecutorSubmissionService implements IExecutorService {
     private String baseUrl;
     private SubmissionTestResult_Status status;
     private final SubmissionFinalResult submissionFinalResult;
+    private final SubmissionRepo submissionRepo;
+    private final SaveSubmissiontestResultServeice saveSubmissiontestResultServeice;
 
     @Override
     public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission){
         ObjectMapper objectMapper = new ObjectMapper();
         //change the List into Json format
-        List<JudgeReqDto> judgeReqDtos = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList);
-        String judgeReqList = objectMapper.writeValueAsString(new SubmissionFormatReqDto(judgeReqDtos));
         List<TestCase> testCases = executorReqDtoList.stream().map(ExecutorReqDto::testCase).toList();
+        //there is a Race Condition occure so save the Entity of submissionTestResult first
+        List<JudgeTokenResDto> judgeTokenResDto = List.of();
+        List<JudgeSubmissionsResDto> judgeSubmissionsResDto = judgeOMapper.mapToJudgeSubmissionResDto(judgeTokenResDto,testCases);
+        //Break the SOLID FIRST PRINCIPLE
+        List<SubmissionTestResult> submissionTestResults =  judgeSubmissionsResDto.stream().map(result ->
+                submissionMapper.mapToSubmissionTestResultEntity(result,savedSubmission)).toList();
+        //make a Separate Service which confirm that the submission is commit in DB
+        List<SubmissionTestResult> results = saveSubmissiontestResultServeice.SaveSubmissionTest(submissionTestResults);
         //submit code
+        List<JudgeReqDto> judgeReqDtos = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList,results);
+        String judgeReqList = objectMapper.writeValueAsString(new SubmissionFormatReqDto(judgeReqDtos));
         List<JudgeResDto> submissionsResDtoList = restClient.post()
                 .uri("http://localhost:2358/submissions/batch?base64_encoded=true")
                 .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
-         if(submissionsResDtoList==null) throw new ExecutionException("Execution error,Final Result Not found");
-         //convert the token with testCases into
-        List<JudgeTokenResDto> judgeTokenResDto = submissionsResDtoList.stream().map(res->{
-            return new JudgeTokenResDto(null,
-                    null,null,null,res.token(),null,null);
-        }).toList();
-        List<JudgeSubmissionsResDto> judgeSubmissionsResDto = judgeOMapper.mapToJudgeSubmissionResDto(judgeTokenResDto,testCases);
-        //Break the SOLID FIRST PRINCIPLE
-        List<SubmissionTestResult> submissionTestResults =  judgeSubmissionsResDto.stream().map(result ->
-                submissionMapper.mapToSubmissionTestResultEntity(result,savedSubmission)).toList();
-        return submissionTestResultRepo.saveAll(submissionTestResults);
+
+        return results;
     }
 
     @Transactional
     @Override
-    public void process(JudgeTokenResDto judgeTokenResDto) {
-        //Set the status
-        //Updated submissionTest Result;
-        SubmissionTestResult submissionTestResult = submissionTestResultRepo
-                .searchSubmissionTestByToken(judgeTokenResDto.token())
+    public void process(JudgeTokenResDto judgeTokenResDto,Long resultId) {
+        ///Set the status
+        ///Updated submissionTest Result;
+        SubmissionTestResult submissionTestResult = submissionTestResultRepo.findById(resultId)
                 .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of these Token"));
+        submissionTestResult.setToken(judgeTokenResDto.token());
         submissionTestResult.setActualOutput(judgeTokenResDto.stdout());
         submissionTestResult.setExecutionTime(new BigDecimal(judgeTokenResDto.time()));
         submissionTestResult.setMemoryUsed(judgeTokenResDto.memory());
         SubmissionTestResult_Status status1 = submissionMapper.setStaus(judgeTokenResDto.status().description());
         submissionTestResult.setStatus(status1);
-        submissionTestResultRepo.save(submissionTestResult);
-        //find The Problem Id
-        if(submissionTestResultRepo.areAllTestResultsCompleted(
-                submissionTestResult.getSubmission().getId(), SubmissionTestResult_Status.PENDING)) {
+        SubmissionTestResult savedSubmission = submissionTestResultRepo.save(submissionTestResult);
+        ///  After save one submissionTestResult change the value of Submission pending_count
+        int currentCountOfPending = submissionRepo.updateSubmissionPending_countById(savedSubmission.getSubmission().getId());
+        if(currentCountOfPending==0) {
             System.out.println("OK ALL TEST_RESULT DONE");
             List<SubmissionTestResult> submissionFinal = submissionTestResultRepo
                     .findSubmissionTestResultBySubmission_Id(submissionTestResult.getSubmission().getId());

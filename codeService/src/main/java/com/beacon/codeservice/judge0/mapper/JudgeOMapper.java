@@ -3,36 +3,42 @@ package com.beacon.codeservice.judge0.mapper;
 import com.beacon.codeservice.judge0.constant.ApplicationConstant;
 import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.judge0.exception.ExecutionException;
-import com.beacon.codeservice.submission.exception.LanguageNotFoundException;
+import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @Component
 public class JudgeOMapper {
     @Value("${judge0.api.callbackUrl}")
     private String callbackUrl;
-    public List<JudgeReqDto> mapToJudgeReqDtos(List<ExecutorReqDto> executorReqDtoList){
-        return executorReqDtoList.stream().map(executorReqDto->{
+    public List<JudgeReqDto> mapToJudgeReqDtos(List<ExecutorReqDto> executorReqDtoList, List<SubmissionTestResult> submit){
+        List<JudgeReqDto> request = executorReqDtoList.stream().map(executorReqDto->{
             int LANG_ID = getLangId(executorReqDto);
             String ExpectedOutput=executorReqDto.testCase().getExpectedOutput();
             String encodedExpectedOutput = ExpectedOutput==null?null
                     :Base64.getEncoder().
                     encodeToString(ExpectedOutput.getBytes(StandardCharsets.UTF_8));
-            return new JudgeReqDto(
-                    Base64.getEncoder().encodeToString(executorReqDto.source_code().getBytes()),
-                    LANG_ID,
-                    Base64.getEncoder().encodeToString(executorReqDto.testCase().getInput().getBytes()),
-                    callbackUrl,
-                    encodedExpectedOutput,
-                    executorReqDto.testCase().getProblem().getTimeLimit(),
-                    executorReqDto.testCase().getProblem().getMemoryLimit());
+            JudgeReqDto judgeReqDto = new JudgeReqDto();
+            judgeReqDto.setSource_code(Base64.getEncoder().encodeToString(executorReqDto.source_code().getBytes()));
+            judgeReqDto.setLanguage_id(LANG_ID);
+            judgeReqDto.setStdin(Base64.getEncoder().encodeToString(executorReqDto.testCase().getInput().getBytes()));
+            judgeReqDto.setCallback_url(callbackUrl);
+            judgeReqDto.setExpected_output(encodedExpectedOutput);
+            judgeReqDto.setCpu_time_limit(executorReqDto.testCase().getProblem().getTimeLimit());
+            judgeReqDto.setMemory_limit(executorReqDto.testCase().getProblem().getMemoryLimit());
+            return judgeReqDto;
         }).toList();
+        if(request.size()!=submit.size()) throw new RuntimeException("JudgeReqDto is not same size as submit(Testcases)");
+        for(int i=0;i<submit.size();i++){
+            String updated_callback = callbackUrl+"/"+submit.get(i).getId();
+            request.get(i).setCallback_url(updated_callback);
+        }
+        return request;
     }
 
     private static int getLangId(ExecutorReqDto executorReqDto) {

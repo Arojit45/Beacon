@@ -24,6 +24,7 @@ import java.util.List;
 public class SubmissionMapper {
     private final ProblemRepo problemRepo;
     public Submission mapToSubmissionEntity(String sourceCode,String language,String user_email,Problem problem){
+        int pendingCount = problemRepo.countProblemsHaveTestcases(problem.getId());
         Submission submission = new Submission();
         submission.setUser(user_email);
         submission.setLang(language);
@@ -33,6 +34,7 @@ public class SubmissionMapper {
         submission.setExecutionTime(problem.getTimeLimit());
         submission.setSourceCode(sourceCode);
         submission.setSubmittedAt(LocalDateTime.now());
+        submission.setPending_count(pendingCount); ///default value is Zero because it is updated by submissionTestResult
         return submission;
     }
     public SubmissionTestResult mapToSubmissionTestResultEntity(JudgeSubmissionsResDto judgeSubmissionsResDto,Submission submission){

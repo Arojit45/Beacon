@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 public class SubmissionTestResult {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private Long id;
 
     // Submission to which this test result belongs
@@ -46,6 +46,6 @@ public class SubmissionTestResult {
     @Column(name = "memory_used")
     private Long memoryUsed;
 
-    @Column(name = "execution_token",nullable = false)
+    @Column(name = "execution_token")
     private String token;
 }

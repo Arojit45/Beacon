@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.*;
 public class ExecutorController {
     private final IExecutorService judge0Service;
 
-        @PutMapping(value = "/callback")
-    public void handleCallback(@RequestBody JudgeTokenResDto payload) {
-        judge0Service.process(payload);
+    @PutMapping(value = "/callback/{resultId}")
+    public void handleCallback(@PathVariable Long resultId, @RequestBody JudgeTokenResDto payload) {
+        judge0Service.process(payload,resultId);
         return;
     }
 
