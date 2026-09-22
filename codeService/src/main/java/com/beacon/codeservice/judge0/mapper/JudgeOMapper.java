@@ -37,6 +37,7 @@ public class JudgeOMapper {
         for(int i=0;i<submit.size();i++){
             String updated_callback = callbackUrl+"/"+submit.get(i).getId();
             request.get(i).setCallback_url(updated_callback);
+            System.out.println("callbacks"+updated_callback);
         }
         return request;
     }
@@ -58,31 +59,18 @@ public class JudgeOMapper {
     }
 
     public List<JudgeSubmissionsResDto> mapToJudgeSubmissionResDto(List<JudgeTokenResDto> judgeTokenResDtoList, List<TestCase> testCases) {
-        List<JudgeSubmissionsResDto> judgeSubmissionsResDtos = judgeTokenResDtoList.stream().map(res -> {
+        return testCases.stream().map(res -> {
             JudgeSubmissionsResDto judgeSubmissionsResDto = new JudgeSubmissionsResDto();
-            judgeSubmissionsResDto.setToken(res.token());
-            judgeSubmissionsResDto.setStatus(res.status());
-            judgeSubmissionsResDto.setStderr(res.stderr());
-            judgeSubmissionsResDto.setStdout(res.stdout());
-            if (res.memory() != null) {
-                judgeSubmissionsResDto.setExecution_memory(
-                        Math.toIntExact(res.memory())
-                );
-            }
-            if (res.time() != null) {
-                judgeSubmissionsResDto.setExecution_time(
-                        Integer.valueOf(res.time())
-                );
-            }
-            judgeSubmissionsResDto.setExpected_output(res.expected_output());
+            judgeSubmissionsResDto.setToken(null);
+            judgeSubmissionsResDto.setStatus(null);
+            judgeSubmissionsResDto.setStderr(null);
+            judgeSubmissionsResDto.setStdout(null);
+            judgeSubmissionsResDto.setExecution_memory(null);
+            judgeSubmissionsResDto.setExecution_time(null);
+            judgeSubmissionsResDto.setExpected_output(null);
+            judgeSubmissionsResDto.setTestcase(res);
             return judgeSubmissionsResDto;
         }).toList();
-        if(judgeSubmissionsResDtos.size()!=testCases.size()) throw new ExecutionException("Judge0 response count does not match testcase count");
-        for(int i = 0;i<testCases.size();i++){
-            JudgeSubmissionsResDto judgeSubmissionsResDto = judgeSubmissionsResDtos.get(i);
-            judgeSubmissionsResDto.setTestcase(testCases.get(i));
-        }
-        return judgeSubmissionsResDtos;
     }
 
 }

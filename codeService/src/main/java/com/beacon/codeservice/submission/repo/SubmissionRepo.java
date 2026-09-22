@@ -15,6 +15,6 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     Optional<Submission> findSubmissionByIdAndUser(Long id, String userEmail);
     Optional<Object> findSubmissionById(Long id);
     //so by one call we get the current number
-    @Query(value = "UPDATE Submission SET pending_count= pending_count-1 WHERE id=:id RETURNING pending_count",nativeQuery = true)
+    @Query(value = "UPDATE submissions SET pending_count = pending_count-1 WHERE id =:id RETURNING pending_count",nativeQuery = true)
     Integer updateSubmissionPending_countById(@Param("id") Long id);
 }

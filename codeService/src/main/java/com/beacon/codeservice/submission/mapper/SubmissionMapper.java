@@ -25,6 +25,7 @@ public class SubmissionMapper {
     private final ProblemRepo problemRepo;
     public Submission mapToSubmissionEntity(String sourceCode,String language,String user_email,Problem problem){
         int pendingCount = problemRepo.countProblemsHaveTestcases(problem.getId());
+        System.out.println(pendingCount+"count........");
         Submission submission = new Submission();
         submission.setUser(user_email);
         submission.setLang(language);
@@ -34,7 +35,7 @@ public class SubmissionMapper {
         submission.setExecutionTime(problem.getTimeLimit());
         submission.setSourceCode(sourceCode);
         submission.setSubmittedAt(LocalDateTime.now());
-        submission.setPending_count(pendingCount); ///default value is Zero because it is updated by submissionTestResult
+        submission.setPending_count(pendingCount); ///default value is No of TestCases because it is updated by submissionTestResult
         return submission;
     }
     public SubmissionTestResult mapToSubmissionTestResultEntity(JudgeSubmissionsResDto judgeSubmissionsResDto,Submission submission){
@@ -43,7 +44,6 @@ public class SubmissionMapper {
         submissionTestResult.setSubmission(submission);
         submissionTestResult.setToken(judgeSubmissionsResDto.getToken());
         submissionTestResult.setTestCase(judgeSubmissionsResDto.getTestcase());
-
         if(judgeSubmissionsResDto.getStatus()!=null) {
             submissionTestResult.setStatus(setStaus(judgeSubmissionsResDto.getStatus().description()));
         } ///Status come from the Function SetStatus

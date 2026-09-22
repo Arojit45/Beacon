@@ -66,14 +66,6 @@ public class ImplSubmissionService implements ISubmissionService {
         Submission savedSubmission =  submissionRepo.save(submission);
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
-
-        //Send the req
-//        List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
-        //Create SubmissionTestResult
-        //save SubmissionTestResultRepo
-//       List<SubmissionTestResult> submissionTestResults =  executionResult.stream().map(result ->
-//                       submissionMapper.mapToSubmissionTestResultEntity(result,savedSubmission)).toList();
-//      List<SubmissionTestResult> submissionTestResults1 = submissionTestResultRepo.saveAll(submissionTestResults);
         List<SubmissionTestResult> submissionTestResults = iExecutorService.executeCode(Executionlist,savedSubmission);
         return savedSubmission.getId();
     }

@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "submission_test_results")
@@ -20,7 +21,7 @@ public class SubmissionTestResult {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private Long id;
+    private UUID id;
 
     // Submission to which this test result belongs
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

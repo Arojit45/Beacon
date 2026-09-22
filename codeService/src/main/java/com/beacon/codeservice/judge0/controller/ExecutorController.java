@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/judge0")
 @RequiredArgsConstructor
@@ -19,7 +21,7 @@ public class ExecutorController {
     private final IExecutorService judge0Service;
 
     @PutMapping(value = "/callback/{resultId}")
-    public void handleCallback(@PathVariable Long resultId, @RequestBody JudgeTokenResDto payload) {
+    public void handleCallback(@PathVariable UUID resultId, @RequestBody JudgeTokenResDto payload) {
         judge0Service.process(payload,resultId);
         return;
     }

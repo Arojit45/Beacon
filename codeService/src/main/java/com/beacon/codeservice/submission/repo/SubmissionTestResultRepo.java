@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface SubmissionTestResultRepo extends JpaRepository<SubmissionTestResult,Long> {
 
@@ -22,4 +24,18 @@ public interface SubmissionTestResultRepo extends JpaRepository<SubmissionTestRe
                                           @Param("status") SubmissionTestResult_Status status);
 
     List<SubmissionTestResult> findSubmissionTestResultBySubmission_Id(Long submissionId);
+
+    @Modifying
+    @Query("UPDATE SubmissionTestResult s SET s.status= :status," +
+            "s.token= :token," +
+            "s.actualOutput= :actualOutput," +
+            "s.executionTime= :executionTime," +
+            " s.memoryUsed= :memoryUsed WHERE s.id= :id AND s.status='PENDING'")
+    int updateSubmissionTestResultIfPending(@Param("id") UUID id,
+                                   @Param("status") SubmissionTestResult_Status status,
+                                   @Param("token") String token,
+                                   @Param("actualOutput") String actualOutput,
+                                   @Param("executionTime")BigDecimal executionTime,
+                                   @Param("memoryUsed") Long memoryUsed);
+    Optional<SubmissionTestResult> findSubmissionTestResultById(UUID id);
 }

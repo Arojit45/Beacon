@@ -8,8 +8,9 @@ import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface IExecutorService {
     public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission);
-    void process(JudgeTokenResDto judgeTokenResDto,Long resultId);
+    void process(JudgeTokenResDto judgeTokenResDto, UUID resultId);
 }

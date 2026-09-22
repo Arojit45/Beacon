@@ -31,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -78,26 +79,28 @@ public class ExecutorSubmissionService implements IExecutorService {
 
     @Transactional
     @Override
-    public void process(JudgeTokenResDto judgeTokenResDto,Long resultId) {
+    public void process(JudgeTokenResDto judgeTokenResDto, UUID resultId) {
         ///Set the status
         ///Updated submissionTest Result;
-        SubmissionTestResult submissionTestResult = submissionTestResultRepo.findById(resultId)
-                .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of these Token"));
-        submissionTestResult.setToken(judgeTokenResDto.token());
-        submissionTestResult.setActualOutput(judgeTokenResDto.stdout());
-        submissionTestResult.setExecutionTime(new BigDecimal(judgeTokenResDto.time()));
-        submissionTestResult.setMemoryUsed(judgeTokenResDto.memory());
-        SubmissionTestResult_Status status1 = submissionMapper.setStaus(judgeTokenResDto.status().description());
-        submissionTestResult.setStatus(status1);
-        SubmissionTestResult savedSubmission = submissionTestResultRepo.save(submissionTestResult);
-        ///  After save one submissionTestResult change the value of Submission pending_count
-        int currentCountOfPending = submissionRepo.updateSubmissionPending_countById(savedSubmission.getSubmission().getId());
-        if(currentCountOfPending==0) {
+        SubmissionTestResult submissionTestResult = submissionTestResultRepo.findSubmissionTestResultById(resultId)
+                .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of this UUID"));
+        Long submissionId = submissionTestResult.getSubmission().getId();
+        int UpdateIfPending = submissionTestResultRepo.updateSubmissionTestResultIfPending(submissionTestResult.getId(),
+                submissionMapper.setStaus(judgeTokenResDto.status().description()),
+                judgeTokenResDto.token(),
+                judgeTokenResDto.stdout(),
+                new BigDecimal(judgeTokenResDto.time()),
+                judgeTokenResDto.memory());
+        if(UpdateIfPending==0){
+            System.out.println("No Duplicate Update");
+            return;
+        }
+        int Pending_Count = submissionRepo.updateSubmissionPending_countById(submissionId);
+        if(Pending_Count==0) {
             System.out.println("OK ALL TEST_RESULT DONE");
             List<SubmissionTestResult> submissionFinal = submissionTestResultRepo
                     .findSubmissionTestResultBySubmission_Id(submissionTestResult.getSubmission().getId());
             submissionFinalResult.FinalSubmissionResult(submissionFinal,submissionTestResult.getSubmission().getId());
         }
-        return;
     }
 }
