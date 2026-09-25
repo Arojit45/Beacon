@@ -1,21 +1,17 @@
 package com.beacon.codeservice.judge0.service.impl;
 
-import com.beacon.codeservice.exception.handler.GlobalExceptionHandler;
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.judge0.config.Judge0Config;
 import com.beacon.codeservice.judge0.dto.*;
-import com.beacon.codeservice.judge0.exception.ExecutionException;
 import com.beacon.codeservice.judge0.mapper.JudgeOMapper;
 import com.beacon.codeservice.judge0.service.IExecutorService;
-import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
-import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
-import com.beacon.codeservice.submission.service.ISubmissionService;
-import com.beacon.codeservice.submission.service.impl.SaveSubmissiontestResultServeice;
+import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
+import com.beacon.codeservice.submission.service.impl.submissionTestResultServices.SubmissionTestResultDBServeice;
 import com.beacon.codeservice.submission.service.impl.SubmissionFinalResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
@@ -28,15 +24,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Validated
-@Transactional(readOnly = true)
 @Slf4j
 public class ExecutorSubmissionService implements IExecutorService {
     private final Judge0Config judge0Config;
@@ -48,8 +41,8 @@ public class ExecutorSubmissionService implements IExecutorService {
     private String baseUrl;
     private SubmissionTestResult_Status status;
     private final SubmissionFinalResult submissionFinalResult;
-    private final SubmissionRepo submissionRepo;
-    private final SaveSubmissiontestResultServeice saveSubmissiontestResultServeice;
+    private final SubmissionTestResultDBServeice submissionTestResultDBServeice;
+    private final SubmissionEntityDBService submissionEntityDBService;
 
     @Override
     public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission){
@@ -63,8 +56,9 @@ public class ExecutorSubmissionService implements IExecutorService {
         List<SubmissionTestResult> submissionTestResults =  judgeSubmissionsResDto.stream().map(result ->
                 submissionMapper.mapToSubmissionTestResultEntity(result,savedSubmission)).toList();
         //make a Separate Service which confirm that the submission is commit in DB
-        List<SubmissionTestResult> results = saveSubmissiontestResultServeice.SaveSubmissionTest(submissionTestResults);
+        List<SubmissionTestResult> results = submissionTestResultDBServeice.SaveSubmissionTest(submissionTestResults);
         //submit code
+
         List<JudgeReqDto> judgeReqDtos = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList,results);
         String judgeReqList = objectMapper.writeValueAsString(new SubmissionFormatReqDto(judgeReqDtos));
         List<JudgeResDto> submissionsResDtoList = restClient.post()
@@ -77,7 +71,6 @@ public class ExecutorSubmissionService implements IExecutorService {
         return results;
     }
 
-    @Transactional
     @Override
     public void process(JudgeTokenResDto judgeTokenResDto, UUID resultId) {
         ///Set the status
@@ -85,17 +78,13 @@ public class ExecutorSubmissionService implements IExecutorService {
         SubmissionTestResult submissionTestResult = submissionTestResultRepo.findSubmissionTestResultById(resultId)
                 .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of this UUID"));
         Long submissionId = submissionTestResult.getSubmission().getId();
-        int UpdateIfPending = submissionTestResultRepo.updateSubmissionTestResultIfPending(submissionTestResult.getId(),
-                submissionMapper.setStaus(judgeTokenResDto.status().description()),
-                judgeTokenResDto.token(),
-                judgeTokenResDto.stdout(),
-                new BigDecimal(judgeTokenResDto.time()),
-                judgeTokenResDto.memory());
+        int UpdateIfPending = submissionTestResultDBServeice.updateSubmissionTestResult(submissionTestResult.getId(),
+                submissionMapper.setStaus(judgeTokenResDto.status().description()),judgeTokenResDto);
         if(UpdateIfPending==0){
             System.out.println("No Duplicate Update");
             return;
         }
-        int Pending_Count = submissionRepo.updateSubmissionPending_countById(submissionId);
+        int Pending_Count = submissionEntityDBService.updateSubmissionPending_count(submissionId);
         if(Pending_Count==0) {
             System.out.println("OK ALL TEST_RESULT DONE");
             List<SubmissionTestResult> submissionFinal = submissionTestResultRepo

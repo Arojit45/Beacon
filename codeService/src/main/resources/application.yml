@@ -46,3 +46,7 @@ eureka:
     fetch-registry: true
     serviceUrl:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
+logging:
+  level:
+    org.springframework.web.socket: TRACE
+    org.springframework.messaging: TRACE

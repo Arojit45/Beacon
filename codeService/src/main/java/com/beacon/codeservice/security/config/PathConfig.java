@@ -14,11 +14,13 @@ public class PathConfig {
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
-        return List.of("/judge0/callback/**","/ws");
+        return List.of("/judge0/callback/**","/user/queue/**","/webtest/**");
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
-        return List.of("/problem/**",
+        return List.of(
+                "/ws/**",
+                "/problem/**",
                 "/submission/**",
                 "/testcase/**"
         );

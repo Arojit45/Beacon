@@ -2,12 +2,10 @@ package com.beacon.codeservice.submission.service.impl;
 
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
-import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
 import com.beacon.codeservice.judge0.service.IExecutorService;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.security.CurrentUserProvider;
-import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
@@ -18,15 +16,13 @@ import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
-import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
-import com.beacon.codeservice.testCase.dto.TestReqDto;
+import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +31,6 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 @Slf4j
 public class ImplSubmissionService implements ISubmissionService {
     private final ValidationService validationService;
@@ -50,8 +45,8 @@ public class ImplSubmissionService implements ISubmissionService {
     private final RunTestMapper runTestMapper;
     private final TestCaseMapper testCaseMapper;
     private final CurrentUserProvider currentUserProvider;
+    private final SubmissionEntityDBService submissionEntityDBService;
 
-    @Transactional
     @Override
     public Long createSubmission(String user_email, SubmissionReqDto submissionReqDto) {
         //validation
@@ -63,13 +58,14 @@ public class ImplSubmissionService implements ISubmissionService {
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
         Submission submission = submissionMapper.mapToSubmissionEntity(submissionReqDto.sourceCode(),submissionReqDto.language(), user_email,problem);
-        Submission savedSubmission =  submissionRepo.save(submission);
+        Submission savedSubmission =  submissionEntityDBService.save(submission);
         //DTO from Execution service
         List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCases);
         List<SubmissionTestResult> submissionTestResults = iExecutorService.executeCode(Executionlist,savedSubmission);
         return savedSubmission.getId();
     }
 
+    @Transactional(readOnly = true)
     @Override
     public SubmissionResDto getSubmission(Long submissionId) {
         Submission submission = submissionRepo.findById(submissionId)
@@ -77,6 +73,7 @@ public class ImplSubmissionService implements ISubmissionService {
         return submissionMapper.mapToSubmission(submission);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<SubmissionUserProfileView> getAllSubmission(String user_email) {
         List<Submission> submissions = submissionRepo.findSubmissionByUser(user_email);
@@ -84,6 +81,7 @@ public class ImplSubmissionService implements ISubmissionService {
                 .mapToSubmissionUserProfileView(res.getProblem().getTitle(),res.getSubmittedAt())).toList();
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<SubmissionResDto> getAllSubmissionOfProblem(Long problemId) {
         List<Submission> submission = submissionRepo.findSubmissionByProblem_Id(problemId);

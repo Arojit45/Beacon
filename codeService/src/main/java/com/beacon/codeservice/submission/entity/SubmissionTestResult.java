@@ -37,8 +37,7 @@ public class SubmissionTestResult {
     @Column(name = "status", length = 30)
     private SubmissionTestResult_Status status;
 
-    @Lob
-    @Column(name = "actual_output")
+    @Column(name = "actual_output",columnDefinition = "TEXT")
     private String actualOutput;
 
     @Column(name = "execution_time")

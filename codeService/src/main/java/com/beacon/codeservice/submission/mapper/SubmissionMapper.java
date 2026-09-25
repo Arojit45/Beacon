@@ -17,7 +17,10 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -53,10 +56,10 @@ public class SubmissionMapper {
             submissionTestResult.setMemoryUsed((long) judgeSubmissionsResDto.getExecution_memory());
         }
         if(judgeSubmissionsResDto.getExecution_time()!=null){
-            System.out.println(judgeSubmissionsResDto.getExecution_time());
             submissionTestResult.setExecutionTime(BigDecimal.valueOf(judgeSubmissionsResDto.getExecution_time()));
         }
-        submissionTestResult.setActualOutput(judgeSubmissionsResDto.getExpected_output());
+        if(judgeSubmissionsResDto.getStdout()!=null) submissionTestResult.setActualOutput(Arrays.toString(Base64.getDecoder().decode(judgeSubmissionsResDto.getStdout())));
+        else submissionTestResult.setActualOutput(null);
         return submissionTestResult;
     }
     public SubmissionExecuteResDto mapToSubmissionResDto(Submission submission, SubmissionResultMetaDTo submissionResultMetaDTo){
@@ -70,11 +73,15 @@ public class SubmissionMapper {
                 );
     }
     public SubmissionResultMetaDTo mapToSubmissionResultMetaDto(List<SubmissionTestResult> submissionTestResults,DecisionResultDto dto){
-        BigDecimal executionTime = submissionTestResults.stream().map(SubmissionTestResult::getExecutionTime).max(BigDecimal::compareTo).orElseThrow();
-        System.out.println("FROM SUBMISSIONMAPPER ...."+executionTime);
-        Long memoryUsed = submissionTestResults.stream().map(SubmissionTestResult::getMemoryUsed).max(Long::compareTo).orElseThrow();
-        List<TestCase> testCase = submissionTestResults.stream().map(SubmissionTestResult::getTestCase).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
-        TestCase errorTestcase = dto.testCase();
+        System.out.println("FROM SUBMISSION MAPPER ....");
+        BigDecimal executionTime = submissionTestResults.stream().map(SubmissionTestResult::getExecutionTime).filter(Objects::nonNull).max(BigDecimal::compareTo).orElse(null);
+        System.out.println(executionTime);
+        Long memoryUsed = submissionTestResults.stream().map(SubmissionTestResult::getMemoryUsed).filter(Objects::nonNull).max(Long::compareTo).orElse(null);
+        System.out.println(memoryUsed);
+        List<TestCase> testCase = submissionTestResults.stream().map(SubmissionTestResult::getTestCase).filter(Objects::nonNull).filter(ResDtos->ResDtos.getVisibility()== TestCaseVisibility.EXAMPLE).toList();
+        System.out.println(testCase);
+        TestCase errorTestcase = null;
+        if(dto.testCase()!=null) errorTestcase = dto.testCase();
         Integer totalTestcase = submissionTestResults.size();
         Integer testCasePass = dto.TestcasePass();
         return new SubmissionResultMetaDTo(

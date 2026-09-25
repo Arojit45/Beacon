@@ -3,6 +3,7 @@ package com.beacon.codeservice.testCase.entity;
 import com.beacon.codeservice.audit.BaseEntity;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,16 +21,15 @@ public class TestCase extends BaseEntity {
     private Long id;
 
     // Problem to which this test case belongs
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "problem_id", nullable = false)
     private Problem problem;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false,columnDefinition = "TEXT")
     private String input;
 
-    @Lob
-    @Column(name = "expected_output", nullable = false)
+    @Column(name = "expected_output", nullable = false,columnDefinition = "TEXT")
     private String expectedOutput;
 
     @Enumerated(EnumType.STRING)

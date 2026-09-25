@@ -29,6 +29,7 @@
         public SecurityFilterChain securityFilterChain(HttpSecurity Http){
             JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
             jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new KeyCloakTokenConverter());
+            jwtAuthenticationConverter.setPrincipalClaimName("email");
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{

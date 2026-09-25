@@ -3,6 +3,7 @@ package com.beacon.codeservice.problem.entity;
 import com.beacon.codeservice.audit.BaseEntity;
 import com.beacon.codeservice.problem.Enum.Difficulty;
 import com.beacon.codeservice.testCase.entity.TestCase;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,8 +28,7 @@ public class Problem extends BaseEntity {
     @Column(nullable = false,length = 50)
     private  String topic;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false,columnDefinition = "TEXT")
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +51,7 @@ public class Problem extends BaseEntity {
     @Column(name = "memory_limit", nullable = false)
     private Long memoryLimit;
 
+    @JsonManagedReference
     @OneToMany(mappedBy = "problem")
     List<TestCase> testCases;
 }

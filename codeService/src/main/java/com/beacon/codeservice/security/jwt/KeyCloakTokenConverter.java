@@ -27,4 +27,5 @@ public class KeyCloakTokenConverter implements Converter<Jwt, Collection<Granted
                 .collect(Collectors.toList());
         return returnValue;
     }
+
 }
