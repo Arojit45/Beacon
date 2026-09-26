@@ -37,7 +37,6 @@ public class JudgeOMapper {
         for(int i=0;i<submit.size();i++){
             String updated_callback = callbackUrl+"/"+submit.get(i).getId();
             request.get(i).setCallback_url(updated_callback);
-            System.out.println("callbacks"+updated_callback);
         }
         return request;
     }

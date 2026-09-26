@@ -9,6 +9,7 @@ import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
+import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
 import com.beacon.codeservice.submission.service.impl.submissionTestResultServices.SubmissionTestResultDBServeice;
@@ -43,6 +44,7 @@ public class ExecutorSubmissionService implements IExecutorService {
     private final SubmissionFinalResult submissionFinalResult;
     private final SubmissionTestResultDBServeice submissionTestResultDBServeice;
     private final SubmissionEntityDBService submissionEntityDBService;
+    private final SubmissionRepo submissionRepo;
 
     @Override
     public List<SubmissionTestResult> executeCode(List<ExecutorReqDto> executorReqDtoList, Submission savedSubmission){
@@ -79,16 +81,17 @@ public class ExecutorSubmissionService implements IExecutorService {
                 .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of this UUID"));
         Long submissionId = submissionTestResult.getSubmission().getId();
         int UpdateIfPending = submissionTestResultDBServeice.updateSubmissionTestResult(submissionTestResult.getId(),
-                submissionMapper.setStaus(judgeTokenResDto.status().description()),judgeTokenResDto);
+                submissionMapper.setStaus(judgeTokenResDto.status().description()),judgeTokenResDto,submissionId);
         if(UpdateIfPending==0){
             System.out.println("No Duplicate Update");
             return;
         }
-        int Pending_Count = submissionEntityDBService.updateSubmissionPending_count(submissionId);
+        int Pending_Count = submissionRepo.getPending_count(submissionId);
         if(Pending_Count==0) {
-            System.out.println("OK ALL TEST_RESULT DONE");
             List<SubmissionTestResult> submissionFinal = submissionTestResultRepo
                     .findSubmissionTestResultBySubmission_Id(submissionTestResult.getSubmission().getId());
+            System.out.println("FROM EXECUTION_SUBMISSION_SERVICE");
+            submissionFinal.forEach(result -> System.out.println(result.getExecutionTime()));
             submissionFinalResult.FinalSubmissionResult(submissionFinal,submissionTestResult.getSubmission().getId());
         }
     }

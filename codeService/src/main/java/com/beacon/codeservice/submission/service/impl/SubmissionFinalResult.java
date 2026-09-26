@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -30,18 +31,20 @@ public class SubmissionFinalResult {
     private final SubmissionTestResultRepo submissionTestResultRepo;
     private final SubmissionEntityDBService submissionEntityDBService;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
-        System.out.println("ok NOW reach to  FINAL SUBMISSION RESULT1");
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
+        System.out.println("FROM FINALSUBMISSION_TEST_RESULT");
+        submissionTestResults.forEach(result -> System.out.println(result.getExecutionTime()));
         //send the list to the decision so Final Verdict Come
-        DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,savedSubmission.getExecutionTime());
-        System.out.println("come from decisionResult maker.."+finalStatus);
+        DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,new BigDecimal(savedSubmission.getExecutionTime()));
+        SubmissionStatus updated_status = SubmissionStatus.PENDING;
         //update submission status
         if(finalStatus.status().toString().equals(SubmissionStatus
-                .ACCEPTED.toString())) savedSubmission.setStatus(SubmissionStatus.ACCEPTED);
-        else if(finalStatus.status().toString().equals(SubmissionStatus
-                .REJECTED.toString())) savedSubmission.setStatus(SubmissionStatus.REJECTED);
-        Submission updatedSubmission = submissionEntityDBService.save(savedSubmission);
-        System.out.println("FROM FINAL SUBMISSION UPDATED"+updatedSubmission);
+                .ACCEPTED.toString())) updated_status = SubmissionStatus.ACCEPTED;
+        else  updated_status = SubmissionStatus.REJECTED;
+        System.out.println(updated_status);
+        System.out.println(finalStatus);
+        int updatedSubmission = submissionEntityDBService.updateSubmission(savedSubmission.getId(),updated_status);
+        System.out.println("FROM FINAL SUBMISSION UPDATED NUMBER: "+updatedSubmission);
         //Return the Submission Response
         SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
                 mapToSubmissionResultMetaDto(submissionTestResults,finalStatus);

@@ -25,7 +25,7 @@ public interface SubmissionTestResultRepo extends JpaRepository<SubmissionTestRe
 
     List<SubmissionTestResult> findSubmissionTestResultBySubmission_Id(Long submissionId);
 
-    @Modifying
+    @Modifying(clearAutomatically = true,flushAutomatically = true)
     @Query("UPDATE SubmissionTestResult s SET s.status= :status," +
             "s.token= :token," +
             "s.actualOutput= :actualOutput," +

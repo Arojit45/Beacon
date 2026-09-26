@@ -1,5 +1,7 @@
 package com.beacon.codeservice.submission.service.impl.submissionServices;
 
+import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import lombok.RequiredArgsConstructor;
@@ -18,5 +20,9 @@ public class SubmissionEntityDBService {
     @Transactional
     public int updateSubmissionPending_count(Long submissionId){
        return submissionRepo.updateSubmissionPending_countById(submissionId);
+    }
+    @Transactional
+    public int updateSubmission(Long submissionId, SubmissionStatus status){
+        return submissionRepo.updateSubmissionById(submissionId,status);
     }
 }
