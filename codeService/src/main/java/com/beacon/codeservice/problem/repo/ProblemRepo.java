@@ -1,8 +1,10 @@
 package com.beacon.codeservice.problem.repo;
 
 import com.beacon.codeservice.problem.entity.Problem;
+import com.beacon.codeservice.problem.entity.ProblemSolution;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -15,5 +17,9 @@ public interface ProblemRepo extends JpaRepository<Problem,Long>, JpaSpecificati
     Problem findByTitle(String title);
     @Query("SELECT SIZE(p.testCases) FROM Problem p WHERE p.id=:problemId")
     int countProblemsHaveTestcases(@Param("problemId") Long problemId);
+    @Modifying
+    @Query("UPDATE Problem p SET p.problemSolutions= :solution WHERE p.id=:id")
+    Problem updateProblem(@Param("problemSolution") List<ProblemSolution> solutions,
+                      @Param("id") Long id);
 
 }

@@ -54,4 +54,8 @@ public class Problem extends BaseEntity {
     @JsonManagedReference
     @OneToMany(mappedBy = "problem")
     List<TestCase> testCases;
+
+    @JsonManagedReference
+    @OneToMany(mappedBy = "problem")
+    List<ProblemSolution> problemSolutions;
 }

@@ -98,7 +98,6 @@ public class ImplSubmissionService implements ISubmissionService {
         Submission submission = submissionMapper.mapToSubmissionEntity(runReqDto.sourceCode(),
                 runReqDto.language(), user_email,problem);
         List<TestCase> testCaseList = new ArrayList<>();
-        if(runReqDto.testCases().isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
         //converting runReqTestcaseDto into testCaseEntity
         Long problemId = runReqDto.ProblemId();
         runReqDto.testCases().forEach(res->testCaseList.add(testCaseMapper.mapTestcaseDtoToTestCaseEntity(res.stdin(),res.expectedOutput(),problem)));

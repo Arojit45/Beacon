@@ -3,10 +3,7 @@ package com.beacon.codeservice.problem.dto;
 import com.beacon.codeservice.problem.Enum.Difficulty;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 
 import java.util.List;
 
@@ -32,6 +29,10 @@ public record ProblemReqDto(
                          @Min(value = 2048,message = "memoryLimit must be greater than 2048Kb")
                          @Max(value = 524288, message = "memoryLimit must not exceed 512 MB")
                          @NotNull(message = "memoryLimit never be null")
-                         Long memoryLimit
+                         Long memoryLimit,
+
+                         @NotBlank(message = "problem solution must be provided")
+                         @Size(min = 1,max = 5,message = "max 4 language possible")
+                         List<ProblemSolutionDto> problemSolutionlist
 ) {
 }

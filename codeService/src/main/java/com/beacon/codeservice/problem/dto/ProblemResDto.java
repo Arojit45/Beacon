@@ -11,6 +11,7 @@ public record ProblemResDto(
         String description,
         String topic,
         Difficulty difficulty,
-        List<String> constrain
+        List<String> constrain,
+        List<ProblemSolutionDto> problemSolution
 ) {
 }
