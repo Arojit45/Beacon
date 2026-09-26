@@ -17,9 +17,10 @@ public interface ProblemRepo extends JpaRepository<Problem,Long>, JpaSpecificati
     Problem findByTitle(String title);
     @Query("SELECT SIZE(p.testCases) FROM Problem p WHERE p.id=:problemId")
     int countProblemsHaveTestcases(@Param("problemId") Long problemId);
-    @Modifying
-    @Query("UPDATE Problem p SET p.problemSolutions= :solution WHERE p.id=:id")
-    Problem updateProblem(@Param("problemSolution") List<ProblemSolution> solutions,
+
+    @Modifying(clearAutomatically = true,flushAutomatically = true)
+    @Query("UPDATE Problem p SET p.problemSolutions= :problemSolution WHERE p.id=:id")
+    int updateProblem(@Param("problemSolution") List<ProblemSolution> solutions,
                       @Param("id") Long id);
 
 }

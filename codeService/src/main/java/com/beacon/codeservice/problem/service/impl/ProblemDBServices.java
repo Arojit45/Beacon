@@ -17,9 +17,5 @@ public class ProblemDBServices {
     public Problem save(Problem problem){
         return problemRepo.save(problem);
     }
-    @Transactional
-    public Problem updateProblem(List<ProblemSolution> problemSolutions,Long problemId){
-        return problemRepo.updateProblem(problemSolutions,problemId);
-    }
 
 }

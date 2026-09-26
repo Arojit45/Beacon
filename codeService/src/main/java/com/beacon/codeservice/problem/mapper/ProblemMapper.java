@@ -22,7 +22,6 @@ public class ProblemMapper {
         problem1.setConstraints(problemReqDto.constrain());
         problem1.setMemoryLimit(problemReqDto.memoryLimit());
         problem1.setTimeLimit(problemReqDto.timeLimit());
-        problem1.setProblemSolutions(null);
         return problem1;
     }
     public ProblemResDto EntityToDtoMapper(Problem problem){

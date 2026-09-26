@@ -21,9 +21,10 @@ public record ProblemReqDto(
                          Difficulty difficulty,
 
                          List<@NotBlank(message = "constrain cannot be blank") String> constrain,
+
                          @NotNull(message = "timeLimit never be null")
-                         @Max(value = 15000,message = "Cpu_time-value max 15s")
-                         @Min(value = 1000,message = "Cpu_time-value min 1s")
+                         @Max(value = 15,message = "Cpu_time-value max 15s")
+                         @Min(value = 3,message = "Cpu_time-value min 1s")
                          Long timeLimit,
 
                          @Min(value = 2048,message = "memoryLimit must be greater than 2048Kb")
@@ -31,7 +32,8 @@ public record ProblemReqDto(
                          @NotNull(message = "memoryLimit never be null")
                          Long memoryLimit,
 
-                         @NotBlank(message = "problem solution must be provided")
+
+                         @NotEmpty(message = "problem solution must be provided")
                          @Size(min = 1,max = 5,message = "max 4 language possible")
                          List<ProblemSolutionDto> problemSolutionlist
 ) {

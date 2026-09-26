@@ -52,10 +52,10 @@ public class Problem extends BaseEntity {
     private Long memoryLimit;
 
     @JsonManagedReference
-    @OneToMany(mappedBy = "problem")
+    @OneToMany(mappedBy = "problem",cascade = CascadeType.ALL,orphanRemoval = true)
     List<TestCase> testCases;
 
     @JsonManagedReference
-    @OneToMany(mappedBy = "problem")
-    List<ProblemSolution> problemSolutions;
+    @OneToMany(mappedBy = "problem",cascade = CascadeType.ALL,orphanRemoval = true)
+    List<ProblemSolution> problemSolutions = new ArrayList<>();
 }

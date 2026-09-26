@@ -43,7 +43,8 @@ public class iProblemService implements ProblemService {
                     return new ProblemSolutionMapper().DtoToEntityMapper(res,savedproblem);
                 }).toList();
         List<ProblemSolution> problemSolutionList = problemSolutionDBService.saveAll(problemSolutionDtos);
-        return problemMapper.EntityToDtoMapper(problemDBServices.updateProblem(problemSolutionList,savedproblem.getId()));
+        Problem problem1 = problemRepo.findById(savedproblem.getId()).orElseThrow();
+        return problemMapper.EntityToDtoMapper(problem1);
     }
 
     @Override
@@ -79,13 +80,18 @@ public class iProblemService implements ProblemService {
         problem.setConstraints(problemReqDto.constrain());
         problem.setMemoryLimit(problemReqDto.memoryLimit());
         problem.setTimeLimit(problemReqDto.timeLimit());
+        problem.getProblemSolutions().clear();
+        //update the ProblemSolution Part
+        problemReqDto.problemSolutionlist().forEach(dto->{
+            ProblemSolution problemSolution = new ProblemSolutionMapper().DtoToEntityMapper(dto,problem);
+            problem.getProblemSolutions().add(problemSolution);
+        });
         return true;
     }
 
     @Transactional
     @Override
     public boolean problemIsDeleted(Long problemId) {
-        System.out.println(problemId);
         problemRepo.deleteById(problemId);
         return true;
     }
