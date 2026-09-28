@@ -105,6 +105,14 @@ public class SubmissionMapper {
                 ,submission.getSubmittedAt()
         );
     }
+    public GetSubmissionByProblemView mapToGetSubmissionView(Submission submission){
+        return new GetSubmissionByProblemView(submission.getStatus(),
+                submission.getLang(),
+                submission.getExecutionTime(),
+                submission.getMemoryUsed(),
+                submission.getSubmittedAt()
+        );
+    }
 
     public SubmissionUserProfileView mapToSubmissionUserProfileView(String title,LocalDateTime submissionAt){
         Long submissionDaysPass = Duration.between(submissionAt,LocalDateTime.now()).toDays();

@@ -16,6 +16,7 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     Optional<Submission> findSubmissionByIdAndUser(Long id, String userEmail);
     Optional<Object> findSubmissionById(Long id);
 
+
     @Query("SELECT s.Pending_count FROM Submission s WHERE s.id=:id")
     int getPending_count(@Param("id") Long submissionId);
 
@@ -25,4 +26,7 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
 
     @Query(value = "UPDATE submissions SET pending_count = pending_count-1 WHERE id =:id RETURNING pending_count",nativeQuery = true)
     Integer updateSubmissionPending_countById(@Param("id") Long id);
+
+    @Query("SELECT s FROM Submission s WHERE s.problem.id=:id AND s.user=:email")
+    List<Submission> findSubmissionByProblemIdAndUserEmail(@Param("id") Long problemId,@Param("email") String email);
 }

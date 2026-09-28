@@ -27,6 +27,7 @@ public class SubmissionController {
     private final SimpMessagingTemplate simpMessagingTemplate;
 
 
+    //User create Submission
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto){
         System.out.println(submissionReqDto.language());
@@ -35,32 +36,39 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(submissionId);
     }
 
+    //User see all his Submission in his Profile
     @GetMapping(value = "/") //Do not Expose UserId in url After Authentication extract Userid from auth
-    public ResponseEntity<?> getAllSubmission(){
-        List<SubmissionUserProfileView> submissionResDto = iSubmissionService.getAllSubmission(currentUserProvider.getCurrentUser().email());
+    public ResponseEntity<?> getAllSubmission(@AuthenticationPrincipal Jwt jwt){
+        String email = jwt.getClaims().get("email").toString();
+        List<SubmissionUserProfileView> submissionResDto = iSubmissionService.getAllSubmission(email);
         if(submissionResDto==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(submissionResDto);
     }
 
-    @GetMapping(value = "/{problemId}")
-    public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @NotNull(message = "problemId Never be empty") Long problemId){
-        List<SubmissionResDto> submissionExecuteResDto = iSubmissionService.getAllSubmissionOfProblem(problemId);
+    //User can see Submission problem wise but Only own
+    @GetMapping(value = "/problem/{problemId}")
+    public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @NotNull(message = "problemId Never be empty") Long problemId,@AuthenticationPrincipal Jwt jwt){
+        String email = jwt.getClaims().get("email").toString();
+        List<GetSubmissionByProblemView> view = iSubmissionService.getAllSubmissionOfProblem(problemId,email);
+        return ResponseEntity.status(HttpStatus.OK).body(view);
+    }
+
+    //When user click On Submission
+    @GetMapping(value = "/{submissionId}",version = "1.0")
+    public ResponseEntity<?> getSubmission(@PathVariable @NotNull(message = "submissionId Never be Null") Long submissionId,@AuthenticationPrincipal Jwt jwt){
+        String email = jwt.getClaims().get("email").toString();
+        SubmissionResDto submissionExecuteResDto = iSubmissionService.getSubmission(submissionId,email);
         if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
     }
 
-    @GetMapping(value = "/{submissionId}",version = "1.0")
-    public ResponseEntity<?> getSubmission(@PathVariable @NotNull(message = "submissionId Never be Null") Long submissionId){
-        SubmissionResDto submissionExecuteResDto = iSubmissionService.getSubmission(submissionId);
-        if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
-    }
     @PostMapping(value = "/run",version = "1.0")
     public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto,@AuthenticationPrincipal Jwt jwt){
         String user_email = jwt.getClaims().get("email").toString();
         RunFinalResponseDto runResultResDto = iRunCodeService.runSubmission(user_email,runReqDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(runResultResDto);
     }
+
     @PostMapping("/check")
     public void checkResult(@AuthenticationPrincipal Jwt jwt){
         simpMessagingTemplate.convertAndSendToUser(jwt.getClaims().get("email").toString()

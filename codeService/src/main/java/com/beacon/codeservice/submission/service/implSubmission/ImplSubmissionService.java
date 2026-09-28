@@ -62,8 +62,8 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional(readOnly = true)
     @Override
-    public SubmissionResDto getSubmission(Long submissionId) {
-        Submission submission = submissionRepo.findById(submissionId)
+    public SubmissionResDto getSubmission(Long submissionId,String email) {
+        Submission submission = submissionRepo.findSubmissionByIdAndUser(submissionId,email)
                 .orElseThrow(()->new ResourceNotFoundException("submission Not found of This submissionId"));
         return submissionMapper.mapToSubmission(submission);
     }
@@ -78,10 +78,10 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<SubmissionResDto> getAllSubmissionOfProblem(Long problemId) {
-        List<Submission> submission = submissionRepo.findSubmissionByProblem_Id(problemId);
-        if(submission.isEmpty()) throw new ResourceNotFoundException("Submission Not found");
-        return submission.stream().map(submissionMapper::mapToSubmission).toList();
+    public List<GetSubmissionByProblemView> getAllSubmissionOfProblem(Long problemId,String email) {
+        List<Submission> submission = submissionRepo.findSubmissionByProblemIdAndUserEmail(problemId,email);
+        if(submission.isEmpty()) throw new ResourceNotFoundException("Submissions Not found");
+        return submission.stream().map(submissionMapper::mapToGetSubmissionView).toList();
     }
 
     @Override
