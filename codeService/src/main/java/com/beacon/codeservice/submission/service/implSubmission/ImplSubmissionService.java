@@ -1,4 +1,4 @@
-package com.beacon.codeservice.submission.service.impl;
+package com.beacon.codeservice.submission.service.implSubmission;
 
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.judge0.dto.ExecutorReqDto;
@@ -16,7 +16,7 @@ import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
-import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
+import com.beacon.codeservice.submission.service.implSubmission.submissionServices.SubmissionEntityDBService;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
@@ -26,7 +26,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -40,10 +39,6 @@ public class ImplSubmissionService implements ISubmissionService {
     private final ProblemRepo problemRepo;
     private final IExecutorService iExecutorService;
     private final ExecutionMapper executionMapper;
-    private final DecisionMaker decisionMaker;
-    private final SubmissionTestResultRepo submissionTestResultRepo;
-    private final RunTestMapper runTestMapper;
-    private final TestCaseMapper testCaseMapper;
     private final CurrentUserProvider currentUserProvider;
     private final SubmissionEntityDBService submissionEntityDBService;
 
@@ -87,32 +82,6 @@ public class ImplSubmissionService implements ISubmissionService {
         List<Submission> submission = submissionRepo.findSubmissionByProblem_Id(problemId);
         if(submission.isEmpty()) throw new ResourceNotFoundException("Submission Not found");
         return submission.stream().map(submissionMapper::mapToSubmission).toList();
-    }
-
-    @Override
-    public RunResultResDto runSubmission(String user_email, RunReqDto runReqDto) {
-        //validation
-        validationService.isValid(runReqDto.ProblemId(),runReqDto.language());
-        Problem problem = problemRepo.findById(runReqDto.ProblemId()).orElseThrow(()->
-                new ResourceNotFoundException("Problem Not Found"));
-        Submission submission = submissionMapper.mapToSubmissionEntity(runReqDto.sourceCode(),
-                runReqDto.language(), user_email,problem);
-        List<TestCase> testCaseList = new ArrayList<>();
-        //converting runReqTestcaseDto into testCaseEntity
-        Long problemId = runReqDto.ProblemId();
-        runReqDto.testCases().forEach(res->testCaseList.add(testCaseMapper.mapTestcaseDtoToTestCaseEntity(res.stdin(),res.expectedOutput(),problem)));
-        //DTO from Execution service
-        List<ExecutorReqDto> Executionlist = executionMapper.mapToExecutionReq(submission,testCaseList);
-        //Send the req
-//        List<JudgeSubmissionsResDto> executionResult = iExecutorService.executeCode(Executionlist);
-//        //DecisionMaker
-//        DecisionResultDto finalStatus = decisionMaker.verdict(executionResult);
-//        if(finalStatus.status().toString().equals(SubmissionStatus
-//                .ACCEPTED.toString())) submission.setStatus(SubmissionStatus.ACCEPTED);
-//        else if(finalStatus.status().toString().equals(SubmissionStatus
-//                .REJECTED.toString())) submission.setStatus(SubmissionStatus.REJECTED);
-//        return runTestMapper.runResultResDto(submission,executionResult,finalStatus);
-        return null;
     }
 
     @Override

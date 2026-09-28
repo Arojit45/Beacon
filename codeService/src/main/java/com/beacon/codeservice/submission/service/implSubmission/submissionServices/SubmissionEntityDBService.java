@@ -1,6 +1,5 @@
-package com.beacon.codeservice.submission.service.impl.submissionServices;
+package com.beacon.codeservice.submission.service.implSubmission.submissionServices;
 
-import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;

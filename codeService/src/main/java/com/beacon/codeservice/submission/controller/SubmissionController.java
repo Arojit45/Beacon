@@ -2,6 +2,7 @@ package com.beacon.codeservice.submission.controller;
 
 import com.beacon.codeservice.security.CurrentUserProvider;
 import com.beacon.codeservice.submission.dto.*;
+import com.beacon.codeservice.submission.service.IRunCodeService;
 import com.beacon.codeservice.submission.service.ISubmissionService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubmissionController {
     private final ISubmissionService iSubmissionService;
+    private final IRunCodeService iRunCodeService;
     private final CurrentUserProvider currentUserProvider;
     private final SimpMessagingTemplate simpMessagingTemplate;
 
@@ -54,10 +56,9 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
     }
     @PostMapping(value = "/run",version = "1.0")
-    public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto,String user_email){
-//        Long UserId = Long.valueOf(authentication.getName());
-        RunResultResDto runResultResDto = iSubmissionService.runSubmission(user_email,runReqDto);
-        if(runResultResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+    public ResponseEntity<?> run(@RequestBody RunReqDto runReqDto,@AuthenticationPrincipal Jwt jwt){
+        String user_email = jwt.getClaims().get("email").toString();
+        RunFinalResponseDto runResultResDto = iRunCodeService.runSubmission(user_email,runReqDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(runResultResDto);
     }
     @PostMapping("/check")

@@ -1,15 +1,16 @@
 package com.beacon.codeservice.submission.mapper;
 
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
-import com.beacon.codeservice.problem.entity.Problem;
+import com.beacon.codeservice.problem.Enum.Language;
+import com.beacon.codeservice.problem.entity.ProblemSolution;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.entity.Submission;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 public class RunTestMapper {
@@ -26,6 +27,25 @@ public class RunTestMapper {
         return new RunResultCaseDto(
                 judgeSubmissionsResDto.getTestcase(),
                 judgeSubmissionsResDto.getExpected_output());
+    }
+
+    public RunReqDto getCorrectProblemSolution(List<ProblemSolution> problemSolutionList,RunReqDto runReqDto){
+        AtomicReference<String> correctCode= new AtomicReference<>("");
+         problemSolutionList.forEach(res->{
+             //ONLY FIVE LANGUAGE I ADD FOR V1 BEACON
+            if(res.getLanguage().equals(Language.JAVA) && runReqDto.language().equals("JAVA")) {
+                correctCode.set(res.getSourceCode());
+            } else if (res.getLanguage().equals(Language.C) && runReqDto.language().equals("C")) {
+                correctCode.set(res.getSourceCode());
+            } else if (res.getLanguage().equals(Language.JAVASCRIPT) && runReqDto.language().equals("JAVASCRIPT")) {
+                correctCode.set(res.getSourceCode());
+            } else if (res.getLanguage().equals(Language.PYTHON) && runReqDto.language().equals("PYTHON")) {
+                correctCode.set(res.getSourceCode());
+            } else if (res.getLanguage().equals(Language.CPP) && runReqDto.language().equals("CPP")) {
+                correctCode.set(res.getSourceCode());
+            }
+         });
+         return new RunReqDto(runReqDto.ProblemId(),runReqDto.language(),correctCode.get(),runReqDto.testCases());
     }
 
 }

@@ -1,4 +1,4 @@
-package com.beacon.codeservice.submission.service.impl;
+package com.beacon.codeservice.submission.service.implSubmission;
 
 import com.beacon.codeservice.submission.Enum.LanguageSupport;
 import com.beacon.codeservice.submission.exception.LanguageNotFoundException;

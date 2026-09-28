@@ -1,4 +1,4 @@
-package com.beacon.codeservice.submission.service.impl;
+package com.beacon.codeservice.submission.service.implSubmission;
 
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
@@ -12,7 +12,7 @@ import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.IWebSocketService;
-import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
+import com.beacon.codeservice.submission.service.implSubmission.submissionServices.SubmissionEntityDBService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

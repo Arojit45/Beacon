@@ -1,4 +1,4 @@
-package com.beacon.codeservice.submission.service.impl.submissionTestResultServices;
+package com.beacon.codeservice.submission.service.implSubmission.submissionTestResultServices;
 
 import com.beacon.codeservice.judge0.dto.JudgeTokenResDto;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
@@ -8,7 +8,6 @@ import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
