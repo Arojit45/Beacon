@@ -1,32 +1,35 @@
 package com.beacon.codeservice.judge0.service.impl;
 
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
+import com.beacon.codeservice.judge0.Enum.ExecutionType;
 import com.beacon.codeservice.judge0.config.Judge0Config;
 import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.judge0.mapper.JudgeOMapper;
+import com.beacon.codeservice.judge0.mapper.RunJudgeOMapper;
 import com.beacon.codeservice.judge0.service.IExecutorService;
+import com.beacon.codeservice.judge0.service.utils.PairUserAndReference;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.entity.Submission;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.submission.mapper.SubmissionMapper;
 import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
-import com.beacon.codeservice.submission.service.impl.submissionServices.SubmissionEntityDBService;
-import com.beacon.codeservice.submission.service.impl.submissionTestResultServices.SubmissionTestResultDBServeice;
-import com.beacon.codeservice.submission.service.impl.SubmissionFinalResult;
+import com.beacon.codeservice.submission.service.implSubmission.submissionServices.SubmissionEntityDBService;
+import com.beacon.codeservice.submission.service.implSubmission.submissionTestResultServices.SubmissionTestResultDBServeice;
+import com.beacon.codeservice.submission.service.implSubmission.SubmissionFinalResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.List;
-import java.util.UUID;
+import javax.sound.midi.Soundbank;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -35,11 +38,14 @@ import java.util.UUID;
 public class ExecutorSubmissionService implements IExecutorService {
     private final Judge0Config judge0Config;
     private final JudgeOMapper judgeOMapper;
+    private final RunJudgeOMapper runJudgeOMapper;
     private final RestClient restClient;
     private final SubmissionTestResultRepo submissionTestResultRepo;
     private final SubmissionMapper submissionMapper;
     @Value("${judge0.api.url}")
     private String baseUrl;
+    @Value("${application.run_code_maxPolling_time}")
+    private Long max_polling_time;
     private SubmissionTestResult_Status status;
     private final SubmissionFinalResult submissionFinalResult;
     private final SubmissionTestResultDBServeice submissionTestResultDBServeice;
@@ -95,4 +101,89 @@ public class ExecutorSubmissionService implements IExecutorService {
             submissionFinalResult.FinalSubmissionResult(submissionFinal,submissionTestResult.getSubmission().getId());
         }
     }
+
+    @Override
+    public Map<Integer, PairUserAndReference> runCode(List<RunJudgeReqDto> judgeRequests,List<RunRequestMeta> metadata) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        //Execute Run Flow
+        String judgeReqList = objectMapper.writeValueAsString(new RunFormatReqDto(judgeRequests));
+        List<JudgeResDto> results = restClient.post()
+                .uri("http://localhost:2358/submissions/batch?base64_encoded=true")
+                .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
+                .body(judgeReqList)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
+        System.out.println("Token come: "+results);
+        //map the token with Metadata And return
+        Map<String, RunRequestMeta> tokenMap = getStringRunRequestMetaMap(metadata, results);
+        //pollRequest
+        List<RunJudgeTokenResDto> tokenResult;
+        long maxWaitMillis = max_polling_time; // 5 seconds total max wait
+        long startTime = System.currentTimeMillis();
+        //convert token into set which remove the duplicate issue also
+        System.out.println("Come For Polling Now");
+        Set<String> tokens = new HashSet<>();
+        results.forEach(res->tokens.add(res.token()));
+        while(true){
+            long currTime = System.currentTimeMillis()-startTime;
+            long remainingTime = maxWaitMillis-currTime;
+            tokenResult = getBatchResults(tokens);
+            System.out.println("Get Result"+tokenResult.size());
+            if(tokenResult==null) throw new RuntimeException("TokenResult Never be Null");
+            boolean isAllFinish = tokenResult.stream().noneMatch(
+                    res->res.status().id()==2 ||
+                            res.status().id()==1);
+            if(isAllFinish) break;
+            if(remainingTime<=0) throw new RuntimeException("RemaningTime Excced :TryAgain");
+            System.out.println("Moving"+remainingTime);
+            try {
+                Thread.sleep(Math.min(200,remainingTime));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        //All Tokens Results is Collected
+        //Map all the result with each Testcase as User and Reference
+        Map<Integer, PairUserAndReference> finalResult = new HashMap<>();
+        for(RunJudgeTokenResDto runJudgeTokenResDto:tokenResult){
+            RunRequestMeta runRequestMeta = tokenMap.get(runJudgeTokenResDto.token());
+            PairUserAndReference pair = finalResult.computeIfAbsent(
+                    runRequestMeta.testCaseIndex(),key->new PairUserAndReference());
+            if(runRequestMeta.executionType()==ExecutionType.USER) pair.setUser_result(runJudgeTokenResDto);
+            if(runRequestMeta.executionType()==ExecutionType.REFERENCE) pair.setReference_result(runJudgeTokenResDto);
+        }
+        return finalResult;
+    }
+
+    private static @NonNull Map<String, RunRequestMeta> getStringRunRequestMetaMap(List<RunRequestMeta> metadata, List<JudgeResDto> results) {
+        Map<String, RunRequestMeta> tokenMap = new HashMap<>();
+        //Edge Case
+        if (results.size() != metadata.size()) {
+            throw new IllegalStateException(
+                    "Judge0 returned " + results.size() +
+                            " results for " + metadata.size() + " requests"
+            );
+        }
+        for (int i = 0; i < results.size(); i++) {
+            String token = results.get(i).token();
+            RunRequestMeta meta = metadata.get(i);
+            tokenMap.put(token, meta);
+        }
+        return tokenMap;
+    }
+
+    private List<RunJudgeTokenResDto> getBatchResults(Set<String> tokens) {
+        String tokenString = String.join(",", tokens);
+        System.out.println("come for call"+tokenString);
+        RunFormatResDto runFormatResDto = restClient.get()
+                .uri(baseUrl + "?tokens=" + tokenString + "&base64_encoded=false")
+                .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
+                .retrieve()
+                .body(new ParameterizedTypeReference<RunFormatResDto>() {});
+        if(runFormatResDto==null) throw new RuntimeException("Token Result Never be Null");
+        runFormatResDto.submissions().forEach(System.out::println);
+        return runFormatResDto.submissions();
+    }
+
+
 }
