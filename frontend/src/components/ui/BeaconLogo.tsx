@@ -23,11 +23,6 @@ interface BeaconLogoProps extends SVGProps<SVGSVGElement> {
   glow?: GlowLevel;
 }
 
-const STAR_POINTS =
-  '50,5 57,33 78,22 67,43 94,50 67,57 78,78 57,67 50,95 43,67 22,78 33,57 6,50 33,43 22,22 43,33';
-
-const HEX_POINTS = '50,43.5 55.5,46.75 55.5,53.25 50,56.5 44.5,53.25 44.5,46.75';
-
 export function BeaconLogo({
   size = 36,
   variant = 'purple',
@@ -42,14 +37,14 @@ export function BeaconLogo({
 
   const starFill: Record<LogoVariant, string> = {
     white: '#ffffff',
-    purple: '#863bff',
-    gradient: `url(#${uid}-g)`,
-    gold: '#d4a843',
+    purple: '#ECAF29', // Replaced indigo with golden color
+    gradient: '#ECAF29', // Replaced gradient with golden color
+    gold: '#fbbf24', // Vibrant Tailwind Amber-400
     auto: 'currentColor',
   };
 
   const ringColor =
-    variant === 'gold' ? '#d4a843' : variant === 'white' ? '#ffffff' : '#863bff';
+    variant === 'white' ? '#ffffff' : '#ECAF29';
 
   const glowDev = { none: null, soft: '2.5', bright: '5' }[glow];
 
@@ -66,15 +61,15 @@ export function BeaconLogo({
       {...rest}
     >
       <defs>
-        {/* Gradient fill for the star */}
+        {/* Vibrant glowing gradient for the logo */}
         <linearGradient
           id={`${uid}-g`}
-          x1="50" y1="0" x2="50" y2="100"
+          x1="0" y1="0" x2="100" y2="100"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%"   stopColor="#e2d1ff" />
-          <stop offset="45%"  stopColor="#9b5af7" />
-          <stop offset="100%" stopColor="#5a17f0" />
+          <stop offset="0%" stopColor="#00f2fe" />
+          <stop offset="45%" stopColor="#4facfe" />
+          <stop offset="100%" stopColor="#863bff" />
         </linearGradient>
 
         {/* Glow filter */}
@@ -88,28 +83,83 @@ export function BeaconLogo({
             </feMerge>
           </filter>
         )}
+
+        {/* Beam Fade Masks (makes beams fade to transparent at the edges) */}
+        <linearGradient id={`${uid}-grad-l`} x1="43" y1="24" x2="5" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`${uid}-fade-l`}>
+          <path d="M 43 24 L 5 12 L 10 32 Z" fill={`url(#${uid}-grad-l)`} />
+        </mask>
+
+        <linearGradient id={`${uid}-grad-r`} x1="57" y1="24" x2="95" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`${uid}-fade-r`}>
+          <path d="M 57 24 L 95 12 L 90 32 Z" fill={`url(#${uid}-grad-r)`} />
+        </mask>
+
+        {/* Lighthouse Mask for cutouts */}
+        <mask id={`${uid}-mask`}>
+          <rect x="0" y="0" width="100" height="100" fill="white" />
+
+          {/* The `< >` brackets cut out */}
+          <path d="M 46 48 L 38 58 L 46 68 M 54 48 L 62 58 L 54 68"
+            fill="none"
+            stroke="black"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Ribbon cutouts to create the swirling path effect */}
+          <path d="M 27 75 C 45 65, 55 55, 66 48" fill="none" stroke="black" strokeWidth="4" />
+          <path d="M 37 42 C 45 38, 52 35, 61 33" fill="none" stroke="black" strokeWidth="4" />
+
+          {/* Lantern window cutouts */}
+          <rect x="46.5" y="21" width="7" height="9" fill="black" rx="1" />
+        </mask>
       </defs>
 
       {/* ── Radar signal rings ─────────────────────────────────────── */}
       {showRings && (
         <>
-          <circle cx="50" cy="50" r="46" stroke={ringColor} strokeWidth="0.6" opacity="0.12" />
-          <circle cx="50" cy="50" r="36" stroke={ringColor} strokeWidth="0.6" opacity="0.18" />
-          <circle cx="50" cy="50" r="26" stroke={ringColor} strokeWidth="0.6" opacity="0.26" />
+          <circle cx="50" cy="50" r="46" stroke={ringColor} strokeWidth="0.6" opacity="0.16" />
+          <circle cx="50" cy="50" r="36" stroke={ringColor} strokeWidth="0.6" opacity="0.22" />
+          <circle cx="50" cy="50" r="26" stroke={ringColor} strokeWidth="0.6" opacity="0.3" />
         </>
       )}
 
-      {/* ── 8-pointed navigation star ──────────────────────────────── */}
-      {/* 4 cardinal rays + 4 diagonal rays; top ray deliberately elongated */}
-      <polygon
-        points={STAR_POINTS}
+      {/* ── Lighthouse SVG Shape ───────────────────────────────────── */}
+      <g
         fill={starFill[variant]}
         filter={glowDev ? `url(#${uid}-gf)` : undefined}
-      />
+        mask={`url(#${uid}-mask)`}
+      >
+        {/* Sweeping Road/Path at the bottom */}
+        <path d="M 12 95 Q 30 85 50 85 T 88 95 L 82 100 Q 60 90 50 90 T 18 100 Z" />
 
-      {/* ── Hexagonal void at center ───────────────────────────────── */}
-      {/* Uses the page background to "punch through" — the hollow truth inside every expert */}
-      <polygon points={HEX_POINTS} fill="#07070e" />
+        {/* The main lighthouse tower */}
+        <path d="M 32 85 L 68 85 L 59 34 L 41 34 Z" />
+
+        {/* Balcony */}
+        <path d="M 37 34 L 63 34 L 63 31 L 37 31 Z" />
+
+        {/* Lantern Room */}
+        <path d="M 43 31 L 57 31 L 55 18 L 45 18 Z" />
+
+        {/* Dome Roof */}
+        <path d="M 40 18 Q 50 8 60 18 Z" />
+
+        {/* Spire */}
+        <rect x="49" y="3" width="2" height="10" rx="1" />
+
+        {/* Light Beams (using the fade masks) */}
+        <path d="M 43 24 L 5 12 L 10 32 Z" mask={`url(#${uid}-fade-l)`} />
+        <path d="M 57 24 L 95 12 L 90 32 Z" mask={`url(#${uid}-fade-r)`} />
+      </g>
     </svg>
   );
 }

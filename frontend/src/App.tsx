@@ -3,6 +3,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { ProblemsPage } from '@/pages/ProblemsPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { TeacherFullPage } from '@/pages/TeacherFullPage';
+import { SubmissionsPage } from '@/pages/SubmissionsPage';
 
 export default function App() {
   return (
@@ -19,6 +20,9 @@ export default function App() {
 
         {/* Full-screen AI Teacher experience */}
         <Route path="/teacher" element={<TeacherFullPage />} />
+
+        {/* My Submissions */}
+        <Route path="/submissions" element={<SubmissionsPage />} />
 
         {/* Fallback: redirect unknown routes to landing */}
         <Route path="*" element={<Navigate to="/" replace />} />
