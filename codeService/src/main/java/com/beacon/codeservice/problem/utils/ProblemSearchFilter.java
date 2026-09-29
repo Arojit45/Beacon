@@ -11,17 +11,20 @@ import java.util.List;
 
 @Component
 public class ProblemSearchFilter {
-    public static Specification<Problem> filter(Long problemId, String title, String description, String topic){
+    public static Specification<Problem> filter(Long problemId, String title,String description,String difficulty, String topic){
         return ((root,query,criteriaBuilder)->{
             List<Predicate> predicates = new ArrayList<>();
             if(problemId!=null){
                 predicates.add(criteriaBuilder.equal(root.get("Problem").get("id"),problemId));
             }
+            if(description!=null){
+                predicates.add(criteriaBuilder.equal(root.get("description"),description));
+            }
             if(title!=null){
                 predicates.add(criteriaBuilder.equal(root.get("title"),title));
             }
-            if(description!=null){
-                predicates.add( criteriaBuilder.equal(root.get("description"),description));
+            if(difficulty!=null){
+                predicates.add( criteriaBuilder.equal(root.get("difficulty"),difficulty));
             }
             if(topic!=null){
                 predicates.add(criteriaBuilder.equal(root.get("topic"),topic));

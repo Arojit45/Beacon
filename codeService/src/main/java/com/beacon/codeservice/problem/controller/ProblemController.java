@@ -1,5 +1,6 @@
 package com.beacon.codeservice.problem.controller;
 
+import com.beacon.codeservice.problem.dto.AllProblemForDashboardView;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.service.ProblemService;
@@ -38,6 +39,7 @@ public class ProblemController {
                                      @RequestParam(required = false) Long problemId,
                                      @RequestParam(required = false) String title,
                                      @RequestParam(required = false) String description,
+                                     @RequestParam(required = false) String difficulty,
                                      @RequestParam(required = false) String topic,
                                      @RequestParam(defaultValue = "0",required = false) int pageNo,
                                      @RequestParam(defaultValue = "10",required = false) int pageSize,
@@ -45,14 +47,21 @@ public class ProblemController {
                                      @RequestParam(defaultValue = "createdAt") String sortBy
 
     ){
-        Page<ProblemResDto> ans = problemService.getAllProblem(problemId,title,
-                description,topic,pageNo,pageSize,sortBy,sortdir);
+        Page<AllProblemForDashboardView> ans = problemService.getAllProblem(problemId,title,description,
+                difficulty,topic,pageNo,pageSize,sortBy,sortdir);
         if(ans.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
+        ProblemResDto problem = problemService.getProblemById(problemId);
+        if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        return ResponseEntity.status(HttpStatus.OK).body(problem);
+    }
+
+    @GetMapping(value = "/codespace/{problemId}",version = "1.0")
+    public ResponseEntity<?> problemInfo(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);

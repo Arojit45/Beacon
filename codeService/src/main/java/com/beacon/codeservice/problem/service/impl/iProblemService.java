@@ -2,6 +2,7 @@ package com.beacon.codeservice.problem.service.impl;
 
 import com.beacon.codeservice.exception.handler.AlreadyProblemExist;
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
+import com.beacon.codeservice.problem.dto.AllProblemForDashboardView;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.dto.ProblemSolutionDto;
@@ -56,11 +57,20 @@ public class iProblemService implements ProblemService {
     }
 
     @Override
-    public Page<ProblemResDto> getAllProblem(Long problemId,String title, String description, String topic,int pageNo,int pageSize,String sortBy,String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase(sortDir)? Sort.by(sortBy).ascending():Sort.by(sortBy).descending();
+    public Page<AllProblemForDashboardView> getAllProblem(Long problemId,
+                                                          String title,
+                                                          String description,
+                                                          String difficulty,
+                                                          String topic,
+                                                          int pageNo,
+                                                          int pageSize,
+                                                          String sortBy,
+                                                          String sortDir) {
+        Sort sort = (Objects.equals(sortDir, "asc"))? Sort.by(sortBy).ascending():Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(pageNo,pageSize,sort);
-        Page<Problem> problemsList = problemRepo.findAll(ProblemSearchFilter.filter(problemId,title,description,topic),pageable);
-        return problemsList.map(problemMapper::EntityToDtoMapper);
+        System.out.println(title+difficulty+topic);
+        Page<Problem> problemsList = problemRepo.findAll(ProblemSearchFilter.filter(problemId,title,description,difficulty,topic),pageable);
+        return problemsList.map(problemMapper::EntityToDashboardDtoMapper);
     }
 
     @Override

@@ -1,9 +1,6 @@
 package com.beacon.codeservice.problem.mapper;
 
-import com.beacon.codeservice.problem.dto.ProblemReqDto;
-import com.beacon.codeservice.problem.dto.ProblemResDto;
-import com.beacon.codeservice.problem.dto.ProblemSolutionDto;
-import com.beacon.codeservice.problem.dto.ProblemTemplateDto;
+import com.beacon.codeservice.problem.dto.*;
 import com.beacon.codeservice.problem.entity.Problem;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -25,6 +22,7 @@ public class ProblemMapper {
         problem1.setTimeLimit(problemReqDto.timeLimit());
         return problem1;
     }
+
     public ProblemResDto EntityToDtoMapper(Problem problem){
         List<ProblemSolutionDto> list = problem.getProblemSolutions().stream().map(res->{
             return new ProblemSolutionMapper().EntityToDtoMapper(res);
@@ -41,5 +39,12 @@ public class ProblemMapper {
                 list,
                 templat
                 );
+    }
+    public AllProblemForDashboardView EntityToDashboardDtoMapper(Problem problem){
+        return new AllProblemForDashboardView(problem.getId(),
+                problem.getTitle(),
+                problem.getTopic(),
+                problem.getDifficulty(),0.1
+        );
     }
 }

@@ -31,4 +31,6 @@ public class ProblemTemplate {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String template;
 
+    //PROBLEM SIGNATURE
+
 }
