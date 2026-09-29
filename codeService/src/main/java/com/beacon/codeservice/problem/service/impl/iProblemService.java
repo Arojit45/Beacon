@@ -7,6 +7,7 @@ import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.dto.ProblemSolutionDto;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.entity.ProblemSolution;
+import com.beacon.codeservice.problem.entity.ProblemTemplate;
 import com.beacon.codeservice.problem.mapper.ProblemMapper;
 import com.beacon.codeservice.problem.mapper.ProblemSolutionMapper;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
@@ -36,13 +37,20 @@ public class iProblemService implements ProblemService {
     public ProblemResDto createService(ProblemReqDto problemReqDto) {
         Problem problem = problemRepo.findByTitle(problemReqDto.title());
         if(problem!=null) throw new AlreadyProblemExist("These title already exist");
+        if(problemReqDto.problemTemplates()==null||problemReqDto.problemSolutionlist()==null) throw new
+                NullPointerException("ProblemTemplate or ProblemSolution Never be Null");
         Problem savedproblem = problemDBServices.save(problemMapper.DtoToEntityMapper(problemReqDto));
         //Now save ProblemSolution
         List<ProblemSolution> problemSolutionDtos = problemReqDto.problemSolutionlist()
                 .stream().map(res->{
                     return new ProblemSolutionMapper().DtoToEntityMapper(res,savedproblem);
                 }).toList();
+        List<ProblemTemplate> problemTemplateList = problemReqDto.problemTemplates().stream().map(
+                res->{
+                    return new ProblemSolutionMapper().dtoToTemplateEntity(res,savedproblem);
+                }).toList();
         List<ProblemSolution> problemSolutionList = problemSolutionDBService.saveAll(problemSolutionDtos);
+        List<ProblemTemplate> problemTemplates = problemDBServices.saveAllTemplate(problemTemplateList);
         Problem problem1 = problemRepo.findById(savedproblem.getId()).orElseThrow();
         return problemMapper.EntityToDtoMapper(problem1);
     }
@@ -62,30 +70,15 @@ public class iProblemService implements ProblemService {
         return problemMapper.EntityToDtoMapper(problem);
     }
 
-    @Transactional
     @Override
     public boolean problemIsUpdated(Long problemId,ProblemReqDto problemReqDto) {
-        Problem problem = problemRepo.findById(problemId).orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
-        if(problem.getTitle()!=null){
-            Problem problem1 = problemRepo.findByTitle(problemReqDto.title());
-            if(problem1!=null && !Objects.equals(problem1.getId(),
-                    problem.getId()) && problem1.getTitle().
-                    equalsIgnoreCase(problem.getTitle()))
-                throw new AlreadyProblemExist("Problem Exist With This Title");
+        problemDBServices.updateProblem(problemReqDto,problemId);
+        if(problemReqDto.problemSolutionlist()!=null){
+            problemSolutionDBService.updateProblemSolutionList(problemReqDto.problemSolutionlist(),problemId);
         }
-        problem.setTitle(problemReqDto.title());
-        problem.setDescription(problemReqDto.description());
-        problem.setTopic(problemReqDto.topic());
-        problem.setDifficulty(problemReqDto.difficulty());
-        problem.setConstraints(problemReqDto.constrain());
-        problem.setMemoryLimit(problemReqDto.memoryLimit());
-        problem.setTimeLimit(problemReqDto.timeLimit());
-        problem.getProblemSolutions().clear();
-        //update the ProblemSolution Part
-        problemReqDto.problemSolutionlist().forEach(dto->{
-            ProblemSolution problemSolution = new ProblemSolutionMapper().DtoToEntityMapper(dto,problem);
-            problem.getProblemSolutions().add(problemSolution);
-        });
+        if(problemReqDto.problemTemplates()!=null){
+            problemDBServices.updateProblemTemplateList(problemReqDto.problemTemplates(),problemId);
+        }
         return true;
     }
 

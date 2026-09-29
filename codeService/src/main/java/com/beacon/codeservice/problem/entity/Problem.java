@@ -58,4 +58,8 @@ public class Problem extends BaseEntity {
     @JsonManagedReference
     @OneToMany(mappedBy = "problem",cascade = CascadeType.ALL,orphanRemoval = true)
     List<ProblemSolution> problemSolutions = new ArrayList<>();
+
+    @JsonManagedReference
+    @OneToMany(mappedBy = "problem",cascade = CascadeType.ALL,orphanRemoval = true)
+    List<ProblemTemplate> problemTemplates = new ArrayList<>();
 }

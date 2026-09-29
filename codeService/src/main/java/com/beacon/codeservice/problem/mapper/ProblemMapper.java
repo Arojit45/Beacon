@@ -3,6 +3,7 @@ package com.beacon.codeservice.problem.mapper;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
 import com.beacon.codeservice.problem.dto.ProblemSolutionDto;
+import com.beacon.codeservice.problem.dto.ProblemTemplateDto;
 import com.beacon.codeservice.problem.entity.Problem;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -28,13 +29,17 @@ public class ProblemMapper {
         List<ProblemSolutionDto> list = problem.getProblemSolutions().stream().map(res->{
             return new ProblemSolutionMapper().EntityToDtoMapper(res);
         }).toList();
+        List<ProblemTemplateDto> templat = problem.getProblemTemplates().stream().map(res->{
+            return new ProblemSolutionMapper().templateToDtoMapper(res);
+        }).toList();
         return new ProblemResDto(problem.getId(),
                 problem.getTitle(),
                 problem.getDescription(),
                 problem.getTopic(),
                 problem.getDifficulty(),
                 problem.getConstraints(),
-                list
+                list,
+                templat
                 );
     }
 }
