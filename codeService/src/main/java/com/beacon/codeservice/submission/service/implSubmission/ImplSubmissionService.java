@@ -17,6 +17,7 @@ import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.submission.repo.SubmissionTestResultRepo;
 import com.beacon.codeservice.submission.service.ISubmissionService;
 import com.beacon.codeservice.submission.service.implSubmission.submissionServices.SubmissionEntityDBService;
+import com.beacon.codeservice.submission.util.CodeFormatting;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import com.beacon.codeservice.testCase.exception.TestCaseNotFoundException;
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
@@ -41,14 +42,17 @@ public class ImplSubmissionService implements ISubmissionService {
     private final ExecutionMapper executionMapper;
     private final CurrentUserProvider currentUserProvider;
     private final SubmissionEntityDBService submissionEntityDBService;
+    private final CodeFormatting codeFormatting;
 
     @Override
-    public Long createSubmission(String user_email, SubmissionReqDto submissionReqDto) {
+    public Long createSubmission(String user_email, SubmissionReqDto submissionReqDtoUser) {
         //validation
-        validationService.isValid(submissionReqDto.ProblemId(),submissionReqDto.language());
+        validationService.isValid(submissionReqDtoUser.ProblemId(),submissionReqDtoUser.language());
         //create submission
-        Problem problem = problemRepo.findById(submissionReqDto.ProblemId()).orElseThrow(()->
+        Problem problem = problemRepo.findById(submissionReqDtoUser.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
+        //format the sourceCode
+        SubmissionReqDto submissionReqDto = codeFormatting.SubmissionSourceCodeFormat(problem,submissionReqDtoUser);
         //check TestCases
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");

@@ -17,6 +17,7 @@ import com.beacon.codeservice.submission.dto.RunReqTestDto;
 import com.beacon.codeservice.submission.mapper.RunTestMapper;
 import com.beacon.codeservice.submission.service.IRunCodeService;
 import com.beacon.codeservice.submission.service.implSubmission.ValidationService;
+import com.beacon.codeservice.submission.util.CodeFormatting;
 import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,17 +34,22 @@ public class implRunCodeService implements IRunCodeService {
     private final RunTestMapper runTestMapper;
     private final RunJudgeOMapper runJudgeOMapper;
     private final RunDecisionMaker runDecisionMaker;
+    private final CodeFormatting codeFormatting;
 
     private final TestCaseMapper testCaseMapper;
     @Override
-    public RunFinalResponseDto runSubmission(String user_email, RunReqDto userReq) {
+    public RunFinalResponseDto runSubmission(String user_email, RunReqDto reqDto) {
         //validation
-        validationService.isValid(userReq.ProblemId(),userReq.language());
-        Problem problem = problemRepo.findById(userReq.ProblemId()).orElseThrow(()->
+        validationService.isValid(reqDto.ProblemId(),reqDto.language());
+        Problem problem = problemRepo.findById(reqDto.ProblemId()).orElseThrow(()->
                 new ResourceNotFoundException("Problem Not Found"));
+        //format code
+        RunReqDto userReq = codeFormatting.RunSourceCodeFormat(problem,reqDto);
         //collect the Reference Solution
         List<ProblemSolution> problemSolutionList = problem.getProblemSolutions();
-        RunReqDto referenceReq = runTestMapper.getCorrectProblemSolution(problemSolutionList,userReq);
+        RunReqDto references = runTestMapper.getCorrectProblemSolution(problemSolutionList,reqDto);
+        //format reference Request
+        RunReqDto referenceReq = codeFormatting.RunSourceCodeFormat(problem,references);
         //This Set need when we Prepare Final Result
         List<String> stdInput = new ArrayList<>();
         userReq.testCases().forEach(res->stdInput.add(res.stdin()));
@@ -73,7 +79,8 @@ public class implRunCodeService implements IRunCodeService {
             metadata.add(new RunRequestMeta(i,ExecutionType.REFERENCE));
         }
         Map<Integer, PairUserAndReference> finalResult = iExecutorService.runCode(judgeRequests,metadata);
-        return runDecisionMaker.finalDecision(finalResult,stdInput,userReq.sourceCode());
+        RunFinalResponseDto runFinalResponseDto = runDecisionMaker.finalDecision(finalResult,stdInput,userReq.sourceCode());
+        return new RunFinalResponseDto(reqDto.sourceCode(),runFinalResponseDto.runFinalResponseTestcasesDtos());
     }
 
 }
