@@ -167,6 +167,8 @@ export function WorkspacePage() {
               onTabChange={actions.setRunTab}
               onSelectTestCase={actions.setActiveTestCase}
               onInputChange={actions.updateTestCaseInput}
+              onAddTestCase={actions.addTestCase}
+              onRemoveTestCase={actions.removeTestCase}
             />
           </div>
 

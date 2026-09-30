@@ -15,6 +15,8 @@ interface TestPanelProps {
   onTabChange: (tab: ActiveRunTab) => void;
   onSelectTestCase: (id: string) => void;
   onInputChange: (caseId: string, field: string, value: string) => void;
+  onAddTestCase: () => void;
+  onRemoveTestCase: (id: string) => void;
 }
 
 const RUN_TABS = [
@@ -39,6 +41,8 @@ export function TestPanel({
   onTabChange,
   onSelectTestCase,
   onInputChange,
+  onAddTestCase,
+  onRemoveTestCase,
 }: TestPanelProps) {
   return (
     <div className="h-full flex flex-col bg-[#0f0f0f] overflow-hidden">
@@ -60,6 +64,8 @@ export function TestPanel({
             activeId={activeTestCaseId}
             onSelect={onSelectTestCase}
             onInputChange={onInputChange}
+            onAddTestCase={onAddTestCase}
+            onRemoveTestCase={onRemoveTestCase}
           />
         ) : (
           <RunResultPanel run={run} />

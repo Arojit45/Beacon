@@ -1,5 +1,5 @@
 import type { TestCase } from '@/features/workspace/types/workspace.types';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface TestcaseTabProps {
@@ -7,6 +7,8 @@ interface TestcaseTabProps {
   activeId: string;
   onSelect: (id: string) => void;
   onInputChange: (caseId: string, field: string, value: string) => void;
+  onAddTestCase: () => void;
+  onRemoveTestCase: (id: string) => void;
 }
 
 export function TestcaseTab({
@@ -14,30 +16,57 @@ export function TestcaseTab({
   activeId,
   onSelect,
   onInputChange,
+  onAddTestCase,
+  onRemoveTestCase,
 }: TestcaseTabProps) {
   const activeCase = testCases.find((tc) => tc.id === activeId);
 
   return (
     <div className="flex flex-col h-full">
       {/* Case selector tabs */}
-      <div className="flex items-center gap-1 px-3 pt-3 pb-2 flex-wrap">
-        {testCases.map((tc) => (
+      <div className="flex items-center gap-1.5 px-3 pt-3 pb-2 overflow-x-auto flex-nowrap scrollbar-hide">
+        {testCases.map((tc) => {
+          const isActive = tc.id === activeId;
+          return (
+            <div
+              key={tc.id}
+              className={cn(
+                'group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0',
+                isActive
+                  ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                  : 'bg-[#1a1a1a] text-[#666] border border-[#252525] hover:text-[#aaa] hover:border-[#333]'
+              )}
+              onClick={() => onSelect(tc.id)}
+            >
+              <span>{tc.label}</span>
+              {testCases.length > 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveTestCase(tc.id);
+                  }}
+                  className={cn(
+                    'p-0.5 rounded-md hover:bg-black/20 transition-colors',
+                    isActive ? 'text-amber-400/70 hover:text-amber-400' : 'text-[#555] hover:text-[#888]'
+                  )}
+                  title="Remove test case"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        {testCases.length < 5 && (
           <button
-            key={tc.id}
-            onClick={() => onSelect(tc.id)}
-            className={cn(
-              'px-3 py-1 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer',
-              tc.id === activeId
-                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                : 'bg-[#1a1a1a] text-[#666] border border-[#252525] hover:text-[#aaa] hover:border-[#333]',
-            )}
+            onClick={onAddTestCase}
+            title="Add test case"
+            className="shrink-0 w-7 h-7 ml-1 flex items-center justify-center rounded-lg bg-[#1a1a1a] border border-[#252525] text-[#555] hover:text-amber-400 hover:border-amber-500/30 transition-all duration-150 cursor-pointer"
           >
-            {tc.label}
+            <Plus size={14} />
           </button>
-        ))}
-        <button className="w-6 h-6 flex items-center justify-center rounded-lg bg-[#1a1a1a] border border-[#252525] text-[#555] hover:text-[#aaa] hover:border-[#333] transition-all duration-150 cursor-pointer">
-          <Plus size={12} />
-        </button>
+        )}
       </div>
 
       {/* Inputs */}

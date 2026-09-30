@@ -204,6 +204,50 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
     [],
   );
 
+  const addTestCase = useCallback(() => {
+    setState((prev) => {
+      if (prev.testCases.length >= 5) return prev; // max 5 test cases
+      
+      const newId = `custom-${Date.now()}`;
+      // Copy inputs template from the first test case, or use a default if empty
+      const templateInputs = prev.testCases[0]?.inputs ?? { input: '' };
+      const emptyInputs = Object.keys(templateInputs).reduce((acc, key) => {
+        acc[key] = '';
+        return acc;
+      }, {} as Record<string, string>);
+
+      const newCase: TestCase = {
+        id: newId,
+        label: `Case ${prev.testCases.length + 1}`,
+        inputs: emptyInputs,
+      };
+
+      return {
+        ...prev,
+        testCases: [...prev.testCases, newCase],
+        activeTestCaseId: newId, // auto-select the new one
+      };
+    });
+  }, []);
+
+  const removeTestCase = useCallback((id: string) => {
+    setState((prev) => {
+      if (prev.testCases.length <= 1) return prev; // must have at least 1
+      
+      const newTestCases = prev.testCases.filter((tc) => tc.id !== id);
+      // Re-label them sequentially
+      newTestCases.forEach((tc, idx) => {
+        tc.label = `Case ${idx + 1}`;
+      });
+
+      return {
+        ...prev,
+        testCases: newTestCases,
+        activeTestCaseId: prev.activeTestCaseId === id ? newTestCases[0].id : prev.activeTestCaseId,
+      };
+    });
+  }, []);
+
   // ── RUN — sequential sync request, completely separate from submission ─────
   // Sends current state of test cases (user may have edited/removed some).
   // Switches bottom-right panel to Result tab while running.
@@ -290,6 +334,8 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
       setRunTab,
       setProblemTab,
       updateTestCaseInput,
+      addTestCase,
+      removeTestCase,
       runCode,
       submitCode,
       resetCode,
