@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { ComingSoonModal } from '@/components/ui/ComingSoonModal';
+
+const COMING_SOON_IDS = ['playground', 'contests', 'discuss', 'leaderboard', 'bookmarks', 'notes'];
 
 interface NavItem {
   id: string;
@@ -49,6 +52,7 @@ interface SidebarProps {
 
 export function Sidebar({ activeItem }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [comingSoonFeature, setComingSoonFeature] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -61,6 +65,10 @@ export function Sidebar({ activeItem }: SidebarProps) {
   );
 
   const handleNav = (item: NavItem) => {
+    if (COMING_SOON_IDS.includes(item.id)) {
+      setComingSoonFeature(item.label);
+      return;
+    }
     if (item.path) navigate(item.path);
   };
 
@@ -167,6 +175,12 @@ export function Sidebar({ activeItem }: SidebarProps) {
           )}
         </button>
       </div>
+
+      <ComingSoonModal 
+        isOpen={!!comingSoonFeature} 
+        onClose={() => setComingSoonFeature(null)} 
+        featureName={comingSoonFeature || ''} 
+      />
     </aside>
   );
 }

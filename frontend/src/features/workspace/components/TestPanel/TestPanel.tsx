@@ -1,35 +1,41 @@
 import { Tabs } from '@/components/ui/Tabs';
 import { TestcaseTab } from './TestcaseTab';
-import { ResultTab } from './ResultTab';
+import { RunResultPanel } from '../RunResult';
 import type {
   TestCase,
-  ActiveResultTab,
-  SubmissionResult,
+  ActiveRunTab,
+  RunState,
 } from '@/features/workspace/types/workspace.types';
-import { Settings2 } from 'lucide-react';
 
 interface TestPanelProps {
   testCases: TestCase[];
   activeTestCaseId: string;
-  activeTab: ActiveResultTab;
-  submissionResult: SubmissionResult | null;
-  isSubmitting: boolean;
-  onTabChange: (tab: ActiveResultTab) => void;
+  activeTab: ActiveRunTab;
+  run: RunState;
+  onTabChange: (tab: ActiveRunTab) => void;
   onSelectTestCase: (id: string) => void;
   onInputChange: (caseId: string, field: string, value: string) => void;
 }
 
-const RESULT_TABS = [
+const RUN_TABS = [
   { id: 'testcase' as const, label: 'Testcase' },
-  { id: 'result' as const, label: 'Result' },
+  { id: 'result'   as const, label: 'Result' },
 ];
 
+/**
+ * TestPanel — bottom-right panel for the Run workflow ONLY.
+ *
+ * Testcase tab: editable test cases (user can modify inputs, add/remove cases).
+ * Result tab:   RunResultPanel showing the run output per test case.
+ *
+ * This panel has ZERO connection to the Submit workflow.
+ * Submission lives in the left ProblemPanel → Submission tab.
+ */
 export function TestPanel({
   testCases,
   activeTestCaseId,
   activeTab,
-  submissionResult,
-  isSubmitting,
+  run,
   onTabChange,
   onSelectTestCase,
   onInputChange,
@@ -39,7 +45,7 @@ export function TestPanel({
       {/* Tabs header */}
       <div className="border-b border-[#1f1f1f] px-2 flex-shrink-0">
         <Tabs
-          tabs={RESULT_TABS}
+          tabs={RUN_TABS}
           active={activeTab}
           onChange={onTabChange}
           variant="underline"
@@ -56,7 +62,7 @@ export function TestPanel({
             onInputChange={onInputChange}
           />
         ) : (
-          <ResultTab result={submissionResult} isSubmitting={isSubmitting} />
+          <RunResultPanel run={run} />
         )}
       </div>
     </div>

@@ -1,102 +1,244 @@
-import type { Problem } from '@/features/workspace/types/workspace.types';
+import type {
+  Problem,
+  SubmissionState,
+  ActiveProblemTab,
+} from '@/features/workspace/types/workspace.types';
 import { DifficultyBadge } from '@/components/ui/Badge';
 import { Tag } from '@/components/ui/Tag';
-import { ExampleBlock } from './ExampleBlock';
-import { Bookmark, ThumbsUp, ThumbsDown, Star, RefreshCw } from 'lucide-react';
-import { formatCount } from '@/lib/utils';
+import { Bookmark, ThumbsUp, ThumbsDown, Star, RefreshCw, Loader2 } from 'lucide-react';
+import { SubmissionResultPanel } from '../SubmissionResult';
+import { cn } from '@/lib/utils';
 
 interface ProblemPanelProps {
-  problem: Problem;
+  problem: Problem | null;
+  isLoading?: boolean;
+  error?: string | null;
+  submission: SubmissionState;
+  activeTab: ActiveProblemTab;
+  onTabChange: (tab: ActiveProblemTab) => void;
 }
 
-export function ProblemPanel({ problem }: ProblemPanelProps) {
+const TABS: { id: ActiveProblemTab; label: string }[] = [
+  { id: 'description', label: 'Description' },
+  { id: 'submission', label: 'Submission' },
+];
+
+export function ProblemPanel({
+  problem,
+  isLoading,
+  error,
+  submission,
+  activeTab,
+  onTabChange,
+}: ProblemPanelProps) {
+  // ── Loading state ──────────────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center gap-3 bg-[#0f0f0f] text-[#555]">
+        <Loader2 size={28} className="animate-spin text-amber-500" />
+        <p className="text-sm">Loading problem…</p>
+      </div>
+    );
+  }
+
+  // ── Error state ────────────────────────────────────────────────────────────
+  if (error || !problem) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center gap-3 bg-[#0f0f0f] text-[#555] px-6 text-center">
+        <p className="text-sm text-red-400">{error ?? 'Problem not found.'}</p>
+        <p className="text-xs text-[#444]">Make sure the backend is running on port 8071.</p>
+      </div>
+    );
+  }
+
+  // ── Determine which examples to render ────────────────────────────────────
+  const examples: { id: number; input: string; output: string; explanation?: string }[] =
+    problem.apiTestCases && problem.apiTestCases.length > 0
+      ? problem.apiTestCases.map((tc) => ({
+          id: tc.id,
+          input: tc.input,
+          output: tc.expectedOutput,
+        }))
+      : (problem.examples ?? []);
+
+  const likes = problem.likes ?? 0;
+  const dislikes = problem.dislikes ?? 0;
+
   return (
     <div className="h-full flex flex-col bg-[#0f0f0f] overflow-hidden">
-      {/* Panel Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#1f1f1f] flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <DifficultyBadge difficulty={problem.difficulty} />
-        </div>
+      {/* ── Panel Header: Difficulty badge + bookmark ── */}
+      <div className="flex items-center justify-between px-4 pt-3 pb-0 flex-shrink-0">
+        <DifficultyBadge difficulty={problem.difficulty} />
         <button className="p-1.5 rounded-lg text-[#555] hover:text-amber-500 hover:bg-amber-500/10 transition-all duration-150 cursor-pointer">
           <Bookmark size={15} />
         </button>
       </div>
 
-      {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-        {/* Title */}
-        <h1 className="text-xl font-bold text-[#e8e8e8] leading-tight">
-          {problem.title}
-        </h1>
+      {/* ── Tabs: Description | Submission ── */}
+      <div className="flex items-end gap-0 px-4 mt-2 border-b border-[#1f1f1f] flex-shrink-0">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => onTabChange(tab.id)}
+            className={cn(
+              'relative px-3 pb-2 text-[0.8rem] font-medium transition-all duration-150 cursor-pointer',
+              activeTab === tab.id
+                ? 'text-amber-400'
+                : 'text-[#555] hover:text-[#888]',
+            )}
+          >
+            {tab.label}
+            {/* Active underline */}
+            {activeTab === tab.id && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-amber-400 rounded-full" />
+            )}
+            {/* Submission dot indicator when a result is available */}
+            {tab.id === 'submission' && submission.phase === 'done' && activeTab !== 'submission' && (
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
+            )}
+            {/* Submitting pulse */}
+            {tab.id === 'submission' && submission.phase === 'submitting' && activeTab !== 'submission' && (
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            )}
+          </button>
+        ))}
+      </div>
 
-        {/* Topic tags */}
-        <div className="flex flex-wrap gap-1.5">
-          {problem.topicTags.map((tag) => (
-            <Tag key={tag.id}>{tag.name}</Tag>
-          ))}
+      {/* ── Tab Content ── */}
+      {activeTab === 'submission' ? (
+        /* Submission panel — fills remaining height */
+        <div className="flex-1 overflow-y-auto">
+          <SubmissionResultPanel submission={submission} />
         </div>
+      ) : (
+        /* Description tab — scrollable content */
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+          {/* Title */}
+          <h1 className="text-[1.15rem] font-bold text-[#e8e8e8] leading-snug tracking-tight">
+            {problem.title}
+          </h1>
 
-        {/* Description */}
-        <div
-          className="text-sm text-[#aaa] leading-relaxed problem-description"
-          dangerouslySetInnerHTML={{
-            __html: problem.description
-              .replace(
-                /<code>/g,
-                '<code class="bg-[#1f1f1f] text-amber-400 px-1 py-0.5 rounded text-[12px] font-mono border border-[#2a2a2a]">',
-              )
-              .replace(/\n\n/g, '</p><p class="mt-3">'),
-          }}
-        />
-
-        {/* Examples */}
-        <div className="space-y-1">
-          {problem.examples.map((example, i) => (
-            <ExampleBlock key={example.id} example={example} index={i} />
-          ))}
-        </div>
-
-        {/* Constraints */}
-        <div>
-          <p className="text-sm font-semibold text-[#e8e8e8] mb-2">Constraints:</p>
-          <ul className="space-y-1">
-            {problem.constraints.map((c) => (
-              <li key={c.id} className="flex items-start gap-2 text-xs text-[#aaa]">
-                <span className="text-[#555] mt-0.5 flex-shrink-0">•</span>
-                <span
-                  className="font-mono"
-                  dangerouslySetInnerHTML={{ __html: c.text }}
-                />
-              </li>
+          {/* Topic tags */}
+          <div className="flex flex-wrap gap-1.5">
+            <Tag>{problem.topic}</Tag>
+            {problem.topicTags?.filter(t => t.name !== problem.topic).map((tag) => (
+              <Tag key={tag.id}>{tag.name}</Tag>
             ))}
-          </ul>
-        </div>
-      </div>
+          </div>
 
-      {/* Panel Footer */}
-      <div className="flex items-center gap-3 px-4 py-3 border-t border-[#1f1f1f] flex-shrink-0">
-        <button className="flex items-center gap-1.5 text-xs text-[#666] hover:text-green-400 transition-colors duration-150 cursor-pointer group">
-          <ThumbsUp
-            size={14}
-            className="group-hover:scale-110 transition-transform duration-150"
+          {/* Description */}
+          <div
+            className="text-[0.875rem] text-[#c0c0c0] leading-[1.75] font-[450] tracking-[0.01em]"
+            dangerouslySetInnerHTML={{
+              __html: problem.description
+                .replace(
+                  /<code>/g,
+                  '<code class="bg-[#1f1f1f] text-amber-400 px-1.5 py-0.5 rounded-md text-[0.78rem] font-mono border border-[#2a2a2a] tracking-normal">',
+                )
+                .replace(/\n\n/g, '</p><p class="mt-3">'),
+            }}
           />
-          <span>{formatCount(problem.likes)}</span>
-        </button>
-        <button className="flex items-center gap-1.5 text-xs text-[#666] hover:text-red-400 transition-colors duration-150 cursor-pointer group">
-          <ThumbsDown
-            size={14}
-            className="group-hover:scale-110 transition-transform duration-150"
-          />
-          <span>{formatCount(problem.dislikes)}</span>
-        </button>
-        <div className="flex-1" />
-        <button className="p-1.5 rounded-lg text-[#555] hover:text-amber-500 hover:bg-amber-500/10 transition-all duration-150 cursor-pointer">
-          <Star size={14} />
-        </button>
-        <button className="p-1.5 rounded-lg text-[#555] hover:text-[#ccc] hover:bg-white/5 transition-all duration-150 cursor-pointer">
-          <RefreshCw size={14} />
-        </button>
-      </div>
+
+          {/* Examples */}
+          {examples.length > 0 && (
+            <div className="space-y-5">
+              {examples.map((example, i) => (
+                <div key={example.id}>
+                  <p className="text-[0.875rem] font-semibold text-[#e0e0e0] mb-2.5 tracking-tight">
+                    Example {i + 1}:
+                  </p>
+                  <div className="bg-[#161616] border border-[#242424] rounded-xl overflow-hidden">
+                    <div className="px-4 py-3 space-y-2">
+                      {example.input.split('\n').filter(l => l.trim()).map((line, li) => (
+                        <div key={li} className="flex items-baseline gap-2 text-[0.8rem] leading-relaxed">
+                          <span
+                            className="text-[#686868] font-medium shrink-0 min-w-[3.5rem] text-right"
+                            style={{ fontFamily: 'Inter, sans-serif' }}
+                          >
+                            {li === 0 ? 'Input:' : ''}
+                          </span>
+                          <code className="text-[#d4d4d4] font-mono tracking-wide">{line}</code>
+                        </div>
+                      ))}
+                      <div className="border-t border-[#1e1e1e] my-0.5" />
+                      <div className="flex items-baseline gap-2 text-[0.8rem] leading-relaxed">
+                        <span
+                          className="text-[#686868] font-medium shrink-0 min-w-[3.5rem] text-right"
+                          style={{ fontFamily: 'Inter, sans-serif' }}
+                        >
+                          Output:
+                        </span>
+                        <code className="text-[#4ec9b0] font-mono font-medium tracking-wide">
+                          {example.output}
+                        </code>
+                      </div>
+                      {'explanation' in example && example.explanation && (
+                        <>
+                          <div className="border-t border-[#1e1e1e] my-0.5" />
+                          <div className="flex items-start gap-2 text-[0.78rem] leading-relaxed">
+                            <span
+                              className="text-[#686868] font-medium shrink-0 min-w-[3.5rem] text-right pt-px"
+                              style={{ fontFamily: 'Inter, sans-serif' }}
+                            >
+                              Expl:
+                            </span>
+                            <span className="text-[#888] leading-relaxed">
+                              {example.explanation}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Constraints */}
+          {problem.constraints && problem.constraints.length > 0 && (
+            <div>
+              <p className="text-[0.875rem] font-semibold text-[#e0e0e0] mb-3 tracking-tight">
+                Constraints:
+              </p>
+              <ul className="space-y-2">
+                {problem.constraints.map((c, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="text-[#444] mt-[0.3rem] flex-shrink-0 text-[0.6rem]">●</span>
+                    <code
+                      className="text-[0.8rem] text-[#c8c8c8] leading-relaxed font-mono tracking-wide"
+                      style={{ fontFamily: '"JetBrains Mono", "Fira Code", monospace' }}
+                    >
+                      {c}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Panel Footer — likes/dislikes (only in description tab) ── */}
+      {activeTab === 'description' && (
+        <div className="flex items-center gap-3 px-4 py-3 border-t border-[#1f1f1f] flex-shrink-0">
+          <button className="flex items-center gap-1.5 text-xs text-[#666] hover:text-green-400 transition-colors duration-150 cursor-pointer group">
+            <ThumbsUp size={14} className="group-hover:scale-110 transition-transform duration-150" />
+            <span>{likes.toLocaleString()}</span>
+          </button>
+          <button className="flex items-center gap-1.5 text-xs text-[#666] hover:text-red-400 transition-colors duration-150 cursor-pointer group">
+            <ThumbsDown size={14} className="group-hover:scale-110 transition-transform duration-150" />
+            <span>{dislikes.toLocaleString()}</span>
+          </button>
+          <div className="flex-1" />
+          <button className="p-1.5 rounded-lg text-[#555] hover:text-amber-500 hover:bg-amber-500/10 transition-all duration-150 cursor-pointer">
+            <Star size={14} />
+          </button>
+          <button className="p-1.5 rounded-lg text-[#555] hover:text-[#ccc] hover:bg-white/5 transition-all duration-150 cursor-pointer">
+            <RefreshCw size={14} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -14,6 +14,12 @@ import type { Language, SupportedLanguage } from '@/features/workspace/types/wor
 import { cn } from '@/lib/utils';
 
 const LANGUAGE_ICONS: Record<string, string> = {
+  JAVA: '☕',
+  PYTHON: '🐍',
+  CPP: '⚙️',
+  C: '⚙️',
+  JAVASCRIPT: '🟨',
+  // legacy lowercase kept for fallback
   java: '☕',
   python3: '🐍',
   python: '🐍',

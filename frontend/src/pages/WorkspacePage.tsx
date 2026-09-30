@@ -6,29 +6,31 @@ import { ProblemPanel } from '@/features/workspace/components/ProblemPanel/Probl
 import { EditorPanel } from '@/features/workspace/components/EditorPanel/EditorPanel';
 import { TestPanel } from '@/features/workspace/components/TestPanel/TestPanel';
 import { useWorkspace } from '@/features/workspace/hooks/useWorkspace';
-import { MOCK_PROBLEMS } from '@/features/problems/data/mockProblems';
 import { useAITeacher } from '@/features/ai-teacher/hooks/useAITeacher';
 import { AITeacherFloatingWindow } from '@/features/ai-teacher/components/AITeacherFloatingWindow';
 
 export function WorkspacePage() {
+  // ── Route param ─────────────────────────────────────────────────────────────
   const { problemId } = useParams<{ problemId: string }>();
   const navigate = useNavigate();
-  const { state, actions, languages } = useWorkspace();
 
-  // Find current problem index for prev/next navigation
-  const currentIndex = MOCK_PROBLEMS.findIndex(p => p.problemId === Number(problemId));
-  const prevProblem = currentIndex > 0 ? MOCK_PROBLEMS[currentIndex - 1] : null;
-  const nextProblem = currentIndex < MOCK_PROBLEMS.length - 1 ? MOCK_PROBLEMS[currentIndex + 1] : null;
+  const numericProblemId = Number(problemId) || 1;
 
-  const handlePrev = () => { if (prevProblem) navigate(`/problems/${prevProblem.problemId}`); };
-  const handleNext = () => { if (nextProblem) navigate(`/problems/${nextProblem.problemId}`); };
+  // ── Workspace state + API + WebSocket ────────────────────────────────────────
+  const { state, isLoading, loadError, actions, languages } = useWorkspace({
+    problemId: numericProblemId,
+  });
+
+  // ── Navigation (prev / next — would need a problem list to be meaningful) ────
+  const handlePrev = () => { navigate(-1); };
+  const handleNext = () => { /* future: load next problemId */ };
 
   // ── AI Teacher ──────────────────────────────────────────────────────────────
   const { state: teacherState, actions: teacherActions } = useAITeacher({
     problem: state.problem,
     code: state.code,
     language: state.language,
-    submissionResult: state.submissionResult,
+    submissionResult: null,
   });
 
   const handleAskTeacher = useCallback(() => {
@@ -40,9 +42,7 @@ export function WorkspacePage() {
   }, [teacherState.isOpen, teacherActions]);
 
   // ── Panel resizing ──────────────────────────────────────────────────────────
-  // Horizontal split: leftWidth as % of total workspace width (default 50%)
   const [leftWidth, setLeftWidth] = useState(50);
-  // Vertical split on right column: editorHeight as % (default 60%)
   const [editorHeight, setEditorHeight] = useState(60);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -104,11 +104,18 @@ export function WorkspacePage() {
       {/* Workspace body — fills remaining screen height */}
       <div ref={containerRef} style={{ display: 'flex', flex: 1, overflow: 'hidden', minHeight: 0 }}>
 
-        {/* LEFT: Problem Description — leftWidth% wide */}
+        {/* LEFT: Problem Description */}
         <div
           style={{ width: `${leftWidth}%`, flexShrink: 0, overflow: 'hidden', borderRight: '1px solid #1f1f1f' }}
         >
-          <ProblemPanel problem={state.problem} />
+          <ProblemPanel
+            problem={state.problem}
+            isLoading={isLoading}
+            error={loadError}
+            submission={state.submission}
+            activeTab={state.activeProblemTab}
+            onTabChange={actions.setProblemTab}
+          />
         </div>
 
         {/* Horizontal drag handle */}
@@ -123,7 +130,7 @@ export function WorkspacePage() {
           ref={rightColRef}
           style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minWidth: 0 }}
         >
-          {/* Top: Code Editor — editorHeight% tall */}
+          {/* Top: Code Editor */}
           <div
             style={{ height: `${editorHeight}%`, flexShrink: 0, overflow: 'hidden', borderBottom: '1px solid #1f1f1f' }}
           >
@@ -133,7 +140,7 @@ export function WorkspacePage() {
               languages={languages}
               isSaved={state.isSaved}
               isRunning={state.isRunning}
-              isSubmitting={state.isSubmitting}
+              isSubmitting={state.submission.phase === 'submitting'}
               isTeacherOpen={teacherState.isOpen}
               onCodeChange={actions.setCode}
               onLanguageChange={actions.setLanguage}
@@ -150,23 +157,23 @@ export function WorkspacePage() {
             className="hover:bg-amber-500/50 active:bg-amber-500/70 transition-colors duration-150"
           />
 
-          {/* Bottom: Testcase & Results — fills remaining height */}
+          {/* Bottom: Run testcases + Run results — submission is on left panel */}
           <div style={{ flex: 1, overflow: 'hidden', minHeight: 0 }}>
             <TestPanel
               testCases={state.testCases}
               activeTestCaseId={state.activeTestCaseId}
-              activeTab={state.activeResultTab}
-              submissionResult={state.submissionResult}
-              isSubmitting={state.isSubmitting}
-              onTabChange={actions.setResultTab}
+              activeTab={state.activeRunTab}
+              run={state.run}
+              onTabChange={actions.setRunTab}
               onSelectTestCase={actions.setActiveTestCase}
               onInputChange={actions.updateTestCaseInput}
             />
           </div>
+
         </div>
       </div>
 
-      {/* ── AI Teacher floating window (portal into body) ── */}
+      {/* AI Teacher floating window */}
       <AITeacherFloatingWindow
         state={teacherState}
         actions={teacherActions}

@@ -47,7 +47,7 @@ export function ProblemTable({ problems }: ProblemTableProps) {
             key={problem.problemId}
             problem={problem}
             index={index}
-            onClick={() => navigate(`/problems/${problem.problemId}`)}
+            onClick={() => navigate(`/codespace/${problem.problemId}`)}
           />
         ))}
       </div>
@@ -94,7 +94,7 @@ function ProblemRow({ problem, onClick }: ProblemRowProps) {
 
       {/* Acceptance rate */}
       <span className="text-sm text-[#555] text-right group-hover:text-[#777] transition-colors">
-        {problem.AcceptanceRate}
+        {(problem.acceptance * 100).toFixed(1)}%
       </span>
 
       {/* Arrow */}

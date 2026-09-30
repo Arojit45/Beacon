@@ -1,0 +1,109 @@
+import type { SubmissionWsResult, RunReq, RunResponse } from '../types/workspace.types';
+
+// ─── All URLs are relative — proxied via Vite to localhost:8071 ───────────────
+const BASE_URL = '/beacon/api/v1/code/problem';
+const SUBMIT_URL = '/beacon/api/v1/code/submission/';
+const RUN_URL = '/beacon/api/v1/code/submission/run';
+
+// ─── Test case shape from backend ─────────────────────────────────────────────
+export interface TestCaseResDto {
+  testCaseId: number;
+  input: string;
+  expectedOutput: string;
+  testCaseVisibility: 'EXAMPLE' | 'HIDDEN';
+  problemSummaryDto: {
+    problemId: number;
+    problemTitle: string;
+  };
+}
+
+// ─── Response shape from GET /problem/codespace/:id?lang=JAVA ─────────────────
+export interface CodespaceApiResponse {
+  problemId: number;
+  title: string;
+  description: string;
+  topic: string;
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+  constrain: string[];
+  solutionSignature: string;
+  testCaseResDtoList: TestCaseResDto[];
+}
+
+const COMMON_HEADERS = {
+  'Content-Type': 'application/json',
+  'API-VERSION': '1.0',
+};
+
+export async function fetchCodespace(
+  problemId: number,
+  lang: string,
+): Promise<CodespaceApiResponse> {
+  const response = await fetch(
+    `${BASE_URL}/codespace/${problemId}?lang=${encodeURIComponent(lang)}`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      headers: COMMON_HEADERS,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch codespace: ${response.status} ${response.statusText}`,
+    );
+  }
+
+  return response.json();
+}
+
+// ─── Extract the method body from "class Solution { <body> }" ─────────────────
+// The editor shows the full class; the backend only wants the method inside it.
+export function extractInnerCode(fullCode: string): string {
+  const openBrace = fullCode.indexOf('{');
+  const closeBrace = fullCode.lastIndexOf('}');
+  if (openBrace === -1 || closeBrace === -1) return fullCode.trim();
+  return fullCode.slice(openBrace + 1, closeBrace).trim();
+}
+
+// ─── Submission ───────────────────────────────────────────────────────────────
+export interface SubmissionReq {
+  ProblemId: number;
+  language: string;
+  sourceCode: string;
+}
+
+export async function submitSolution(req: SubmissionReq): Promise<number> {
+  const response = await fetch(SUBMIT_URL, {
+    method: 'POST',
+    credentials: 'include',
+    headers: COMMON_HEADERS,
+    body: JSON.stringify(req),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Submit failed: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+// ─── Run ───────────────────────────────────────────────────────────────────────
+// Run is synchronous — backend returns results directly in the POST response.
+// Test cases are the CURRENT state from the editor (user may have modified them).
+// Each test case is sent as { stdin: "<raw input string>" }.
+export async function runSolution(req: RunReq): Promise<RunResponse> {
+  const response = await fetch(RUN_URL, {
+    method: 'POST',
+    credentials: 'include',
+    headers: COMMON_HEADERS,
+    body: JSON.stringify(req),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Run failed: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export type { SubmissionWsResult };

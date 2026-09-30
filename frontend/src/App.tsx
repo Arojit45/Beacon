@@ -16,7 +16,7 @@ export default function App() {
         <Route path="/dashboard" element={<ProblemsPage />} />
 
         {/* Workspace / code editor for a specific problem */}
-        <Route path="/codespace" element={<WorkspacePage />} />
+        <Route path="/codespace/:problemId" element={<WorkspacePage />} />
 
         {/* Full-screen AI Teacher experience */}
         <Route path="/teacher" element={<TeacherFullPage />} />

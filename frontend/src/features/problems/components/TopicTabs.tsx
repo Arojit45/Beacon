@@ -1,7 +1,12 @@
 import { cn } from '@/lib/utils';
-import { ALL_TOPICS } from '@/features/problems/data/mockProblems';
 import { LayoutGrid, BoxSelect, Type, Hash, GitBranch, Share2, Sigma, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
+
+const ALL_TOPICS = [
+  'Array', 'String', 'Hash Table', 'Dynamic Programming', 'Binary Search',
+  'Two Pointers', 'Linked List', 'Stack', 'Heap', 'Backtracking', 'Math',
+  'Graph', 'Tree', 'Greedy', 'Sorting', 'Sliding Window', 'Bit Manipulation',
+];
 
 const QUICK_TABS = [
   { name: 'All', count: '1000+', icon: LayoutGrid, color: 'text-amber-400', bg: 'bg-amber-400/10' },

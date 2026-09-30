@@ -7,13 +7,13 @@ export const MOCK_PROBLEM: Problem = {
   title: 'Two Sum',
   difficulty: 'Easy',
   isPremium: false,
+  topic: 'Hash Table',
   description: `Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.
 
 You may assume that each input would have exactly one solution, and you may not use the same element twice.`,
   topicTags: [
     { id: '1', name: 'Array', slug: 'array' },
     { id: '2', name: 'Hash Table', slug: 'hash-table' },
-    { id: '3', name: 'Algorithms', slug: 'algorithms' },
   ],
   examples: [
     {
@@ -22,37 +22,27 @@ You may assume that each input would have exactly one solution, and you may not 
       output: '[0,1]',
       explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].',
     },
-    {
-      id: 2,
-      input: 'nums = [3,2,4], target = 6',
-      output: '[1,2]',
-    },
-    {
-      id: 3,
-      input: 'nums = [3,3], target = 6',
-      output: '[0,1]',
-    },
+    { id: 2, input: 'nums = [3,2,4], target = 6', output: '[1,2]' },
+    { id: 3, input: 'nums = [3,3], target = 6', output: '[0,1]' },
   ],
   constraints: [
-    { id: 1, text: '2 <= nums.length <= 10⁴' },
-    { id: 2, text: '-10⁹ <= nums[i] <= 10⁹' },
-    { id: 3, text: '-10⁹ <= target <= 10⁹' },
-    { id: 4, text: 'Only one valid answer exists.' },
+    '2 <= nums.length <= 10⁴',
+    '-10⁹ <= nums[i] <= 10⁹',
+    '-10⁹ <= target <= 10⁹',
+    'Only one valid answer exists.',
   ],
   likes: 12400,
   dislikes: 342,
 };
 
 // ─── Supported Languages ──────────────────────────────────────────────────────
+// Languages must match backend LanguageSupport enum: JAVA, PYTHON, C, CPP, JAVASCRIPT
 export const SUPPORTED_LANGUAGES: Language[] = [
-  { id: 'java', label: 'Java', monacoLanguage: 'java' },
-  { id: 'python3', label: 'Python3', monacoLanguage: 'python' },
-  { id: 'cpp', label: 'C++', monacoLanguage: 'cpp' },
-  { id: 'javascript', label: 'JavaScript', monacoLanguage: 'javascript' },
-  { id: 'typescript', label: 'TypeScript', monacoLanguage: 'typescript' },
-  { id: 'golang', label: 'Go', monacoLanguage: 'go' },
-  { id: 'rust', label: 'Rust', monacoLanguage: 'rust' },
-  { id: 'kotlin', label: 'Kotlin', monacoLanguage: 'kotlin' },
+  { id: 'JAVA',       label: 'Java',       monacoLanguage: 'java' },
+  { id: 'PYTHON',     label: 'Python',     monacoLanguage: 'python' },
+  { id: 'C',          label: 'C',          monacoLanguage: 'c' },
+  { id: 'CPP',        label: 'C++',        monacoLanguage: 'cpp' },
+  { id: 'JAVASCRIPT', label: 'JavaScript', monacoLanguage: 'javascript' },
 ];
 
 // ─── Starter Code ─────────────────────────────────────────────────────────────

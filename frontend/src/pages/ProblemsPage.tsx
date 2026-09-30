@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { SearchAndFilters } from '@/features/problems/components/SearchAndFilters';
@@ -7,63 +7,130 @@ import { ProblemTable } from '@/features/problems/components/ProblemTable';
 import { Pagination } from '@/features/problems/components/Pagination';
 import { DailyStreakCalendar } from '@/features/problems/components/DailyStreakCalendar';
 import { ProblemStats } from '@/features/problems/components/ProblemStats';
-import { MOCK_PROBLEMS } from '@/features/problems/data/mockProblems';
-import type { DifficultyFilter } from '@/features/problems/types/problem-list.types';
-import { ArrowRight, Trophy, Sparkles } from 'lucide-react';
+import { fetchProblems } from '@/features/problems/api/problemsApi';
+import type { ProblemListItem, DifficultyFilter, SortByOption } from '@/features/problems/types/problem-list.types';
+import { DIFFICULTY_TO_API } from '@/features/problems/types/problem-list.types';
+import { ArrowRight, Trophy, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 10;
 
 export function ProblemsPage() {
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
   const [topic, setTopic] = useState('All');
+  const [sortBy, setSortBy] = useState<SortByOption>('id');
   const [page, setPage] = useState(1);
 
-  const handleTopicChange = (t: string) => {
-    setTopic(t);
+  const [problems, setProblems] = useState<ProblemListItem[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // committedSearch is what was actually submitted — search state is just the input value
+  const [committedSearch, setCommittedSearch] = useState('');
+  // Incrementing this re-triggers the useEffect even if other deps didn't change
+  const [searchTrigger, setSearchTrigger] = useState(0);
+
+  // Fire API whenever filters/page change (but search is debounced below)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        console.log('[ProblemsPage] Fetching problems…', {
+          title: committedSearch.current || undefined,
+          difficulty,
+          topic,
+          page,
+          sortBy,
+        });
+
+        const result = await fetchProblems({
+          title: committedSearch || undefined,
+          difficulty: difficulty !== 'All' ? DIFFICULTY_TO_API[difficulty] : undefined,
+          topic: topic !== 'All' ? topic : undefined,
+          pageNo: page - 1,
+          pageSize: PAGE_SIZE,
+          sortBy,
+          sortdir: 'asc',
+        });
+
+        if (cancelled) return;
+
+        const diffMap: Record<string, ProblemListItem['difficulty']> = {
+          EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard',
+        };
+
+        setProblems(
+          result.content.map(p => ({
+            problemId: p.problemId,
+            title: p.title,
+            topic: p.topic,
+            difficulty: diffMap[p.difficulty] ?? 'Easy',
+            acceptance: p.acceptance,
+          }))
+        );
+        setTotalPages(result.totalPages);
+        setTotalItems(result.totalElements);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load problems');
+          setProblems([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [difficulty, topic, page, sortBy, searchTrigger]);
+
+  // Called only when user clicks Search or presses Enter
+  const handleSearchChange = (val: string) => setSearch(val);
+
+  const submitSearch = () => {
+    setCommittedSearch(search);
     setPage(1);
+    setSearchTrigger(t => t + 1);
   };
-  const handleSearch = (v: string) => { setSearch(v); setPage(1); };
-  const handleDifficulty = (d: DifficultyFilter) => { setDifficulty(d); setPage(1); };
-  const handleReset = () => { setSearch(''); setDifficulty('All'); setTopic('All'); setPage(1); };
 
-  // Filter
-  const filtered = useMemo(() => {
-    return MOCK_PROBLEMS.filter(p => {
-      const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase());
-      const matchDiff = difficulty === 'All' || p.difficulty === difficulty;
-      const matchTopic = topic === 'All' || p.topic === topic;
-      return matchSearch && matchDiff && matchTopic;
-    });
-  }, [search, difficulty, topic]);
+  const handleTopicChange = (t: string) => { setTopic(t); setPage(1); };
+  const handleDifficulty  = (d: DifficultyFilter) => { setDifficulty(d); setPage(1); };
+  const handleSortBy      = (s: SortByOption) => { setSortBy(s); setPage(1); };
+  const handleReset = () => {
+    setSearch('');
+    setCommittedSearch('');
+    setDifficulty('All');
+    setTopic('All');
+    setPage(1);
+    setSearchTrigger(t => t + 1);
+  };
 
-  // Paginate
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const retry = () => {
+    // Force a re-render of the effect by toggling page
+    setPage(p => p);
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#0a0a0a]">
-      {/* ── Collapsible Sidebar ──────────────── */}
       <Sidebar />
 
-      {/* ── Main area ───────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        {/* Global navbar - enable search to match design */}
         <AppHeader showSearch={true} />
 
-        {/* Body: problem list + right panel */}
         <div className="flex flex-1 min-h-0 overflow-hidden">
 
-          {/* ── Problem list column ─────────── */}
           <main className="flex-1 min-w-0 overflow-y-auto px-8 py-6">
-            
+
             {/* Hero Banner */}
             <div className="relative w-full rounded-2xl overflow-hidden bg-[#121212] border border-[#1f1f1f] shadow-2xl">
-              {/* Fallback pattern / gradient if image not available */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#111] to-[#1a1a1a] z-0"></div>
-              {/* Decorative elements simulating the desk light */}
               <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-amber-500/10 to-transparent z-0"></div>
-              
               <div className="relative z-10 px-10 py-14 flex flex-col justify-center">
                 <span className="text-xs font-bold tracking-[0.2em] text-[#666] uppercase mb-4">Problems</span>
                 <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-3 leading-tight tracking-tight">
@@ -76,44 +143,73 @@ export function ProblemsPage() {
               </div>
             </div>
 
-            {/* Topic tabs (Large Cards) */}
+            {/* Topic tabs */}
             <TopicTabs activeTopic={topic} onTopicChange={handleTopicChange} />
 
-            {/* Search + filters (Above Table) */}
+            {/* Search + filters */}
             <div className="mt-2 mb-4 bg-[#0a0a0a]">
               <SearchAndFilters
                 search={search}
                 difficulty={difficulty}
                 topic={topic}
-                onSearchChange={handleSearch}
+                sortBy={sortBy}
+                onSearchChange={handleSearchChange}
+                onSearch={submitSearch}
                 onDifficultyChange={handleDifficulty}
                 onTopicChange={handleTopicChange}
+                onSortByChange={handleSortBy}
                 onReset={handleReset}
               />
             </div>
 
             {/* Table card */}
             <div className="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl overflow-hidden shadow-lg">
-              <ProblemTable problems={paged} />
-              <div className="px-4 border-t border-[#1f1f1f]">
-                <Pagination
-                  currentPage={page}
-                  totalPages={totalPages}
-                  totalItems={filtered.length}
-                  pageSize={PAGE_SIZE}
-                  onPageChange={setPage}
-                />
-              </div>
+
+              {loading && (
+                <div className="flex flex-col items-center justify-center py-24 gap-3 text-[#555]">
+                  <Loader2 size={28} className="animate-spin text-amber-500" />
+                  <p className="text-sm">Loading problems…</p>
+                </div>
+              )}
+
+              {!loading && error && (
+                <div className="flex flex-col items-center justify-center py-24 gap-3">
+                  <AlertCircle size={28} className="text-red-500" />
+                  <p className="text-sm text-red-400">{error}</p>
+                  <p className="text-xs text-[#555] max-w-xs text-center">
+                    Make sure the backend is running on port 8071 and CORS is configured for localhost:5173
+                  </p>
+                  <button
+                    onClick={retry}
+                    className="mt-2 px-4 py-2 rounded-lg border border-red-500/30 text-red-400 text-xs hover:bg-red-500/10 transition-colors cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {!loading && !error && (
+                <>
+                  <ProblemTable problems={problems} />
+                  <div className="px-4 border-t border-[#1f1f1f]">
+                    <Pagination
+                      currentPage={page}
+                      totalPages={totalPages}
+                      totalItems={totalItems}
+                      pageSize={PAGE_SIZE}
+                      onPageChange={setPage}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </main>
 
-          {/* ── Right sidebar widgets ────────── */}
+          {/* Right sidebar */}
           <aside className="w-[320px] flex-shrink-0 border-l border-[#1f1f1f] overflow-y-auto px-6 pt-6 pb-12 hidden xl:flex flex-col gap-5 bg-[#0d0d0d]">
             <DailyStreakCalendar />
-            
             <ProblemStats />
-            
-            {/* Keep Going Card */}
+
             <div className="bg-[#141414] border border-[#1f1f1f] rounded-2xl p-5 flex items-start gap-4 flex-shrink-0">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center flex-shrink-0 mt-1">
                 <Sparkles size={20} />
@@ -124,7 +220,6 @@ export function ProblemsPage() {
               </div>
             </div>
 
-            {/* Ready to Compete Card */}
             <div className="bg-[#141414] border border-[#1f1f1f] rounded-2xl p-5 flex items-start gap-4 flex-shrink-0">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center flex-shrink-0 mt-1">
                 <Trophy size={20} />
