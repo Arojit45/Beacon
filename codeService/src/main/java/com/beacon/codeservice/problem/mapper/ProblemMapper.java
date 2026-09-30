@@ -5,6 +5,8 @@ import com.beacon.codeservice.problem.Enum.Language;
 import com.beacon.codeservice.problem.dto.*;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.entity.ProblemSolution;
+import com.beacon.codeservice.testCase.dto.TestCaseResDto;
+import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -53,7 +55,7 @@ public class ProblemMapper {
         );
     }
 
-    public ProblemCodeSpaceViewResDto EntityToCodeSpaceView(ProblemResDto problem,String language){
+    public ProblemCodeSpaceViewResDto EntityToCodeSpaceView(ProblemResDto problem, String language, List<TestCaseResDto> testCaseResDtoList){
         String correctSignature = problem.problemSolution().stream()
                 .filter(res -> res.language().equals(language))
                 .map(ProblemSolutionDto::solutionSignature)
@@ -61,6 +63,7 @@ public class ProblemMapper {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Solution signature not found for language: " + language
                 ));
+
         return new ProblemCodeSpaceViewResDto(
                 problem.problemId(),
                 problem.title(),
@@ -68,6 +71,8 @@ public class ProblemMapper {
                 problem.topic(),
                 problem.difficulty(),
                 problem.constrain(),
-                correctSignature);
+                correctSignature,
+                testCaseResDtoList
+        );
     }
 }

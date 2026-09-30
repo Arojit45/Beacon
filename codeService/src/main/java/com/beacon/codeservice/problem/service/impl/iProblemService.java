@@ -2,10 +2,7 @@ package com.beacon.codeservice.problem.service.impl;
 
 import com.beacon.codeservice.exception.handler.AlreadyProblemExist;
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
-import com.beacon.codeservice.problem.dto.AllProblemForDashboardView;
-import com.beacon.codeservice.problem.dto.ProblemReqDto;
-import com.beacon.codeservice.problem.dto.ProblemResDto;
-import com.beacon.codeservice.problem.dto.ProblemSolutionDto;
+import com.beacon.codeservice.problem.dto.*;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.entity.ProblemSolution;
 import com.beacon.codeservice.problem.entity.ProblemTemplate;
@@ -14,6 +11,11 @@ import com.beacon.codeservice.problem.mapper.ProblemSolutionMapper;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.problem.service.ProblemService;
 import com.beacon.codeservice.problem.utils.ProblemSearchFilter;
+import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
+import com.beacon.codeservice.testCase.dto.TestCaseResDto;
+import com.beacon.codeservice.testCase.entity.TestCase;
+import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
+import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -33,6 +35,8 @@ public class iProblemService implements ProblemService {
     private final ProblemDBServices problemDBServices;
     private final ProblemSolutionDBService problemSolutionDBService;
     private final ProblemSolutionMapper problemSolutionMapper;
+    private final TestCaseRepo testCaseRepo;
+    private final TestCaseMapper testCaseMapper;
 
     @Override
     public ProblemResDto createService(ProblemReqDto problemReqDto) {
@@ -97,6 +101,15 @@ public class iProblemService implements ProblemService {
     public boolean problemIsDeleted(Long problemId) {
         problemRepo.deleteById(problemId);
         return true;
+    }
+
+    @Override
+    public ProblemCodeSpaceViewResDto getProblemForCodespaceView(Long problemId, String lang) {
+        Problem problem = problemRepo.findById(problemId)
+                .orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
+        List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problemId, TestCaseVisibility.EXAMPLE);
+        List<TestCaseResDto> ans = testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).toList();
+        return problemMapper.EntityToCodeSpaceView(problemMapper.EntityToDtoMapper(problem),lang,ans);
     }
 
     private int AcceptanceRate(){

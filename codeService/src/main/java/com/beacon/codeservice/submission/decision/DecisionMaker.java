@@ -1,6 +1,7 @@
 package com.beacon.codeservice.submission.decision;
 
 import com.beacon.codeservice.judge0.dto.JudgeSubmissionsResDto;
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
@@ -21,30 +22,31 @@ public class DecisionMaker {
     }
 
     public DecisionResultDto verdict(List<SubmissionTestResult> FinalResult,BigDecimal timeLimit){
-        System.out.println("Come To DesicionMaker");
         int passed = 0;
         for(SubmissionTestResult submissionTestResult:FinalResult){
-            SubmissionTestResult_Status stat = status(submissionTestResult,timeLimit);
-            if(stat==SubmissionTestResult_Status.ACCEPTED) passed++;
+            SubmissionStatus stat = status(submissionTestResult,timeLimit);
+            if(stat==SubmissionStatus.ACCEPTED) passed++;
             else {
                 return new DecisionResultDto(stat,submissionTestResult.getTestCase(),passed);
             }
         }
-        return new DecisionResultDto(SubmissionTestResult_Status.ACCEPTED,null,passed);
+        return new DecisionResultDto(SubmissionStatus.ACCEPTED,null,passed);
     }
     /// This is in review some of the Status of the Judge0 is not Implemented so Take care of them later
-    private SubmissionTestResult_Status status(SubmissionTestResult result, BigDecimal timeLimit){
+    private SubmissionStatus status(SubmissionTestResult result, BigDecimal timeLimit){
         BigDecimal updateExecutionTime = new BigDecimal(String.valueOf(result.getExecutionTime()));
         String actual = result.getActualOutput();
         String testActual = result.getTestCase().getExpectedOutput();
         boolean check = Objects.equals(actual==null?null:actual.trim(),testActual==null?null:testActual.trim());
         SubmissionTestResult_Status executionStatus = result.getStatus();
 
-        if (executionStatus == SubmissionTestResult_Status.COMPILATION_ERROR) return SubmissionTestResult_Status.COMPILATION_ERROR;
-        if (executionStatus == SubmissionTestResult_Status.RUNTIME_ERROR) return SubmissionTestResult_Status.RUNTIME_ERROR;
-        if (executionStatus == SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED) return SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED;
-        if (updateExecutionTime.compareTo(timeLimit)>0) return SubmissionTestResult_Status.TIME_LIMIT_EXCEEDED;
-        if (!check) return SubmissionTestResult_Status.WRONG_ANSWER;
-        return SubmissionTestResult_Status.ACCEPTED;
+        if (executionStatus == SubmissionTestResult_Status.COMPILATION_ERROR) return SubmissionStatus.COMPILATION_ERROR;
+        if (executionStatus == SubmissionTestResult_Status.RUNTIME_ERROR) return SubmissionStatus.RUNTIME_ERROR;
+        if (executionStatus == SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED) return SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
+        if (updateExecutionTime.compareTo(timeLimit)>0) return SubmissionStatus.TIME_LIMIT_EXCEEDED;
+        if (!check) return SubmissionStatus.WRONG_ANSWER;
+        if(executionStatus==SubmissionTestResult_Status.ACCEPTED) return SubmissionStatus.ACCEPTED;
+        if(executionStatus==SubmissionTestResult_Status.PENDING) return SubmissionStatus.PENDING;
+        return SubmissionStatus.INTERNAL_ERROR;
     }
 }

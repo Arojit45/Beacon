@@ -68,10 +68,7 @@ public class ProblemController {
     //User CodeSpace
     @GetMapping(value = "/codespace/{problemId}",version = "1.0")
     public ResponseEntity<?> problemInfo(@PathVariable @NotNull(message = "problem id never be null")  Long problemId,@RequestParam("lang") String lang){
-        System.out.println(lang);
-        ProblemResDto problem = problemService.getProblemById(problemId);
-        ProblemCodeSpaceViewResDto problemCodeSpaceViewResDto = problemMapper.EntityToCodeSpaceView(problem,lang);
-        return ResponseEntity.status(HttpStatus.OK).body(problemCodeSpaceViewResDto);
+        return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemForCodespaceView(problemId,lang));
     }
 
     @PutMapping(value = "/{problemId}",version = "1.0")

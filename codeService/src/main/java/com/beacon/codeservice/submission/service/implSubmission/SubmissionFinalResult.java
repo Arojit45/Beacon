@@ -36,19 +36,12 @@ public class SubmissionFinalResult {
         submissionTestResults.forEach(result -> System.out.println(result.getExecutionTime()));
         //send the list to the decision so Final Verdict Come
         DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,new BigDecimal(savedSubmission.getExecutionTime()));
-        SubmissionStatus updated_status = SubmissionStatus.PENDING;
-        //update submission status
-        if(finalStatus.status().toString().equals(SubmissionStatus
-                .ACCEPTED.toString())) updated_status = SubmissionStatus.ACCEPTED;
-        else  updated_status = SubmissionStatus.REJECTED;
-        System.out.println(updated_status);
-        System.out.println(finalStatus);
-        int updatedSubmission = submissionEntityDBService.updateSubmission(savedSubmission.getId(),updated_status);
-        System.out.println("FROM FINAL SUBMISSION UPDATED NUMBER: "+updatedSubmission);
+
+        int updatedSubmission = submissionEntityDBService.updateSubmission(savedSubmission.getId(),finalStatus.status());
         //Return the Submission Response
         SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
                 mapToSubmissionResultMetaDto(submissionTestResults,finalStatus);
-        SubmissionExecuteResDto submissionResDto = submissionMapper.mapToSubmissionResDto(savedSubmission,submissionResultMetaDTo);
+        SubmissionExecuteResDto submissionResDto = submissionMapper.mapToSubmissionResDto(savedSubmission,finalStatus.status(),submissionResultMetaDTo);
         //Submission Dto ready to PUSH
         iWebSocketService.sendResult(savedSubmission.getUser(),submissionResDto);
         return;

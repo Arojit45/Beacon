@@ -62,10 +62,10 @@ public class SubmissionMapper {
         else submissionTestResult.setActualOutput(null);
         return submissionTestResult;
     }
-    public SubmissionExecuteResDto mapToSubmissionResDto(Submission submission, SubmissionResultMetaDTo submissionResultMetaDTo){
+    public SubmissionExecuteResDto mapToSubmissionResDto(Submission submission,SubmissionStatus status,SubmissionResultMetaDTo submissionResultMetaDTo){
         return new SubmissionExecuteResDto(
                 submission.getId(),
-                submission.getStatus(),
+                status,
                 submission.getSourceCode(),
                 submission.getLang(),
                 submissionResultMetaDTo,

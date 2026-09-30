@@ -18,9 +18,10 @@ public interface TestCaseRepo extends JpaRepository<TestCase,Long> {
                                     @Param("testVisibility") TestCaseVisibility testVisibility);
 
     @Modifying
-    @Query("SELECT t from TestCase t WHERE t.problem.id=:problem AND t.visibility<>'PRIVATE'")
+    @Query("SELECT t from TestCase t WHERE t.problem.id=:problem AND t.visibility=:testVisibility")
     List<TestCase> findAllTestCaseByTestVisibility (@Param("problem") Long problemId,
                             @Param("testVisibility") TestCaseVisibility testVisibility);
 
 
+    List<TestCase> findTestCaseByProblem_Id(Long problemId);
 }
