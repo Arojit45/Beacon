@@ -1,8 +1,11 @@
 package com.beacon.codeservice.problem.controller;
 
 import com.beacon.codeservice.problem.dto.AllProblemForDashboardView;
+import com.beacon.codeservice.problem.dto.ProblemCodeSpaceViewResDto;
 import com.beacon.codeservice.problem.dto.ProblemReqDto;
 import com.beacon.codeservice.problem.dto.ProblemResDto;
+import com.beacon.codeservice.problem.mapper.ProblemMapper;
+import com.beacon.codeservice.problem.mapper.ProblemSolutionMapper;
 import com.beacon.codeservice.problem.service.ProblemService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -23,6 +26,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProblemController {
     private final ProblemService problemService;
+    private final ProblemMapper problemMapper;
+    private final ProblemSolutionMapper problemSolutionMapper;
     @Value("${build.version}")
     private String buildVersion;
 
@@ -53,18 +58,20 @@ public class ProblemController {
         return ResponseEntity.status(HttpStatus.OK).body(ans);
     }
 
+    //admin
     @GetMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);
     }
-
+    //User CodeSpace
     @GetMapping(value = "/codespace/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemInfo(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
+    public ResponseEntity<?> problemInfo(@PathVariable @NotNull(message = "problem id never be null")  Long problemId,@RequestParam("lang") String lang){
+        System.out.println(lang);
         ProblemResDto problem = problemService.getProblemById(problemId);
-        if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        return ResponseEntity.status(HttpStatus.OK).body(problem);
+        ProblemCodeSpaceViewResDto problemCodeSpaceViewResDto = problemMapper.EntityToCodeSpaceView(problem,lang);
+        return ResponseEntity.status(HttpStatus.OK).body(problemCodeSpaceViewResDto);
     }
 
     @PutMapping(value = "/{problemId}",version = "1.0")

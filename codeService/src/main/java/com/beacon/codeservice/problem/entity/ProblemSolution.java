@@ -12,17 +12,16 @@ public class ProblemSolution {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "problem_id", nullable = false)
     private Problem problem;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Language language;
-
     @Column(nullable = false, columnDefinition = "TEXT")
     private String sourceCode;
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String solutionSignature;
 
 }

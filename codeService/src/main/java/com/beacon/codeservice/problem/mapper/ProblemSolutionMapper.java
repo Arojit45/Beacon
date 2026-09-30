@@ -18,6 +18,7 @@ public class ProblemSolutionMapper {
         problemSolution.setProblem(saveProblem);
         problemSolution.setLanguage(findLanguage(problemSolutionDto.language()));
         problemSolution.setSourceCode(problemSolutionDto.correctCode());
+        problemSolution.setSolutionSignature(problemSolutionDto.solutionSignature());
         return problemSolution;
     }
     public Language findLanguage(String lang){
@@ -29,14 +30,18 @@ public class ProblemSolutionMapper {
         else throw new LanguageNotFoundException("Language: "+lang +" Not Found");
     }
     public ProblemSolutionDto EntityToDtoMapper(ProblemSolution problemSolution){
-        return new ProblemSolutionDto(problemSolution.getLanguage().toString(),
-                problemSolution.getSourceCode());
+        return new ProblemSolutionDto(
+                problemSolution.getLanguage().toString(),
+                problemSolution.getSourceCode(),
+                problemSolution.getSolutionSignature());
     }
 
     public ProblemTemplateDto templateToDtoMapper(ProblemTemplate problemTemplate){
-        return new ProblemTemplateDto(problemTemplate.getLang().toString(),problemTemplate.getTemplate());
+        return new ProblemTemplateDto(
+                problemTemplate.getLang().toString(),
+                problemTemplate.getTemplate()
+        );
     }
-
     public ProblemTemplate dtoToTemplateEntity(ProblemTemplateDto problemTemplateDto,Problem problem){
         ProblemTemplate problemTemplate = new ProblemTemplate();
         problemTemplate.setProblem(problem);

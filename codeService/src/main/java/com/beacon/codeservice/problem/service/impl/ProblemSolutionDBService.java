@@ -40,6 +40,7 @@ public class ProblemSolutionDBService {
             if (solution == null) throw new ResourceNotFoundException(
                     "ProblemSolution not found for language: " + language);
             solution.setSourceCode(dto.correctCode());
+            solution.setSolutionSignature(dto.solutionSignature());
         }
     }
 }

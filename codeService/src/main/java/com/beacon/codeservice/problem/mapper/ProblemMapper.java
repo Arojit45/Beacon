@@ -1,11 +1,16 @@
 package com.beacon.codeservice.problem.mapper;
 
+import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
+import com.beacon.codeservice.problem.Enum.Language;
 import com.beacon.codeservice.problem.dto.*;
 import com.beacon.codeservice.problem.entity.Problem;
+import com.beacon.codeservice.problem.entity.ProblemSolution;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -46,5 +51,23 @@ public class ProblemMapper {
                 problem.getTopic(),
                 problem.getDifficulty(),0.1
         );
+    }
+
+    public ProblemCodeSpaceViewResDto EntityToCodeSpaceView(ProblemResDto problem,String language){
+        String correctSignature = problem.problemSolution().stream()
+                .filter(res -> res.language().equals(language))
+                .map(ProblemSolutionDto::solutionSignature)
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Solution signature not found for language: " + language
+                ));
+        return new ProblemCodeSpaceViewResDto(
+                problem.problemId(),
+                problem.title(),
+                problem.description(),
+                problem.topic(),
+                problem.difficulty(),
+                problem.constrain(),
+                correctSignature);
     }
 }

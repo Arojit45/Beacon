@@ -54,7 +54,8 @@ public class ProblemDBServices {
         problem.setDifficulty(problemReqDto.difficulty());
         problem.setConstraints(problemReqDto.constrain());
         problem.setMemoryLimit(problemReqDto.memoryLimit());
-        problem.setTimeLimit(problemReqDto.timeLimit());
+        problem.setTimeLimit(problemReqDto.timeLimit()
+        );
     }
 
     @Transactional

@@ -11,7 +11,6 @@ public record ProblemCodeSpaceViewResDto(
         String topic,
         Difficulty difficulty,
         List<String> constrain,
-        List<ProblemSolutionDto> problemSolution,
-        List<ProblemTemplateDto> problemTemplate
+        String solutionSignature
 ) {
 }

@@ -30,7 +30,4 @@ public class ProblemTemplate {
     private Language lang;
     @Column(nullable = false, columnDefinition = "TEXT")
     private String template;
-
-    //PROBLEM SIGNATURE
-
 }
