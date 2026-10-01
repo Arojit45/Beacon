@@ -30,6 +30,7 @@ public class SubmissionController {
     //User create Submission
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> createSubmission(@RequestBody SubmissionReqDto submissionReqDto,@AuthenticationPrincipal Jwt jwt){
+        System.out.println(submissionReqDto.sourceCode());
         String email = jwt.getClaims().get("email").toString();
         Long submissionId = iSubmissionService.createSubmission(email,submissionReqDto);
         if(submissionId==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();

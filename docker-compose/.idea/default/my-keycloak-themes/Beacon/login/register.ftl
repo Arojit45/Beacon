@@ -1,120 +1,128 @@
 <#import "template.ftl" as layout>
 
-<@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password'); section>
+<@layout.registrationLayout
+displayMessage=!messagesPerField.existsError(
+'firstName',
+'lastName',
+'email',
+'username',
+'password',
+'password-confirm'
+);
+section
+>
 
     <#if section = "header">
+
     <#elseif section = "form">
 
         <style>
+
+            /* =========================================================
+               KEYCLOAK RESET
+               ========================================================= */
+
             html,
             body {
                 width: 100% !important;
                 min-height: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
+
                 background: #07090d !important;
-            }
-
-            /* Keycloak PatternFly page wrapper */
-            .login-pf-page {
-                min-height: 100vh !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #07090d !important;
-            }
-
-            /* Remove Keycloak default header */
-            #kc-header,
-            #kc-header-wrapper,
-            .login-pf-page-header {
-                display: none !important;
-            }
-
-            /* Remove default Keycloak card */
-            .card-pf {
-                width: 100% !important;
-                max-width: none !important;
-                margin: 0 !important;
-                padding: 0 !important;
-
-                border: 0 !important;
-                border-radius: 0 !important;
-                box-shadow: none !important;
-
-                background: transparent !important;
-            }
-
-            /* Keycloak content containers */
-            #kc-content,
-            #kc-content-wrapper {
-                width: 100% !important;
-                max-width: none !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-
-            /* Remove possible PatternFly spacing */
-            .login-pf .container,
-            .login-pf-page .container {
-                width: 100% !important;
-                max-width: none !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-
-            /* Our Beacon page must own the entire viewport */
-            .beacon-login-page {
-                position: relative;
-                width: 100%;
-                min-height: 100vh;
-                margin: 0;
-                padding: 0;
-                display: flex;
-                background: #07090d;
-                overflow: hidden;
+                color: #f5f5f5 !important;
             }
 
             * {
                 box-sizing: border-box;
             }
 
-            html,
             body {
-                margin: 0;
-                padding: 0;
-                min-height: 100%;
-                background: #07090d;
-            }
+                overflow-x: hidden;
 
-            body {
                 font-family:
                         Inter,
                         -apple-system,
                         BlinkMacSystemFont,
                         "Segoe UI",
                         sans-serif;
-
-                color: #f5f5f5;
             }
 
-            /* ---------- Main Layout ---------- */
+            .login-pf-page {
+                width: 100% !important;
+                min-height: 100vh !important;
 
-            .beacon-login-page {
-                min-height: 100vh;
+                margin: 0 !important;
+                padding: 0 !important;
+
+                background: #07090d !important;
+            }
+
+            .login-pf-page-header,
+            #kc-header,
+            #kc-header-wrapper {
+                display: none !important;
+            }
+
+            .card-pf {
+                width: 100% !important;
+                max-width: none !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                border: 0 !important;
+                border-radius: 0 !important;
+
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+
+            #kc-content,
+            #kc-content-wrapper {
+                width: 100% !important;
+                max-width: none !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .login-pf .container,
+            .login-pf-page .container {
+                width: 100% !important;
+                max-width: none !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+
+            /* =========================================================
+               MAIN PAGE
+               ========================================================= */
+
+            .beacon-register-page {
                 width: 100%;
+                min-height: 100vh;
+
                 display: flex;
+
                 background: #07090d;
+
                 overflow: hidden;
             }
 
-            /* ---------- Left Brand Panel ---------- */
+
+            /* =========================================================
+               LEFT BRAND PANEL
+               ========================================================= */
 
             .beacon-brand-panel {
                 position: relative;
+
                 width: 52%;
-                min-width: 0;
-                height: 100vh;
+                min-height: 100vh;
+
                 padding: 42px 58px;
 
                 display: flex;
@@ -123,52 +131,89 @@
 
                 overflow: hidden;
 
-                background:
-                        radial-gradient(
-                                circle at 72% 65%,
-                                rgba(218, 159, 38, 0.10),
-                                transparent 34%
-                        ),
-                        #080b10;
+                background: #080b10;
 
                 border-right: 1px solid #1d2128;
             }
 
 
-            /* subtle constellation */
+            /* =========================================================
+               DECORATIVE STARS
+               ========================================================= */
 
             .beacon-stars {
                 position: absolute;
                 inset: 0;
+
                 pointer-events: none;
+
                 opacity: 0.55;
 
                 background-image:
-                        radial-gradient(circle at 12% 18%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 28% 37%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 44% 14%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 67% 23%, #d9a227 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 83% 16%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 72% 48%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 20% 76%, #ffffff 0 1px, transparent 1.5px),
-                        radial-gradient(circle at 91% 73%, #d9a227 0 1px, transparent 1.5px);
+                        radial-gradient(
+                                circle at 12% 18%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 28% 37%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 44% 14%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 67% 23%,
+                                #d9a227 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 83% 16%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 72% 48%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 20% 76%,
+                                #ffffff 0 1px,
+                                transparent 1.5px
+                        ),
+                        radial-gradient(
+                                circle at 91% 73%,
+                                #d9a227 0 1px,
+                                transparent 1.5px
+                        );
             }
 
-            /* ---------- Logo ---------- */
+
+            /* =========================================================
+               LOGO
+               ========================================================= */
 
             .beacon-logo {
                 position: relative;
-                z-index: 2;
+                z-index: 5;
 
                 display: flex;
                 align-items: center;
-                gap: 12px;
 
-                font-size: 23px;
-                font-weight: 700;
-                letter-spacing: -0.6px;
+                width: fit-content;
+            }
 
-                color: #f5f5f5;
+            .beacon-logo img {
+                display: block;
+
+                width: 145px;
+                height: auto;
+
+                object-fit: contain;
             }
 
             .beacon-logo-mark {
@@ -179,42 +224,53 @@
                 align-items: center;
                 justify-content: center;
 
-                color: #e4ad35;
+                color: #e2aa2f;
+
                 font-size: 27px;
             }
 
-            /* ---------- Brand Content ---------- */
+
+            /* =========================================================
+               LEFT CONTENT
+               ========================================================= */
 
             .beacon-brand-content {
                 position: relative;
                 z-index: 2;
 
                 max-width: 610px;
+
                 margin-top: auto;
                 margin-bottom: auto;
-                padding-top: 80px;
+
+                padding-top: 50px;
             }
 
             .beacon-eyebrow {
-                margin-bottom: 24px;
-
-                font-size: 12px;
-                font-weight: 700;
-                letter-spacing: 4px;
-                text-transform: uppercase;
+                margin-bottom: 22px;
 
                 color: #8b929c;
+
+                font-size: 11px;
+                font-weight: 700;
+
+                letter-spacing: 4px;
+
+                text-transform: uppercase;
             }
 
             .beacon-brand-title {
                 margin: 0;
 
-                font-size: clamp(46px, 5vw, 76px);
-                line-height: 0.98;
-                letter-spacing: -3px;
-                font-weight: 750;
-
                 color: #f7f7f7;
+
+                font-size: clamp(46px, 5vw, 76px);
+
+                line-height: 0.98;
+
+                letter-spacing: -3px;
+
+                font-weight: 750;
             }
 
             .beacon-brand-title span {
@@ -223,28 +279,35 @@
 
             .beacon-brand-description {
                 max-width: 510px;
+
                 margin-top: 28px;
 
-                font-size: 17px;
-                line-height: 1.7;
-
                 color: #949ba5;
+
+                font-size: 16px;
+
+                line-height: 1.7;
             }
 
-            /* ---------- Feature Rows ---------- */
+
+            /* =========================================================
+               FEATURES
+               ========================================================= */
 
             .beacon-features {
-                margin-top: 42px;
+                margin-top: 38px;
 
                 display: flex;
                 flex-direction: column;
-                gap: 18px;
+
+                gap: 17px;
             }
 
             .beacon-feature {
                 display: flex;
                 align-items: center;
-                gap: 15px;
+
+                gap: 14px;
             }
 
             .beacon-feature-icon {
@@ -258,83 +321,102 @@
                 justify-content: center;
 
                 border: 1px solid #292e36;
-                border-radius: 11px;
 
-                background: #0e1218;
+                border-radius: 10px;
+
+                background: #0d1117;
+
                 color: #e2aa2f;
 
-                font-size: 17px;
+                font-size: 16px;
             }
 
             .beacon-feature-text {
                 display: flex;
                 flex-direction: column;
+
                 gap: 3px;
             }
 
             .beacon-feature-title {
-                font-size: 14px;
+                color: #e3e5e8;
+
+                font-size: 13px;
                 font-weight: 650;
-                color: #e9e9e9;
             }
 
             .beacon-feature-description {
+                color: #6f7883;
+
                 font-size: 12px;
-                color: #777f89;
             }
 
-            /* ---------- Hero Illustration ---------- */
 
-            .beacon-hero-visual {
+            /* =========================================================
+               DECORATIVE CODE PLANET
+               ========================================================= */
+
+            .beacon-visual {
                 position: absolute;
-                right: -40px;
-                bottom: -30px;
 
-                width: 55%;
-                height: 55%;
+                right: 20px;
+                bottom: 45px;
+
+                width: 300px;
+                height: 230px;
 
                 pointer-events: none;
-                opacity: 0.9;
+
+                opacity: 0.75;
             }
 
             .beacon-orbit {
                 position: absolute;
-                right: 4%;
-                bottom: 7%;
 
-                width: 430px;
-                height: 170px;
+                right: 0;
+                bottom: 40px;
 
-                border: 1px solid rgba(226, 170, 47, 0.22);
+                width: 290px;
+                height: 105px;
+
+                border: 1px solid rgba(226,170,47,0.20);
+
                 border-radius: 50%;
 
                 transform: rotate(-18deg);
             }
 
-            .beacon-orbit::before {
-                content: "";
-
+            .beacon-orbit-inner {
                 position: absolute;
-                inset: 28px -15px;
 
-                border: 1px solid rgba(226, 170, 47, 0.10);
+                right: 15px;
+                bottom: 50px;
+
+                width: 260px;
+                height: 85px;
+
+                border: 1px solid rgba(226,170,47,0.09);
+
                 border-radius: 50%;
+
+                transform: rotate(-18deg);
             }
 
             .beacon-planet {
                 position: absolute;
-                right: 18%;
-                bottom: 6%;
 
-                width: 180px;
-                height: 180px;
+                right: 65px;
+                bottom: 30px;
+
+                width: 115px;
+                height: 115px;
 
                 border-radius: 50%;
 
                 background:
                         radial-gradient(
                                 circle at 35% 30%,
-                                #343942,
+                                #363c44,
                                 #171b21 55%,
                                 #080a0d 100%
                         );
@@ -342,42 +424,48 @@
                 border: 1px solid #343a43;
 
                 box-shadow:
-                        0 0 80px rgba(226, 170, 47, 0.08);
+                        0 0 60px rgba(226,170,47,0.08);
             }
 
             .beacon-planet::after {
                 content: "</>";
 
                 position: absolute;
+
                 left: 50%;
                 top: 50%;
 
                 transform: translate(-50%, -50%);
 
                 font-family: monospace;
-                font-size: 30px;
 
-                color: rgba(226, 170, 47, 0.35);
+                font-size: 24px;
+
+                color: rgba(226,170,47,0.35);
             }
 
             .beacon-signal {
                 position: absolute;
-                right: 37%;
-                bottom: 47%;
 
-                width: 8px;
-                height: 8px;
+                right: 180px;
+                bottom: 160px;
+
+                width: 7px;
+                height: 7px;
 
                 border-radius: 50%;
 
                 background: #e2aa2f;
 
                 box-shadow:
-                        0 0 0 7px rgba(226, 170, 47, 0.07),
-                        0 0 22px rgba(226, 170, 47, 0.45);
+                        0 0 0 7px rgba(226,170,47,0.06),
+                        0 0 20px rgba(226,170,47,0.4);
             }
 
-            /* ---------- Bottom Statement ---------- */
+
+            /* =========================================================
+               FOOTER
+               ========================================================= */
 
             .beacon-bottom-line {
                 position: relative;
@@ -385,13 +473,16 @@
 
                 display: flex;
                 align-items: center;
+
                 gap: 12px;
 
-                font-size: 11px;
-                letter-spacing: 2.5px;
-                text-transform: uppercase;
-
                 color: #676f79;
+
+                font-size: 10px;
+
+                letter-spacing: 2.3px;
+
+                text-transform: uppercase;
             }
 
             .beacon-bottom-line::before {
@@ -403,133 +494,172 @@
                 background: #e2aa2f;
             }
 
-            /* ---------- Right Login Area ---------- */
 
-            .beacon-login-panel {
+            /* =========================================================
+               RIGHT PANEL
+               ========================================================= */
+
+            .beacon-register-panel {
                 width: 48%;
-                min-width: 0;
-                height: 100vh;
+                min-height: 100vh;
 
                 display: flex;
                 align-items: center;
                 justify-content: center;
 
-                padding: 50px;
+                padding: 45px 50px;
 
                 background: #090b0f;
+
+                overflow-y: auto;
             }
 
-            /* ---------- Top Right ---------- */
+            .beacon-register-wrapper {
+                width: 100%;
+                max-width: 500px;
 
-            .beacon-register {
+                margin: auto 0;
+            }
+
+
+            /* =========================================================
+               SIGN IN LINK
+               ========================================================= */
+
+            .beacon-existing-account {
                 display: flex;
+
                 justify-content: flex-end;
                 align-items: center;
-                gap: 10px;
 
-                margin-bottom: 42px;
+                gap: 9px;
+
+                margin-bottom: 25px;
+
+                color: #777f89;
 
                 font-size: 13px;
-                color: #777f89;
             }
 
-            .beacon-register a {
+            .beacon-existing-account a {
                 color: #e2aa2f;
+
                 text-decoration: none;
+
                 font-weight: 650;
             }
 
-            /* ---------- Login Card ---------- */
+            .beacon-existing-account a:hover {
+                color: #f0bd48;
+            }
 
-            .beacon-login-card {
-                padding: 42px;
+
+            /* =========================================================
+               REGISTER CARD
+               ========================================================= */
+
+            .beacon-register-card {
+                padding: 38px 40px;
 
                 background: #0d1015;
 
                 border: 1px solid #242a32;
+
                 border-radius: 18px;
 
                 box-shadow:
-                        0 25px 80px rgba(0, 0, 0, 0.35);
+                        0 25px 80px rgba(0,0,0,0.35);
             }
 
-            .beacon-login-eyebrow {
-                margin-bottom: 12px;
+            .beacon-form-eyebrow {
+                margin-bottom: 10px;
+
+                color: #e2aa2f;
 
                 font-size: 11px;
                 font-weight: 700;
-                letter-spacing: 3px;
-                text-transform: uppercase;
 
-                color: #e2aa2f;
+                letter-spacing: 3px;
+
+                text-transform: uppercase;
             }
 
-            .beacon-login-title {
+            .beacon-form-title {
                 margin: 0;
 
-                font-size: 34px;
-                line-height: 1.1;
-                letter-spacing: -1.4px;
-
                 color: #f5f5f5;
+
+                font-size: 32px;
+
+                line-height: 1.1;
+
+                letter-spacing: -1.4px;
             }
 
-            .beacon-login-subtitle {
-                margin: 12px 0 32px;
-
-                font-size: 14px;
-                line-height: 1.6;
+            .beacon-form-description {
+                margin: 11px 0 28px;
 
                 color: #7e8792;
+
+                font-size: 13px;
+
+                line-height: 1.6;
             }
 
-            /* ---------- Form ---------- */
 
-            #kc-form-login {
+            /* =========================================================
+               FORM
+               ========================================================= */
+
+            #kc-register-form {
                 width: 100%;
             }
 
-            .beacon-form-group {
-                margin-bottom: 22px;
+
+            /* =========================================================
+               FIELD
+               ========================================================= */
+
+            .beacon-field {
+                margin-bottom: 18px;
             }
 
-            .beacon-form-label {
+            .beacon-field-row {
+                display: flex;
+
+                gap: 14px;
+
+                margin-bottom: 18px;
+            }
+
+            .beacon-field-row .beacon-field {
+                flex: 1;
+
+                margin-bottom: 0;
+            }
+
+            .beacon-field label {
                 display: block;
 
-                margin-bottom: 9px;
+                margin-bottom: 8px;
 
-                font-size: 13px;
+                color: #d7dade;
+
+                font-size: 12px;
+
                 font-weight: 600;
-
-                color: #d9dce0;
-            }
-
-            .beacon-input-wrapper {
-                position: relative;
-            }
-
-            .beacon-input-icon {
-                position: absolute;
-                left: 15px;
-                top: 50%;
-
-                transform: translateY(-50%);
-
-                color: #68717c;
-
-                font-size: 15px;
-
-                pointer-events: none;
             }
 
             .beacon-input {
                 width: 100%;
-                height: 52px;
 
-                padding: 0 16px 0 45px;
+                height: 49px;
+
+                padding: 0 14px;
 
                 border: 1px solid #292f37;
-                border-radius: 10px;
+
+                border-radius: 9px;
 
                 outline: none;
 
@@ -537,20 +667,20 @@
 
                 color: #f1f1f1;
 
-                font-size: 14px;
+                font-size: 13px;
 
                 transition:
                         border-color 0.18s ease,
-                        box-shadow 0.18s ease,
-                        background 0.18s ease;
+                        background 0.18s ease,
+                        box-shadow 0.18s ease;
             }
 
             .beacon-input::placeholder {
-                color: #555d67;
+                color: #515963;
             }
 
             .beacon-input:hover {
-                border-color: #383f48;
+                border-color: #3a424c;
             }
 
             .beacon-input:focus {
@@ -559,31 +689,38 @@
                 background: #0b0e13;
 
                 box-shadow:
-                        0 0 0 3px rgba(226, 170, 47, 0.08);
+                        0 0 0 3px rgba(226,170,47,0.08);
             }
 
-            /* ---------- Submit ---------- */
+
+            /* =========================================================
+               REGISTER BUTTON
+               ========================================================= */
 
             .beacon-submit {
                 width: 100%;
-                height: 53px;
 
-                margin-top: 4px;
+                height: 51px;
+
+                margin-top: 7px;
 
                 border: 0;
+
                 border-radius: 10px;
 
                 background: #e2aa2f;
-                color: #111111;
 
-                font-size: 14px;
+                color: #111;
+
+                font-size: 13px;
+
                 font-weight: 750;
 
                 cursor: pointer;
 
                 transition:
-                        transform 0.15s ease,
                         background 0.15s ease,
+                        transform 0.15s ease,
                         box-shadow 0.15s ease;
             }
 
@@ -591,7 +728,7 @@
                 background: #f0bd48;
 
                 box-shadow:
-                        0 10px 30px rgba(226, 170, 47, 0.14);
+                        0 10px 30px rgba(226,170,47,0.14);
 
                 transform: translateY(-1px);
             }
@@ -600,53 +737,78 @@
                 transform: translateY(0);
             }
 
-            /* ---------- Keycloak Messages ---------- */
 
-            #kc-feedback {
-                margin-bottom: 18px;
+            /* =========================================================
+               BACK TO LOGIN
+               ========================================================= */
+
+            .beacon-back-login {
+                margin-top: 18px;
+
+                text-align: center;
             }
 
+            .beacon-back-login a {
+                color: #777f89;
+
+                font-size: 12px;
+
+                text-decoration: none;
+            }
+
+            .beacon-back-login a:hover {
+                color: #e2aa2f;
+            }
+
+
+            /* =========================================================
+               ERROR MESSAGES
+               ========================================================= */
+
             .alert {
-                border-radius: 9px;
+                margin-bottom: 18px;
+
                 padding: 12px 14px;
 
-                font-size: 13px;
+                border-radius: 9px;
+
+                font-size: 12px;
             }
 
             .alert-error {
-                background: #241316;
-                border: 1px solid #5b252c;
-                color: #ff9da6;
+                border: 1px solid #57272e;
+
+                background: #211215;
+
+                color: #ff9ca5;
             }
 
-            /* ---------- Responsive ---------- */
 
-            @media (max-width: 900px) {
+            /* =========================================================
+               RESPONSIVE
+               ========================================================= */
 
-                html,
-                body {
-                    overflow-x: hidden;
-                }
+            @media (max-width: 1000px) {
 
-                .beacon-login-page {
-                    display: flex;
+                .beacon-register-page {
                     flex-direction: column;
-                    min-height: 100vh;
                 }
 
                 .beacon-brand-panel {
                     width: 100%;
-                    height: auto;
+
                     min-height: 390px;
 
                     padding: 30px;
+
                     border-right: 0;
+
                     border-bottom: 1px solid #1d2128;
                 }
 
-                .beacon-login-panel {
+                .beacon-register-panel {
                     width: 100%;
-                    height: auto;
+
                     min-height: auto;
 
                     padding: 45px 25px 60px;
@@ -654,99 +816,131 @@
 
                 .beacon-brand-content {
                     padding-top: 50px;
+
                     margin: 0;
                 }
 
                 .beacon-brand-title {
-                    font-size: 46px;
-                }
-
-                .beacon-brand-description {
-                    font-size: 14px;
+                    font-size: 48px;
                 }
 
                 .beacon-features {
                     display: none;
                 }
 
-                .beacon-hero-visual {
-                    opacity: 0.35;
-                }
-
-                .beacon-register {
-                    margin-bottom: 25px;
+                .beacon-visual {
+                    opacity: 0.3;
                 }
             }
 
 
-            @media (max-width: 500px) {
+            @media (max-width: 600px) {
 
                 .beacon-brand-panel {
-                    min-height: 300px;
+                    min-height: 310px;
+
                     padding: 25px 22px;
                 }
 
                 .beacon-brand-title {
-                    font-size: 38px;
-                    letter-spacing: -1.8px;
+                    font-size: 39px;
+
+                    letter-spacing: -2px;
                 }
 
-                .beacon-login-panel {
+                .beacon-brand-description {
+                    font-size: 13px;
+                }
+
+                .beacon-visual {
+                    display: none;
+                }
+
+                .beacon-register-panel {
                     padding: 30px 16px 45px;
                 }
 
-                .beacon-login-card {
+                .beacon-register-card {
                     padding: 28px 22px;
+
                     border-radius: 14px;
                 }
 
-                .beacon-login-title {
+                .beacon-form-title {
                     font-size: 28px;
                 }
+
+                .beacon-existing-account {
+                    justify-content: center;
+                }
+
+                .beacon-field-row {
+                    flex-direction: column;
+
+                    gap: 18px;
+                }
+
             }
+
         </style>
 
 
-        <div class="beacon-login-page">
+        <!-- =========================================================
+             BEACON REGISTRATION PAGE
+             ========================================================= -->
+
+        <div class="beacon-register-page">
+
 
             <!-- =====================================================
-                 LEFT: BEACON BRANDING
+                 LEFT SIDE
                  ===================================================== -->
 
             <section class="beacon-brand-panel">
 
                 <div class="beacon-stars"></div>
 
+
                 <!-- Logo -->
 
                 <div class="beacon-logo">
-                    <div class="beacon-logo-mark">✦</div>
-                    <span>beacon</span>
+
+                    <img
+                            src="${url.resourcesPath}/img/beacon_logo.svg"
+                            alt="Beacon"
+                    />
+
                 </div>
 
 
-                <!-- Brand Content -->
+                <!-- Content -->
 
                 <div class="beacon-brand-content">
 
                     <div class="beacon-eyebrow">
-                        Practice • Compete • Grow
+                        Practice • Learn • Grow
                     </div>
 
                     <h1 class="beacon-brand-title">
-                        Welcome<br/>
-                        <span>Back,</span><br/>
-                        Coder.
+
+                        Start Your<br/>
+
+                        <span>Coding</span><br/>
+
+                        Journey.
+
                     </h1>
 
                     <p class="beacon-brand-description">
-                        Continue your coding journey. Solve problems,
-                        sharpen your thinking, and build better solutions
-                        with Beacon.
+
+                        Create your Beacon account and start solving problems,
+                        sharpening your thinking, and building better solutions.
+
                     </p>
 
 
                     <div class="beacon-features">
+
 
                         <div class="beacon-feature">
 
@@ -755,13 +949,15 @@
                             </div>
 
                             <div class="beacon-feature-text">
-                                <span class="beacon-feature-title">
-                                    Curated Problems
-                                </span>
+
+                        <span class="beacon-feature-title">
+                            Practice DSA
+                        </span>
 
                                 <span class="beacon-feature-description">
-                                    Practice DSA from fundamentals to advanced.
-                                </span>
+                            Solve problems from fundamentals to advanced.
+                        </span>
+
                             </div>
 
                         </div>
@@ -774,13 +970,15 @@
                             </div>
 
                             <div class="beacon-feature-text">
-                                <span class="beacon-feature-title">
-                                    Build Your Skills
-                                </span>
+
+                        <span class="beacon-feature-title">
+                            Build Your Skills
+                        </span>
 
                                 <span class="beacon-feature-description">
-                                    Learn through consistent problem solving.
-                                </span>
+                            Learn through consistent problem solving.
+                        </span>
+
                             </div>
 
                         </div>
@@ -793,16 +991,19 @@
                             </div>
 
                             <div class="beacon-feature-text">
-                                <span class="beacon-feature-title">
-                                    Compete & Grow
-                                </span>
+
+                        <span class="beacon-feature-title">
+                            Learn & Grow
+                        </span>
 
                                 <span class="beacon-feature-description">
-                                    Play, compete and learn with other developers.
-                                </span>
+                            Track your progress as you improve.
+                        </span>
+
                             </div>
 
                         </div>
+
 
                     </div>
 
@@ -811,9 +1012,11 @@
 
                 <!-- Decorative visual -->
 
-                <div class="beacon-hero-visual">
+                <div class="beacon-visual">
 
                     <div class="beacon-orbit"></div>
+
+                    <div class="beacon-orbit-inner"></div>
 
                     <div class="beacon-planet"></div>
 
@@ -821,6 +1024,8 @@
 
                 </div>
 
+
+                <!-- Footer -->
 
                 <div class="beacon-bottom-line">
                     Good Coders · Build Better Tomorrows
@@ -830,144 +1035,197 @@
 
 
             <!-- =====================================================
-                 RIGHT: KEYCLOAK LOGIN
+                 RIGHT SIDE
                  ===================================================== -->
 
-            <section class="beacon-login-panel">
+            <section class="beacon-register-panel">
 
-                <div class="beacon-login-wrapper">
+                <div class="beacon-register-wrapper">
 
 
-                    <!-- Create Account -->
+                    <!-- Already have account -->
 
-                    <div class="beacon-register">
-                        <span>New to Beacon?</span>
+                    <div class="beacon-existing-account">
 
-                        <!--
-                            Keep this link only if your Keycloak
-                            registration is enabled.
-                        -->
-                        <#if realm.registrationAllowed>
-                            <a href="${url.registrationUrl}">
-                                Create Account →
-                            </a>
-                        </#if>
+                <span>
+                    Already have an account?
+                </span>
+
+                        <a href="${url.loginUrl}">
+                            Sign In →
+                        </a>
+
                     </div>
 
 
-                    <!-- Login Card -->
+                    <!-- Register Card -->
 
-                    <div class="beacon-login-card">
+                    <div class="beacon-register-card">
 
-                        <div class="beacon-login-eyebrow">
-                            Welcome Back
+
+                        <div class="beacon-form-eyebrow">
+                            Join Beacon
                         </div>
 
-                        <h2 class="beacon-login-title">
-                            Sign in to Beacon
+                        <h2 class="beacon-form-title">
+                            Create your account
                         </h2>
 
-                        <p class="beacon-login-subtitle">
-                            Access your problems, progress and coding journey.
+                        <p class="beacon-form-description">
+                            Set up your account and start your coding journey.
                         </p>
 
 
-                        <div id="kc-form">
+                        <!-- =================================================
+                             EXISTING KEYCLOAK FUNCTIONALITY
+                             ================================================= -->
 
-                            <div id="kc-form-wrapper">
-
-                                <form
-                                        id="kc-form-login"
-                                        onsubmit="login.disabled = true; return true;"
-                                        action="${url.loginAction}"
-                                        method="post"
-                                >
-
-
-                                    <!-- Username / Email -->
-
-                                    <div class="beacon-form-group">
-
-                                        <label
-                                                for="username"
-                                                class="beacon-form-label"
-                                        >
-                                            Email
-                                        </label>
-
-                                        <div class="beacon-input-wrapper">
-
-                                            <span class="beacon-input-icon">
-                                                @
-                                            </span>
-
-                                            <input
-                                                    id="username"
-                                                    name="username"
-                                                    type="text"
-                                                    value="${(login.username!'')}"
-                                                    autofocus
-                                                    autocomplete="username"
-                                                    class="beacon-input"
-                                                    placeholder="you@example.com"
-                                            />
-
-                                        </div>
-
-                                    </div>
+                        <form
+                                id="kc-register-form"
+                                action="${url.registrationAction}"
+                                method="post"
+                        >
 
 
-                                    <!-- Password -->
+                            <!-- First / Last Name -->
 
-                                    <div class="beacon-form-group">
+                            <div class="beacon-field-row">
 
-                                        <label
-                                                for="password"
-                                                class="beacon-form-label"
-                                        >
-                                            Password
-                                        </label>
+                                <div class="beacon-field">
 
-                                        <div class="beacon-input-wrapper">
+                                    <label for="firstName">
+                                        First Name
+                                    </label>
 
-                                            <span class="beacon-input-icon">
-                                                •
-                                            </span>
+                                    <input
+                                            type="text"
+                                            id="firstName"
+                                            name="firstName"
+                                            value="${(register.formData.firstName!'')}"
+                                            class="beacon-input"
+                                    />
 
-                                            <input
-                                                    id="password"
-                                                    name="password"
-                                                    type="password"
-                                                    autocomplete="current-password"
-                                                    class="beacon-input"
-                                                    placeholder="Enter your password"
-                                            />
-
-                                        </div>
-
-                                    </div>
+                                </div>
 
 
-                                    <!-- Submit -->
+                                <div class="beacon-field">
 
-                                    <div class="form-actions">
+                                    <label for="lastName">
+                                        Last Name
+                                    </label>
 
-                                        <input
-                                                class="beacon-submit"
-                                                name="login"
-                                                id="kc-login"
-                                                type="submit"
-                                                value="Sign In →"
-                                        />
+                                    <input
+                                            type="text"
+                                            id="lastName"
+                                            name="lastName"
+                                            value="${(register.formData.lastName!'')}"
+                                            class="beacon-input"
+                                    />
 
-                                    </div>
-
-
-                                </form>
+                                </div>
 
                             </div>
 
-                        </div>
+
+                            <!-- Email -->
+
+                            <div class="beacon-field">
+
+                                <label for="email">
+                                    Email Address
+                                </label>
+
+                                <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        value="${(register.formData.email!'')}"
+                                        class="beacon-input"
+                                        placeholder="you@example.com"
+                                />
+
+                            </div>
+
+
+                            <!-- Phone -->
+
+                            <div class="beacon-field">
+
+                                <label for="user.attributes.phoneNumber">
+                                    Phone Number
+                                </label>
+
+                                <input
+                                        type="tel"
+                                        id="user.attributes.phoneNumber"
+                                        name="user.attributes.phoneNumber"
+                                        value="${(register.formData['user.attributes.phoneNumber']!'')}"
+                                        class="beacon-input"
+                                        placeholder="+91..."
+                                />
+
+                            </div>
+
+
+                            <!-- Password -->
+
+                            <div class="beacon-field">
+
+                                <label for="password">
+                                    Password
+                                </label>
+
+                                <input
+                                        type="password"
+                                        id="password"
+                                        name="password"
+                                        class="beacon-input"
+                                        placeholder="Create a password"
+                                />
+
+                            </div>
+
+
+                            <!-- Confirm Password -->
+
+                            <div class="beacon-field">
+
+                                <label for="password-confirm">
+                                    Confirm Password
+                                </label>
+
+                                <input
+                                        type="password"
+                                        id="password-confirm"
+                                        name="password-confirm"
+                                        class="beacon-input"
+                                        placeholder="Confirm your password"
+                                />
+
+                            </div>
+
+
+                            <!-- Submit -->
+
+                            <input
+                                    type="submit"
+                                    value="Create Account →"
+                                    class="beacon-submit"
+                            />
+
+
+                            <!-- Back to login -->
+
+                            <div class="beacon-back-login">
+
+                                <a href="${url.loginUrl}">
+                                    ← Back to Login
+                                </a>
+
+                            </div>
+
+
+                        </form>
 
                     </div>
 

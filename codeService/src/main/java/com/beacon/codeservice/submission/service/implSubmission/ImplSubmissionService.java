@@ -53,6 +53,7 @@ public class ImplSubmissionService implements ISubmissionService {
                 new ResourceNotFoundException("Problem Not Found"));
         //format the sourceCode
         SubmissionReqDto submissionReqDto = codeFormatting.SubmissionSourceCodeFormat(problem,submissionReqDtoUser);
+        System.out.println(submissionReqDto.sourceCode());
         //check TestCases
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");

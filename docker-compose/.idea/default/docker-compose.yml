@@ -56,6 +56,8 @@ services:
       KC_DB_PASSWORD: keycloakpassword
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - ./my-keycloak-themes:/opt/keycloak/themes
     ports:
       - "9090:8080"
     depends_on:
