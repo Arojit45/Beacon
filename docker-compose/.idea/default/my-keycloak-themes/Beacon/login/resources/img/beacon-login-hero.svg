@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#111821"/><stop offset="1" stop-color="#030507"/></radialGradient>
+ <radialGradient id="earth"><stop stop-color="#3b4652"/><stop offset=".6" stop-color="#121920"/><stop offset="1" stop-color="#030507"/></radialGradient>
+ <linearGradient id="gold"><stop stop-color="#f4c85a"/><stop offset=".55" stop-color="#dca62f"/><stop offset="1" stop-color="#8f6417"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="ec"><circle cx="350" cy="610" r="285"/></clipPath>
+</defs>
+<rect width="1200" height="800" fill="url(#bg)"/>
+<g fill="#fff" opacity=".8"><circle cx="90" cy="90" r="2"/><circle cx="170" cy="170" r="1.5"/><circle cx="300" cy="82" r="2"/><circle cx="480" cy="145" r="1.5"/><circle cx="610" cy="75" r="2"/><circle cx="770" cy="130" r="1.5"/><circle cx="920" cy="90" r="2"/><circle cx="1100" cy="175" r="1.5"/><circle cx="1020" cy="330" r="2"/><circle cx="850" cy="410" r="1.5"/></g>
+<g fill="none" stroke="#dca62f" stroke-width="1" opacity=".35"><path d="M420 95 500 150 570 110 650 185"/><path d="M500 150 545 220"/></g>
+<g fill="#e8b63d"><circle cx="420" cy="95" r="3"/><circle cx="500" cy="150" r="3"/><circle cx="570" cy="110" r="3"/><circle cx="650" cy="185" r="3"/><circle cx="545" cy="220" r="2.5"/></g>
+<g fill="none" stroke="#dca62f" opacity=".23"><ellipse cx="360" cy="615" rx="500" ry="145" transform="rotate(-15 360 615)"/><ellipse cx="360" cy="615" rx="420" ry="115" transform="rotate(-15 360 615)"/></g>
+<circle cx="350" cy="610" r="285" fill="url(#earth)" stroke="#27313b" stroke-width="2"/>
+<g clip-path="url(#ec)" fill="#bf9632" opacity=".28"><path d="M70 520Q180 465 260 520T450 505T650 535V650Q520 615 410 650T180 650T40 620Z"/><path d="M100 690Q210 630 330 675T560 680L610 820H80Z"/></g>
+<circle cx="625" cy="455" r="8" fill="#fff4cf" filter="url(#glow)"/><path d="M625 400V510M570 455H680" stroke="#e9b53e" stroke-width="2" opacity=".55"/>
+<g fill="none" stroke="#171e27" stroke-width="18"><path d="M0 25H1200"/><path d="M25 0V800"/><path d="M0 775H1200"/></g>
+<g fill="none" stroke="#dca62f" stroke-width="3" opacity=".7"><path d="M70 0V800"/><path d="M0 55H1200"/></g>
+<path d="M35 690 735 665 880 800H0Z" fill="#090c11" stroke="#2a3038" stroke-width="3"/><path d="M40 692 735 668" stroke="url(#gold)" stroke-width="4"/>
+<path d="M145 490Q90 500 95 650L150 720 300 700 290 530Q255 475 145 490Z" fill="#080a0d" stroke="#303741" stroke-width="3"/><path d="M155 520Q195 500 250 525" fill="none" stroke="#dca62f" stroke-width="3"/>
+<g fill="#080a0d" stroke="#dca62f" stroke-width="2"><circle cx="225" cy="440" r="38"/><path d="M177 478Q225 450 278 482L310 600H150Z"/><path d="M190 520 135 585M270 515 330 580"/></g>
+<g fill="#080b10" stroke="#343c46" stroke-width="3"><rect x="285" y="430" width="235" height="145" rx="7"/><rect x="535" y="445" width="160" height="110" rx="7"/></g>
+<g stroke="#dca62f" stroke-width="2" opacity=".65"><path d="M305 465h125M305 485h165M305 505h105M305 525h145M555 475h90M555 493h70M555 511h105"/></g>
+<path d="M390 575v25M350 600h80M605 555v22M575 577h60" stroke="#343c46" stroke-width="5"/>
+<path d="M485 625h45v40h-45z" fill="#0a0d11" stroke="#dca62f" stroke-width="2"/><path d="M530 635q28 0 0 25" fill="none" stroke="#dca62f" stroke-width="2"/>
+<g stroke="#353b44" stroke-width="2"><rect x="570" y="625" width="125" height="22" fill="#11161c"/><rect x="580" y="603" width="125" height="22" fill="#0d1218"/><rect x="590" y="581" width="125" height="22" fill="#151a21"/></g>
+<g fill="#dca62f" font-family="Arial" font-size="12"><text x="610" y="597">BUILD</text><text x="610" y="619">LEARN</text><text x="600" y="641">SOLVE</text></g>
+<circle cx="950" cy="610" r="45" fill="#11171e" stroke="#343b45" stroke-width="2"/><ellipse cx="950" cy="610" rx="70" ry="17" fill="none" stroke="#dca62f" opacity=".45"/>
+<g transform="translate(1000 90)"><path d="M0 25h14L25 0l11 25h14L25 50Z" fill="url(#gold)"/><circle cx="25" cy="25" r="7" fill="#07090d"/></g>
+</svg>

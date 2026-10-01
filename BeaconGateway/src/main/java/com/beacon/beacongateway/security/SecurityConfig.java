@@ -10,6 +10,8 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
+import org.springframework.security.web.server.savedrequest.NoOpServerRequestCache;
+import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
@@ -35,7 +37,9 @@ public class SecurityConfig {
                     pathConfig.privatePath().forEach(res->{
                         authorizeExchangeSpec.
                             pathMatchers(res).authenticated();});
-                }).oauth2Login(oauth-> oauth.authenticationSuccessHandler(
+                })
+                .requestCache(requestCacheSpec -> requestCacheSpec.requestCache(serverRequestCache()))
+                .oauth2Login(oauth-> oauth.authenticationSuccessHandler(
                         new RedirectServerAuthenticationSuccessHandler(url)
                 ))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -55,5 +59,9 @@ public class SecurityConfig {
                 urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
         urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
         return urlBasedCorsConfigurationSource;
+    }
+    @Bean
+    public ServerRequestCache serverRequestCache(){
+        return NoOpServerRequestCache.getInstance();
     }
 }

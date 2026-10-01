@@ -16,6 +16,7 @@ public class PathConfig {
     public List<String> publicPath(){
         return List.of("/oauth2/**",
                 "/login/**",
+                "/beacon/api/v1/auth/me",
                 "/beacon/api/v1/code/ws/**"
         );
     }
