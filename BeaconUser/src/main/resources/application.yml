@@ -1,0 +1,48 @@
+
+server:
+  port: 8083
+  servlet:
+    context-path: "/beacon/api/v1/user"
+spring:
+  application:
+    name: "USERSERVICE"
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
+    username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
+    password: ${SPRING_DATSOURCE_PASSWORD:5vdeTh6NkCq9u5zo}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  mvc:
+    apiversion:
+      use:
+        header: API-VERSION
+      default: "1.0"
+  config:
+    import: "optional:configserver:http://localhost:8088/api/config/"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true
+    refresh:
+      enable: true
+    fetch-registry: true
+    serviceUrl:
+      defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
+logging:
+  level:
+    org.springframework.web.socket: TRACE
+    org.springframework.messaging: TRACE
+    com.beacon.codeservice.submission: TRACE
