@@ -46,3 +46,6 @@ logging:
     org.springframework.web.socket: TRACE
     org.springframework.messaging: TRACE
     com.beacon.codeservice.submission: TRACE
+user:
+  value:
+    rank: 153

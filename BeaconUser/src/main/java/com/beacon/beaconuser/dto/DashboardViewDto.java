@@ -4,11 +4,14 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record DashboardViewDto(
+        Long userId,
         String email,
         String name,
         List<LocalDate> ActiveDate,
-        Integer easy,
-        Integer medium,
-        Integer hard
+        Integer longestSteak,
+        Integer currentSteak,
+        Long easy,
+        Long medium,
+        Long hard
 ) {
 }

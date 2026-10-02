@@ -2,6 +2,8 @@ package com.beacon.beaconuser.entity;
 
 import com.beacon.beaconuser.audit.BaseEntity;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
@@ -15,15 +17,17 @@ import java.time.LocalDate;
                 )
         }
 )
+@Setter@Getter
 public class UserCodingActivityEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_email", nullable = false)
-    private String userEmail;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
+    //For past 1 Month
     @Column(name = "activity_date")
     private LocalDate activityDate;
 
@@ -35,8 +39,4 @@ public class UserCodingActivityEntity extends BaseEntity {
 
     @Column(name = "problem_solved_count")
     private Integer problemSolvedCount = 0;
-
-    private Integer problemCount_Easy=0;
-    private Integer problemCount_Medium=0;
-    private Integer ProblemCount_Hard=0;
 }

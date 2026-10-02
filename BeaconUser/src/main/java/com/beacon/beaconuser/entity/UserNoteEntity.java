@@ -3,6 +3,8 @@ package com.beacon.beaconuser.entity;
 import com.beacon.beaconuser.audit.BaseEntity;
 import com.beacon.beaconuser.dto.ProblemResDto;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -16,6 +18,8 @@ import java.time.LocalDateTime;
                 )
         }
 )
+@Setter
+@Getter
 public class UserNoteEntity extends BaseEntity {
 
     @Id

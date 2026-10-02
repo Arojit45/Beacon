@@ -27,7 +27,6 @@ public class UserEntity extends BaseEntity {
     private String email;
     @Column(nullable = false)
     private String username;
-    @Column(nullable = false)
     private String displayName;
     @Column(nullable = false)
     private String phoneNumber;

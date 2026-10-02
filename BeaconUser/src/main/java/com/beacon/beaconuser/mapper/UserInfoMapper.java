@@ -1,0 +1,44 @@
+package com.beacon.beaconuser.mapper;
+
+import com.beacon.beaconuser.dto.DashboardViewDto;
+import com.beacon.beaconuser.entity.UserCodingActivityEntity;
+import com.beacon.beaconuser.entity.UserEntity;
+import com.beacon.beaconuser.entity.UserLoginActivityEntity;
+import com.beacon.beaconuser.entity.UserStatisticsEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Component
+public class UserInfoMapper {
+    public Map<String,String> mapUserinfo(Jwt jwt){
+        Map<String,String> map = new HashMap<>();
+        map.put("email",jwt.getClaimAsString("email"));
+        map.put("User_name", jwt.getClaimAsString("name"));
+        map.put("phone_number", jwt.getClaimAsString("phone_number"));
+        map.put("keycloak_id", jwt.getClaimAsString("sub"));
+        map.put("role", jwt.getClaimAsString("roles"));
+        return map;
+    }
+    public DashboardViewDto mapToDashboardView(UserEntity userEntity,
+                                               List<LocalDate> activityDate,
+                                               UserStatisticsEntity userStatisticsEntity){
+        String name = userEntity.getUsername();
+        if(userEntity.getDisplayName()!=null) name = userEntity.getDisplayName();
+        return new DashboardViewDto(
+                userEntity.getId(),
+                userEntity.getEmail(),
+                name,
+                activityDate,
+                userStatisticsEntity.getLongestStreak(),
+                userStatisticsEntity.getCurrentStreak(),
+                userStatisticsEntity.getEasySolved(),
+                userStatisticsEntity.getMediumSolved(),
+                userStatisticsEntity.getHardSolved()
+        );
+    }
+}
