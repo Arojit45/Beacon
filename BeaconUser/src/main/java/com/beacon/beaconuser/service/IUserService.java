@@ -1,13 +1,25 @@
 package com.beacon.beaconuser.service;
 
-import com.beacon.beaconuser.dto.DashboardViewDto;
-import com.beacon.beaconuser.dto.ProfileViewDto;
+import com.beacon.beaconuser.dto.*;
 import io.jsonwebtoken.Jwt;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
 import java.util.Map;
 
 public interface IUserService {
     public DashboardViewDto checkUserAndSend(Map<String,String> userInfo);
     public ProfileViewDto getProfileInfo(String keycloakId);
+    //BookMarks
+    public boolean addBookmark(Long problemId,String keycloak_userId);
+    public boolean removeBookmark(Long problemId,String keycloak_userId);
+    public boolean checkProblem(Long problemId,String keycloak_userId);
+    public Map<Long,Boolean> all_problem_booking_status(List<Long> problemIds,String keycloak_userId);
+    public List<BookMarkView> getAllBookMarkProblems(String userKeycloakId,int pageLimit,int pageNo);
+    //Notes
+    public String modifyNotes(Long problemId,String keycloak_userId,String content);
+    public void removeNote(Long noteId);
+    public List<NotesView> getAllMyNotes(String keycloak_userId,int pageNo,int pageLimit);
+    public String getNoteForProblem(Long problemId,String keycloak_userId);
+
 }

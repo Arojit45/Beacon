@@ -1,12 +1,12 @@
 package com.beacon.beaconuser.mapper;
 
-import com.beacon.beaconuser.dto.DashboardViewDto;
-import com.beacon.beaconuser.dto.ProfileViewDto;
+import com.beacon.beaconuser.dto.*;
 import com.beacon.beaconuser.entity.*;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,5 +59,31 @@ public class UserInfoMapper {
                 userStatisticsEntity.getMediumSolved(),
                 userStatisticsEntity.getHardSolved(),
                 Topiclist);
+    }
+    public List<BookMarkView> mapToBookMarkList(Map<Long, InternalProblemInfoDto> results,List<Long> problemIds){
+        List<BookMarkView> finalList = new ArrayList<>();
+        problemIds.forEach(res->{
+            InternalProblemInfoDto internalProblemInfoDto = results.get(res);
+            finalList.add(new BookMarkView(res,internalProblemInfoDto.title(),
+                    internalProblemInfoDto.topic(),
+                    internalProblemInfoDto.difficulty(),
+                    internalProblemInfoDto.status(),
+                    internalProblemInfoDto.submitAt()));
+        });
+        return finalList;
+    }
+    public List<NotesView> mapToNotesList(Map<Long, InternalProblemInfoDto> results, List<Long> problemIds,Map<Long,String> content){
+        List<NotesView> finalList = new ArrayList<>();
+        problemIds.forEach(res->{
+            InternalProblemInfoDto internalProblemInfoDto = results.get(res);
+            finalList.add(new NotesView(internalProblemInfoDto.title(),
+                    internalProblemInfoDto.topic(),
+                    internalProblemInfoDto.difficulty(),
+                    internalProblemInfoDto.status(),
+                    internalProblemInfoDto.submitAt(),
+                    content.get(res)
+                    ));
+        });
+        return finalList;
     }
 }

@@ -1,21 +1,22 @@
 package com.beacon.beaconuser.service.impl;
 
-import com.beacon.beaconuser.dto.DashboardViewDto;
-import com.beacon.beaconuser.dto.ProfileViewDto;
+import com.beacon.beaconuser.dto.*;
 import com.beacon.beaconuser.entity.*;
 import com.beacon.beaconuser.exception.handler.ResourceNotFoundException;
 import com.beacon.beaconuser.mapper.UserInfoMapper;
-import com.beacon.beaconuser.repo.UserCodingActivityRepo;
-import com.beacon.beaconuser.repo.UserLoginActivityRepo;
-import com.beacon.beaconuser.repo.UserRepo;
-import com.beacon.beaconuser.repo.UserStatisticsEntityRepo;
+import com.beacon.beaconuser.repo.*;
 import com.beacon.beaconuser.service.IUserService;
 import com.beacon.beaconuser.service.api.GetAccessTokenFromKeycloak;
 import com.beacon.beaconuser.service.codeService_apis.CodeSpaceClient;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.print.Pageable;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +33,10 @@ public class implUserService implements IUserService {
     private final UserCodingActivityRepo userCodingActivityRepo;
     private final UserStatisticsEntityRepo userStatisticsEntityRepo;
     private final GetAccessTokenFromKeycloak getAccessTokenFromKeycloak;
-    private final CodeSpaceClient codeSpaceCommunication;
+    private final CodeSpaceClient codeSpaceClient;
+    private final UserBookmarkRepo userBookmarkRepo;
+    private final UserNoteRepo userNoteRepo;
+    private final UserNoteDBService noteDBService;
     @Override
     public DashboardViewDto checkUserAndSend(Map<String, String> userInfo) {
         //choose Keycloak Because May be user change email with Keycloak
@@ -60,7 +64,6 @@ public class implUserService implements IUserService {
         }
         return userInfoMapper.mapToDashboardView(userEntity,ActivityList,userStatistics);
     }
-
     @Override
     public ProfileViewDto getProfileInfo(String keycloakId) {
         UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(keycloakId);
@@ -85,11 +88,115 @@ public class implUserService implements IUserService {
                 )
         );
         String acessToken = getAccessTokenFromKeycloak.getAccessToken();
-        List<TopicStatDto> list = codeSpaceCommunication.getTop5Topics(userEntity.getEmail(),acessToken);
+        List<TopicStatDto> list = codeSpaceClient.getTop5Topics(userEntity.getEmail(),acessToken);
         return userInfoMapper.mapToProfileViewDto(userEntity,
                 userStatisticsEntity,
                 list,
                 ActivityList,
                 totalActive_days);
     }
+
+    @Transactional
+    @Override
+    public boolean addBookmark(Long problemId, String keycloak_userId) {
+        UserBookmarkEntity userBook = userBookmarkRepo.findUserBookmarkEntitiesByProblemIdAndUserId(problemId,keycloak_userId);
+        if(userBook!=null) throw new RuntimeException("bookMark Already present");
+        userBook = new UserBookmarkEntity();
+        userBook.setUserId(keycloak_userId);
+        userBook.setProblemId(problemId);
+        userBookmarkRepo.save(userBook);
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public boolean removeBookmark(Long problemId, String keycloak_userId) {
+        UserBookmarkEntity userBook = userBookmarkRepo.findUserBookmarkEntitiesByProblemIdAndUserId(problemId,keycloak_userId);
+        if(userBook==null) throw new RuntimeException("bookMark Not Found present");
+        userBookmarkRepo.deleteUserBookmarkEntitiesByProblemIdAndUserId(problemId,keycloak_userId);
+        return false;
+    }
+
+    @Override
+    public boolean checkProblem(Long problemId, String keycloak_userId) {
+        UserBookmarkEntity userBook = userBookmarkRepo.findUserBookmarkEntitiesByProblemIdAndUserId(problemId,keycloak_userId);
+        return userBook != null;
+    }
+
+    @Override
+    public Map<Long,Boolean> all_problem_booking_status(List<Long> problemIds, String keycloak_userId) {
+        Map<Long,Boolean> map = new HashMap<>();
+        //add the problem id with status false
+        problemIds.forEach(res->map.put(res,false));
+        List<Long> presentProblemIds = userBookmarkRepo.findBookmarkedProblemIds(keycloak_userId,problemIds);
+        presentProblemIds.forEach(res->map.replace(res,true));
+        return map;
+    }
+
+    @Override
+    public List<BookMarkView> getAllBookMarkProblems(String userKeycloakId,int pageLimit,int pageNo) {
+        UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(userKeycloakId);
+        if(userEntity==null) throw new RuntimeException("User Not Found");
+        Pageable pageable = (Pageable) PageRequest.of(pageNo,pageLimit);
+        List<Long> problemIds = userBookmarkRepo.findUserBookmarkEntitiesByUserIdAndReturnProblemId(userKeycloakId,pageable);
+        if(problemIds.isEmpty()) return List.of();
+        //collect the accessToken
+        String acessToken = getAccessTokenFromKeycloak.getAccessToken();
+        Map<Long,InternalProblemInfoDto> resultMap = codeSpaceClient.getAllProblemsInfo(problemIds,userEntity.getEmail(),acessToken);
+        return userInfoMapper.mapToBookMarkList(resultMap,problemIds);
+    }
+
+    @Override
+    public String modifyNotes(Long problemId, String keycloak_userId,String content) {
+        UserNoteEntity userNote = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId,problemId);
+        if(userNote!=null){
+            //update
+            noteDBService.update(content,userNote.getId());
+        }
+        else{
+            userNote = new UserNoteEntity();
+            userNote.setUserId(keycloak_userId);
+            userNote.setProblemId(problemId);
+            userNote.setContent(content);
+           noteDBService.save(userNote);
+        }
+        return userNote.getContent();
+    }
+
+    @Override
+    public void removeNote(Long noteId) {
+        userNoteRepo.deleteById(noteId);
+    }
+
+    @Override
+    public List<NotesView> getAllMyNotes(String keycloak_userId,int pageNo,int pageLimit) {
+        UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(keycloak_userId);
+        if(userEntity==null) throw new RuntimeException("User Not Found");
+
+        Pageable pageable = (Pageable) PageRequest.of(pageNo,pageLimit);
+        List<UserNoteEntity> userNoteEntities = userNoteRepo.findUserNotesEntitiesByUserIdAndReturnProblemId(keycloak_userId,pageable);
+
+        Map<Long,String> storeNotesMessage = new HashMap<>();
+        //store info
+        List<Long> problemIds = new ArrayList<>();
+        userNoteEntities.forEach(res->{
+            problemIds.add(res.getProblemId());
+            storeNotesMessage.put(res.getProblemId(),res.getContent());
+        });
+
+        if(problemIds.isEmpty()) return List.of();
+        //collect the accessToken
+        String acessToken = getAccessTokenFromKeycloak.getAccessToken();
+        Map<Long,InternalProblemInfoDto> resultMap = codeSpaceClient.getAllProblemsInfo(problemIds,userEntity.getEmail(),acessToken);
+        return userInfoMapper.mapToNotesList(resultMap,problemIds,storeNotesMessage);
+    }
+
+    @Override
+    public String getNoteForProblem(Long problemId, String keycloak_userId) {
+        UserNoteEntity userNoteEntity = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId,problemId);
+        if(userNoteEntity==null) return "";
+        return userNoteEntity.getContent();
+    }
+
+
 }

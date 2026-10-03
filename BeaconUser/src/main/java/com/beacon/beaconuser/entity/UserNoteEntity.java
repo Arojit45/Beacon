@@ -26,11 +26,11 @@ public class UserNoteEntity extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_email", nullable = false)
-    private String userEmail;
+    @Column(name = "user_id", nullable = false)
+    private String userId;
 
-    @Column(name = "problem", nullable = false)
-    private ProblemResDto problem;
+    @Column(name = "problem_id", nullable = false)
+    private Long problemId;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
