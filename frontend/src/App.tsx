@@ -6,6 +6,9 @@ import { TeacherFullPage } from '@/pages/TeacherFullPage';
 import { SubmissionsPage } from '@/pages/SubmissionsPage';
 import { AuthProvider } from '@/context/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { ProfilePage } from '@/pages/ProfilePage';
+import { BookmarksPage } from '@/pages/BookmarksPage';
+import { NotesPage } from '@/pages/NotesPage';
 
 export default function App() {
   return (
@@ -16,10 +19,13 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
 
           {/* Protected Routes */}
-          <Route path="/dashboard" element={<ProtectedRoute><ProblemsPage /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProblemsPage />} />
           <Route path="/codespace/:problemId" element={<ProtectedRoute><WorkspacePage /></ProtectedRoute>} />
           <Route path="/teacher" element={<ProtectedRoute><TeacherFullPage /></ProtectedRoute>} />
-          <Route path="/submissions" element={<ProtectedRoute><SubmissionsPage /></ProtectedRoute>} />
+          <Route path="/submissions" element={<SubmissionsPage />} />
+          <Route path="/bookmarks" element={<BookmarksPage />} />
+          <Route path="/notes" element={<NotesPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
 
           {/* Fallback: redirect unknown routes to landing */}
           <Route path="*" element={<Navigate to="/" replace />} />

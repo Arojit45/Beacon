@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch('http://localhost:8071/beacon/api/v1/auth/me', {
           credentials: 'include',
         });
-        
+
         if (res.status === 202) {
           const userData: UserProfile = await res.json();
           setUser(userData);

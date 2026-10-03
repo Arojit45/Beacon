@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ComingSoonModal } from '@/components/ui/ComingSoonModal';
 
-const COMING_SOON_IDS = ['playground', 'contests', 'discuss', 'leaderboard', 'bookmarks', 'notes'];
+const COMING_SOON_IDS = ['playground', 'contests', 'discuss', 'leaderboard'];
 
 interface NavItem {
   id: string;
