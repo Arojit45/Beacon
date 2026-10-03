@@ -29,7 +29,7 @@ public class BookMarkController {
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkProblem(problemId,keycloakId));
     }
-    @GetMapping("/all/{problemIds}")
+    @GetMapping("/all")
     public ResponseEntity<?> getBookmarkOfAllProblem(@PathVariable List<Long> problemIds, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.all_problem_booking_status(problemIds,keycloakId));

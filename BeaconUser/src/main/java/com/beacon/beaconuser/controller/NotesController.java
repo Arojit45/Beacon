@@ -1,5 +1,6 @@
 package com.beacon.beaconuser.controller;
 
+import com.beacon.beaconuser.dto.NoteResDto;
 import com.beacon.beaconuser.dto.NotesView;
 import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/bookmark")
+@RequestMapping("/note")
 @RequiredArgsConstructor
 public class NotesController {
     private final UserInfoMapper userInfoMapper;
@@ -30,20 +31,20 @@ public class NotesController {
     }
 
     @DeleteMapping(value = "/{noteId}",version = "1.0")
-    public void clearNote(@PathVariable Long noteId){
-        iUserService.removeNote(noteId);
+    public void clearNote(@PathVariable Long noteId,@AuthenticationPrincipal Jwt jwt){
+        iUserService.removeNote(noteId,jwt.getClaims().get("sub").toString());
         return;
     }
 
     @GetMapping(value = "/mynotes",version = "1.0")
     public List<NotesView> getAllMyNote(@AuthenticationPrincipal Jwt jwt,
-                                        @RequestParam(value = "pageNo",defaultValue = "0") int pageNo,
+                                        @RequestParam(value = "pageNo",defaultValue = "1") int pageNo,
                                         @RequestParam(value = "pageLimit",defaultValue = "10") int pageLimit){
         return iUserService.getAllMyNotes(jwt.getClaims().get("sub").toString(),pageNo,pageLimit);
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public String getNoteofProblem(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public NoteResDto getNoteofProblem(@PathVariable Long problemId, @AuthenticationPrincipal Jwt jwt){
         return iUserService.getNoteForProblem(problemId,jwt.getClaims().get("sub").toString());
     }
 

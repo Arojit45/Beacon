@@ -10,10 +10,10 @@ import com.beacon.beaconuser.service.api.GetAccessTokenFromKeycloak;
 import com.beacon.beaconuser.service.codeService_apis.CodeSpaceClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.print.Pageable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -137,7 +137,7 @@ public class implUserService implements IUserService {
     public List<BookMarkView> getAllBookMarkProblems(String userKeycloakId,int pageLimit,int pageNo) {
         UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(userKeycloakId);
         if(userEntity==null) throw new RuntimeException("User Not Found");
-        Pageable pageable = (Pageable) PageRequest.of(pageNo,pageLimit);
+        Pageable pageable = PageRequest.of(pageNo,pageLimit);
         List<Long> problemIds = userBookmarkRepo.findUserBookmarkEntitiesByUserIdAndReturnProblemId(userKeycloakId,pageable);
         if(problemIds.isEmpty()) return List.of();
         //collect the accessToken
@@ -147,11 +147,11 @@ public class implUserService implements IUserService {
     }
 
     @Override
-    public String modifyNotes(Long problemId, String keycloak_userId,String content) {
+    public NoteResDto modifyNotes(Long problemId, String keycloak_userId,String content) {
         UserNoteEntity userNote = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId,problemId);
         if(userNote!=null){
             //update
-            noteDBService.update(content,userNote.getId());
+           userNote = noteDBService.update(content,userNote.getId());
         }
         else{
             userNote = new UserNoteEntity();
@@ -160,12 +160,13 @@ public class implUserService implements IUserService {
             userNote.setContent(content);
            noteDBService.save(userNote);
         }
-        return userNote.getContent();
+        return new NoteResDto(userNote.getContent(),true);
     }
 
     @Override
-    public void removeNote(Long noteId) {
-        userNoteRepo.deleteById(noteId);
+    public void removeNote(Long noteId,String userKeycloakId) {
+       int num = userNoteRepo.deleteByIdAndUserId(noteId,userKeycloakId);
+       if(num==0) throw new ResourceNotFoundException("Note Not Found");
     }
 
     @Override
@@ -173,7 +174,7 @@ public class implUserService implements IUserService {
         UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(keycloak_userId);
         if(userEntity==null) throw new RuntimeException("User Not Found");
 
-        Pageable pageable = (Pageable) PageRequest.of(pageNo,pageLimit);
+        Pageable pageable = PageRequest.of(pageNo,pageLimit);
         List<UserNoteEntity> userNoteEntities = userNoteRepo.findUserNotesEntitiesByUserIdAndReturnProblemId(keycloak_userId,pageable);
 
         Map<Long,String> storeNotesMessage = new HashMap<>();
@@ -192,11 +193,10 @@ public class implUserService implements IUserService {
     }
 
     @Override
-    public String getNoteForProblem(Long problemId, String keycloak_userId) {
+    public NoteResDto getNoteForProblem(Long problemId, String keycloak_userId) {
         UserNoteEntity userNoteEntity = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId,problemId);
-        if(userNoteEntity==null) return "";
-        return userNoteEntity.getContent();
+        if(userNoteEntity==null) return new NoteResDto("",false);
+        return new NoteResDto(userNoteEntity.getContent(),true);
     }
-
 
 }
