@@ -25,7 +25,7 @@ public class ProfileController {
         Map<String,String> userinfo = userInfoMapper.mapUserinfo(jwt);
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkUserAndSend(userinfo));
     }
-    @GetMapping("/")
+    @GetMapping(value = "/",version = "1.0")
     public ResponseEntity<?> profilePage_User_Info(@AuthenticationPrincipal Jwt jwt){
         String KeycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.getProfileInfo(KeycloakId));

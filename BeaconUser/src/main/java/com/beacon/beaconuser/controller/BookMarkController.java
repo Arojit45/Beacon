@@ -19,22 +19,22 @@ public class BookMarkController {
     private final UserInfoMapper userInfoMapper;
     private final IUserService iUserService;
 
-    @PostMapping("/{problemId}")
+    @PostMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> createBookmarkForThisProblem(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.CREATED).body(iUserService.addBookmark(problemId,keycloakId));
     }
-    @GetMapping("/{problemId}")
+    @GetMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> getBookmarkOfProblem(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkProblem(problemId,keycloakId));
     }
-    @GetMapping("/all")
+    @GetMapping(value = "/all",version = "1.0")
     public ResponseEntity<?> getBookmarkOfAllProblem(@PathVariable List<Long> problemIds, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.all_problem_booking_status(problemIds,keycloakId));
     }
-    @DeleteMapping("/{problemId}")
+    @DeleteMapping(value = "/{problemId}",version = "1.0")
     public ResponseEntity<?> deleteBookmark(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.removeBookmark(problemId,keycloakId));

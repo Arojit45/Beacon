@@ -14,7 +14,7 @@ public class PathConfig {
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
-        return List.of("");
+        return List.of();
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
