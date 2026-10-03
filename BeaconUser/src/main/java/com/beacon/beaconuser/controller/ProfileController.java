@@ -23,8 +23,12 @@ public class ProfileController {
     @GetMapping(value = "/dash",version = "1.0")
     public ResponseEntity<?> User_IsPresentIfNotCreateAndSendUser(@AuthenticationPrincipal Jwt jwt){
         Map<String,String> userinfo = userInfoMapper.mapUserinfo(jwt);
-        String email = jwt.getClaims().get("email").toString();
-        return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkUserAndSend(email,userinfo));
+        return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkUserAndSend(userinfo));
+    }
+    @GetMapping("/")
+    public ResponseEntity<?> profilePage_User_Info(@AuthenticationPrincipal Jwt jwt){
+        String KeycloakId = jwt.getClaims().get("sub").toString();
+        return ResponseEntity.status(HttpStatus.OK).body(iUserService.getProfileInfo(KeycloakId));
     }
 
 }

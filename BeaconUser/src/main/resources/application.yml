@@ -46,6 +46,15 @@ logging:
     org.springframework.web.socket: TRACE
     org.springframework.messaging: TRACE
     com.beacon.codeservice.submission: TRACE
+keycloak:
+  token_Url: "http://localhost:9090/realms/Beacon/protocol/openid-connect/token"
+  client_ID: ${KEYCLOAK_SERVER_CLCIENT_ID}
+  client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
+  grant_Type: "client_credentials"
+codeSpace:
+  base_url: "http://localhost:8080/beacon/api/v1/"
 user:
   value:
     rank: 153
+cache:
+  cache_code_accessToken: "codespace-service-token"

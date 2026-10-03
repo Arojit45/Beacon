@@ -1,10 +1,8 @@
 package com.beacon.beaconuser.mapper;
 
 import com.beacon.beaconuser.dto.DashboardViewDto;
-import com.beacon.beaconuser.entity.UserCodingActivityEntity;
-import com.beacon.beaconuser.entity.UserEntity;
-import com.beacon.beaconuser.entity.UserLoginActivityEntity;
-import com.beacon.beaconuser.entity.UserStatisticsEntity;
+import com.beacon.beaconuser.dto.ProfileViewDto;
+import com.beacon.beaconuser.entity.*;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
@@ -40,5 +38,26 @@ public class UserInfoMapper {
                 userStatisticsEntity.getMediumSolved(),
                 userStatisticsEntity.getHardSolved()
         );
+    }
+    public ProfileViewDto mapToProfileViewDto(UserEntity userEntity,
+                                              UserStatisticsEntity userStatisticsEntity,
+                                              List<TopicStatDto> Topiclist,
+                                              List<LocalDate> ActivityList,
+                                              Integer TotalActiveDays){
+        String name = userEntity.getUsername();
+        if(userEntity.getDisplayName()!=null) name = userEntity.getDisplayName();
+        return new ProfileViewDto(userStatisticsEntity.getRank(),
+                userEntity.getGithub(),
+                userEntity.getLinkedin(),
+                userEntity.getEmail(),
+                userEntity.getPhoneNumber(),
+                userEntity.getAddress(),
+                userEntity.getBio(),
+                name,TotalActiveDays,
+                ActivityList,
+                userStatisticsEntity.getEasySolved(),
+                userStatisticsEntity.getMediumSolved(),
+                userStatisticsEntity.getHardSolved(),
+                Topiclist);
     }
 }
