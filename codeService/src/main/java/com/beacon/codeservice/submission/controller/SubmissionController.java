@@ -75,4 +75,5 @@ public class SubmissionController {
         simpMessagingTemplate.convertAndSendToUser(jwt.getClaims().get("email").toString()
                 ,"/queue/submissions","Hello User"+jwt.getClaims().get("email"));
     }
+
 }

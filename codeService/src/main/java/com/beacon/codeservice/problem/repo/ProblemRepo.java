@@ -23,4 +23,8 @@ public interface ProblemRepo extends JpaRepository<Problem,Long>, JpaSpecificati
     int updateProblem(@Param("problemSolution") List<ProblemSolution> solutions,
                       @Param("id") Long id);
 
+    @Query("SELECT p FROM Problem p WHERE p.id IN :problemIds")
+    List<Problem> findAllProblemIds(
+            @Param("problemIds") List<Long> problemIds
+    );
 }

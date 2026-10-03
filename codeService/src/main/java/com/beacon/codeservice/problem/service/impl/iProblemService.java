@@ -2,6 +2,7 @@ package com.beacon.codeservice.problem.service.impl;
 
 import com.beacon.codeservice.exception.handler.AlreadyProblemExist;
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
+import com.beacon.codeservice.problem.Enum.Difficulty;
 import com.beacon.codeservice.problem.dto.*;
 import com.beacon.codeservice.problem.entity.Problem;
 import com.beacon.codeservice.problem.entity.ProblemSolution;
@@ -11,6 +12,9 @@ import com.beacon.codeservice.problem.mapper.ProblemSolutionMapper;
 import com.beacon.codeservice.problem.repo.ProblemRepo;
 import com.beacon.codeservice.problem.service.ProblemService;
 import com.beacon.codeservice.problem.utils.ProblemSearchFilter;
+import com.beacon.codeservice.submission.Enum.SubmissionStatus;
+import com.beacon.codeservice.submission.entity.Submission;
+import com.beacon.codeservice.submission.repo.SubmissionRepo;
 import com.beacon.codeservice.testCase.Enum.TestCaseVisibility;
 import com.beacon.codeservice.testCase.dto.TestCaseResDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
@@ -24,7 +28,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Service
@@ -37,6 +45,7 @@ public class iProblemService implements ProblemService {
     private final ProblemSolutionMapper problemSolutionMapper;
     private final TestCaseRepo testCaseRepo;
     private final TestCaseMapper testCaseMapper;
+    private final SubmissionRepo submissionRepo;
 
     @Override
     public ProblemResDto createService(ProblemReqDto problemReqDto) {
@@ -111,6 +120,28 @@ public class iProblemService implements ProblemService {
         List<TestCaseResDto> ans = testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).toList();
         return problemMapper.EntityToCodeSpaceView(problemMapper.EntityToDtoMapper(problem),lang,ans);
     }
+    //N+1 at the database level Problem present
+    @Override
+    public Map<Long,InternalProblemInfoDto> getProblemInfo(List<Long> problemId, String email) {
+        Map<Long,InternalProblemInfoDto> result = new HashMap<>();
+        List<Problem> problems = problemRepo.findAllProblemIds(problemId);
+        for(Problem problem:problems){
+            String status = "Unsolved";
+            LocalDateTime submittedAt = null;
+            Submission lastest = submissionRepo.findSubmissionByProblemId(problem.getId(),email);
+            if(lastest!=null){
+                if(lastest.getStatus()==SubmissionStatus.ACCEPTED) status="Accepted";
+                else status = "Attempted";
+                submittedAt = lastest.getSubmittedAt();
+            }
+            result.put(problem.getId(),new InternalProblemInfoDto(
+                    problem.getTitle(),
+                    problem.getTopic(),
+                    problem.getDifficulty(),status,submittedAt));
+        }
+        return result;
+    }
+
 
     private int AcceptanceRate(){
         //Need to connect with the submission and calculate how many submision done with these problem and then how many sucescc

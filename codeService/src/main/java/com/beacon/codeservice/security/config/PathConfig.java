@@ -22,7 +22,8 @@ public class PathConfig {
                 "/ws/**",
                 "/problem/**",
                 "/submission/**",
-                "/testcase/**"
+                "/testcase/**",
+                "/inter/**"
         );
     }
 }

@@ -90,4 +90,10 @@ public class ProblemController {
     public ResponseEntity<?> check(){
         return ResponseEntity.status(HttpStatus.OK).body(buildVersion);
     }
+
+    //Internal
+        @GetMapping("/probleminfo")
+    public ResponseEntity<?> User_based_problemInfo(@RequestParam String user_email,@RequestParam List<Long> problemIds){
+        return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemInfo(problemIds,user_email));
+    }
 }

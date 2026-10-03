@@ -1,12 +1,10 @@
 package com.beacon.codeservice.problem.service;
 
-import com.beacon.codeservice.problem.dto.AllProblemForDashboardView;
-import com.beacon.codeservice.problem.dto.ProblemCodeSpaceViewResDto;
-import com.beacon.codeservice.problem.dto.ProblemReqDto;
-import com.beacon.codeservice.problem.dto.ProblemResDto;
+import com.beacon.codeservice.problem.dto.*;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
+import java.util.Map;
 
 
 public interface ProblemService {
@@ -16,4 +14,5 @@ public interface ProblemService {
     public boolean problemIsUpdated(Long problemId,ProblemReqDto problemReqDto);
     public boolean problemIsDeleted(Long problemId);
     public ProblemCodeSpaceViewResDto getProblemForCodespaceView(Long problemId,String lang);
+    public Map<Long,InternalProblemInfoDto> getProblemInfo(List<Long> problemIds, String email);
 }

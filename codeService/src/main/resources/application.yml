@@ -30,6 +30,7 @@ spring:
      resourceserver:
        jwt:
          jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
+         issuer-uri: "http://localhost:9090/realms/Beacon"
 
 judge0:
   api:
@@ -53,3 +54,4 @@ logging:
     org.springframework.web.socket: TRACE
     org.springframework.messaging: TRACE
     com.beacon.codeservice.submission: TRACE
+    com.beacon.codeservice.security: DEBUG
