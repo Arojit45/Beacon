@@ -51,6 +51,20 @@ public class RouteConfig {
                        )
                        .uri("lb://AISERVICE")
                )
+               .route(predicateSpec -> predicateSpec.
+                       path("/beacon/api/v1/user/**").
+                       filters(fn->fn.rewritePath(
+                                       "/beacon/api/v1/user/<?segment>.*","/${segment}")
+                               .tokenRelay()
+                               .addRequestHeader("API-VERSION","1.0")
+                               .addRequestHeader("X-API-REQUEST_TIME",
+                                       String.valueOf(LocalDateTime.now()))
+                               .addResponseHeader("X-API-RESPONSE_TIME",
+
+                                       String.valueOf(LocalDateTime.now()))
+                       )
+                       .uri("lb://USERSERVICE")
+               )
                .build();
     }
 }
