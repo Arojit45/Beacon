@@ -10,6 +10,7 @@ import java.util.Map;
 public interface IUserService {
     public DashboardViewDto checkUserAndSend(Map<String,String> userInfo);
     public ProfileViewDto getProfileInfo(String keycloakId);
+    public void modifyProfileInfo(ProfileDto profileDto,String userKeycloakId);
     //BookMarks
     public boolean addBookmark(Long problemId,String keycloak_userId);
     public boolean removeBookmark(Long problemId,String keycloak_userId);

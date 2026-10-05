@@ -217,6 +217,7 @@ public class implUserService implements IUserService {
         Curr_userStats.setRank(userInfoMapper.findRank(userStatisticsEntityReqDto.easySolved(),
                 userStatisticsEntityReqDto.mediumSolved(),
                 userStatisticsEntityReqDto.hardSolved()));
+
     }
 
     @Override
@@ -240,5 +241,19 @@ public class implUserService implements IUserService {
                 Math.max(coding.problemSolvedCount(),userCode.getProblemSolvedCount()),
                 userCode.getId()
         );
+    }
+
+    @Transactional
+    @Override
+    public void modifyProfileInfo(ProfileDto profileDto,String userKeycloakId){
+        UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(userKeycloakId);
+        if(userEntity==null) throw new ResourceNotFoundException("User Not Found");
+        userEntity.setDisplayName(profileDto.displayName());
+        userEntity.setAddress(profileDto.address());
+        userEntity.setBio(profileDto.bio());
+        userEntity.setAvatarUrl(profileDto.avatarUrl());
+        userEntity.setGithub(profileDto.github());
+        userEntity.setLinkedin(profileDto.linkedin());
+        userEntity.setProfileCompleted(true);
     }
 }

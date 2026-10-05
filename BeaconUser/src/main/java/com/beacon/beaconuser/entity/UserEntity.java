@@ -2,8 +2,10 @@ package com.beacon.beaconuser.entity;
 
 import com.beacon.beaconuser.audit.BaseEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.validator.constraints.URL;
 
 import java.time.LocalDateTime;
 
@@ -30,6 +32,7 @@ public class UserEntity extends BaseEntity {
     private String displayName;
     @Column(nullable = false)
     private String phoneNumber;
+    @Size(max = 2097152,message = "Max 2mb")
     private String avatarUrl;
     @Column(length = 500)
     private String bio;
