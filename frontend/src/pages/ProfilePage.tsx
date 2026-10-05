@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { fetchProfileInfo, updateProfileInfo } from '@/features/problems/api/profileApi';
 import type { ProfileInfo, TopSkillDto, ProfileUpdateDto } from '@/features/problems/api/profileApi';
+import { getFriendlyErrorMessage } from '@/utils/errorUtils';
 
 
 // --- SVG icons -----------------------------------------------------------
@@ -251,8 +252,8 @@ export function ProfilePage() {
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-center px-6">
             <AlertCircle size={32} className="text-red-500" />
-            <p className="text-sm text-red-400">{fetchErr}</p>
-            <p className="text-xs text-[#555] max-w-xs">Make sure the backend is running and you are logged in.</p>
+            <p className="text-sm font-semibold text-red-400">{getFriendlyErrorMessage(fetchErr).title}</p>
+            <p className="text-xs text-[#555] max-w-xs">{getFriendlyErrorMessage(fetchErr).description}</p>
           </div>
         </div>
       </div>

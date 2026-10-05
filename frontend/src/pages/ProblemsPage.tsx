@@ -14,10 +14,13 @@ import type { DashProfile } from '@/features/problems/api/dashboardApi';
 import type { ProblemListItem, DifficultyFilter, SortByOption } from '@/features/problems/types/problem-list.types';
 import { DIFFICULTY_TO_API } from '@/features/problems/types/problem-list.types';
 import { ArrowRight, Trophy, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { getFriendlyErrorMessage } from '@/utils/errorUtils';
 
 const PAGE_SIZE = 10;
 
 export function ProblemsPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
   const [topic, setTopic] = useState('All');
@@ -98,7 +101,12 @@ export function ProblemsPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load problems');
+          const msg = err instanceof Error ? err.message : 'Failed to load problems';
+          if (msg.includes('401') || msg.includes('403')) {
+            navigate('/');
+            return;
+          }
+          setError(msg);
           setProblems([]);
         }
       } finally {
@@ -198,9 +206,9 @@ export function ProblemsPage() {
               {!loading && error && (
                 <div className="flex flex-col items-center justify-center py-24 gap-3">
                   <AlertCircle size={28} className="text-red-500" />
-                  <p className="text-sm text-red-400">{error}</p>
+                  <p className="text-sm font-semibold text-red-400">{getFriendlyErrorMessage(error).title}</p>
                   <p className="text-xs text-[#555] max-w-xs text-center">
-                    Make sure the backend is running on port 8071 and CORS is configured for localhost:5173
+                    {getFriendlyErrorMessage(error).description}
                   </p>
                   <button
                     onClick={retry}

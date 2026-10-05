@@ -126,14 +126,14 @@ export function Sidebar({ activeItem }: SidebarProps) {
 
       {/* ── Brand Image ─────────────────────────────────── */}
       {!collapsed && (
-        <div className="px-3 py-3 mx-2 mb-2 rounded-xl bg-[#141414] border border-[#1f1f1f] flex flex-col items-center justify-center overflow-hidden relative group">
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent opacity-60 z-10 pointer-events-none"></div>
+        <div className="mx-3 mb-3 rounded-xl overflow-hidden relative group">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent opacity-80 z-10 pointer-events-none"></div>
           <img 
-            src="/sidebar-illustration.jpg" 
+            src="/hero-cinematic.jpg" 
             alt="Beacon Illustration" 
-            className="w-full h-32 object-cover rounded-lg group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute bottom-5 left-5 z-20 pointer-events-none">
+          <div className="absolute bottom-3 left-3 z-20 pointer-events-none">
             <p className="text-xs font-bold text-amber-400 drop-shadow-md">Beacon</p>
             <p className="text-[9px] text-[#ccc] drop-shadow-md">Light your coding path</p>
           </div>

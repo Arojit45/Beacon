@@ -10,6 +10,7 @@ import { SubmissionResultPanel } from '../SubmissionResult';
 import { PastSubmissionsPanel } from '../SubmissionResult';
 import { Notepad } from './Notepad';
 import { cn } from '@/lib/utils';
+import { getFriendlyErrorMessage } from '@/utils/errorUtils';
 
 interface ProblemPanelProps {
   problem: Problem | null;
@@ -51,8 +52,8 @@ export function ProblemPanel({
   if (error || !problem) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-3 bg-[#0f0f0f] text-[#555] px-6 text-center">
-        <p className="text-sm text-red-400">{error ?? 'Problem not found.'}</p>
-        <p className="text-xs text-[#444]">Make sure the backend is running on port 8071.</p>
+        <p className="text-sm font-semibold text-red-400">{getFriendlyErrorMessage(error ?? 'Problem not found').title}</p>
+        <p className="text-xs text-[#444]">{getFriendlyErrorMessage(error ?? 'Problem not found').description}</p>
       </div>
     );
   }
