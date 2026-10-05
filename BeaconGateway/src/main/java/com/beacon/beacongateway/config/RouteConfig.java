@@ -26,7 +26,7 @@ public class RouteConfig {
                 .route(predicateSpec -> predicateSpec.
                                 path("/beacon/api/v1/code/**").
                                 filters(fn->fn.rewritePath(
-                                        "/beacon/api/v1/code/<?segment>.*","/${segment}")
+                                        "/beacon/api/v1/code/(<?segment>.*)","/${segment}")
                                         .tokenRelay()
                                         .addRequestHeader("API-VERSION","1.0")
                                         .addRequestHeader("X-API-REQUEST_TIME",
@@ -40,7 +40,7 @@ public class RouteConfig {
                .route(predicateSpec -> predicateSpec.
                        path("/beacon/api/v1/ai/**").
                        filters(fn->fn.rewritePath(
-                                       "/beacon/api/v1/ai/<?segment>.*","/${segment}")
+                                       "/beacon/api/v1/ai/(<?segment>.*)","/${segment}")
                                .tokenRelay()
                                .addRequestHeader("API-VERSION","1.0")
                                .addRequestHeader("X-API-REQUEST_TIME",
@@ -54,7 +54,7 @@ public class RouteConfig {
                .route(predicateSpec -> predicateSpec.
                        path("/beacon/api/v1/user/**").
                        filters(fn->fn.rewritePath(
-                                       "/beacon/api/v1/user/<?segment>.*","/${segment}")
+                                       "/beacon/api/v1/user/(<?segment>.*)","/${segment}")
                                .tokenRelay()
                                .addRequestHeader("API-VERSION","1.0")
                                .addRequestHeader("X-API-REQUEST_TIME",
