@@ -131,7 +131,7 @@ export interface ConsoleOutput {
 // ─── Workspace State ──────────────────────────────────────────────────────────
 export type ActiveEditorTab = 'console' | 'testcase' | 'debugger';
 export type ActiveRunTab = 'testcase' | 'result';   // bottom-right panel tabs
-export type ActiveProblemTab = 'description' | 'submission';  // left panel tabs
+export type ActiveProblemTab = 'description' | 'submission' | 'notes';  // left panel tabs
 
 export interface WorkspaceState {
   problem: Problem;

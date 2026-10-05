@@ -11,11 +11,13 @@ interface EditorPanelProps {
   isRunning: boolean;
   isSubmitting: boolean;
   isTeacherOpen?: boolean;
+  isNotesOpen?: boolean;
   onCodeChange: (code: string) => void;
   onLanguageChange: (lang: Language) => void;
   onRun: () => void;
   onSubmit: () => void;
   onAskTeacher?: () => void;
+  onOpenNotes?: () => void;
 }
 
 export function EditorPanel({
@@ -26,11 +28,13 @@ export function EditorPanel({
   isRunning,
   isSubmitting,
   isTeacherOpen,
+  isNotesOpen,
   onCodeChange,
   onLanguageChange,
   onRun,
   onSubmit,
   onAskTeacher,
+  onOpenNotes,
 }: EditorPanelProps) {
   return (
     <div className="h-full flex flex-col bg-[#141414] overflow-hidden">
@@ -41,10 +45,12 @@ export function EditorPanel({
         isRunning={isRunning}
         isSubmitting={isSubmitting}
         isTeacherOpen={isTeacherOpen}
+        isNotesOpen={isNotesOpen}
         onLanguageChange={onLanguageChange}
         onRun={onRun}
         onSubmit={onSubmit}
         onAskTeacher={onAskTeacher}
+        onOpenNotes={onOpenNotes}
       />
 
       {/* Monaco editor */}
@@ -61,10 +67,9 @@ export function EditorPanel({
         )}
       </div>
 
-
-
       {/* Status bar */}
       <EditorStatusBar language={language} isSaved={isSaved} />
     </div>
   );
 }
+

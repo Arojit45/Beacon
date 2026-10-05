@@ -1,10 +1,16 @@
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { ProblemListItem } from '@/features/problems/types/problem-list.types';
-import { ChevronRight, Lock } from 'lucide-react';
+import { ChevronRight, Lock, Bookmark } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { toggleBookmark } from '@/features/problems/api/bookmarkApi';
 
 interface ProblemTableProps {
   problems: ProblemListItem[];
+  /** map of problemId (string key) -> bookmarked boolean */
+  bookmarkMap?: Record<string, boolean>;
+  /** called after a successful toggle so parent can sync its map */
+  onBookmarkToggled?: (problemId: number, isNowBookmarked: boolean) => void;
 }
 
 const difficultyStyle: Record<string, string> = {
@@ -13,7 +19,7 @@ const difficultyStyle: Record<string, string> = {
   Hard:   'text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/20',
 };
 
-export function ProblemTable({ problems }: ProblemTableProps) {
+export function ProblemTable({ problems, bookmarkMap = {}, onBookmarkToggled }: ProblemTableProps) {
   const navigate = useNavigate();
 
   if (problems.length === 0) {
@@ -30,23 +36,25 @@ export function ProblemTable({ problems }: ProblemTableProps) {
 
   return (
     <div className="w-full">
-      {/* Table header */}
-      <div className="grid grid-cols-[56px_1fr_120px_160px_100px_40px] gap-2 px-4 py-2.5 border-b border-[#1f1f1f] text-[11px] font-semibold uppercase tracking-wider text-[#444]">
+      {/* Table header — added bookmark column */}
+      <div className="grid grid-cols-[56px_1fr_120px_160px_100px_44px_40px] gap-2 px-4 py-2.5 border-b border-[#1f1f1f] text-[11px] font-semibold uppercase tracking-wider text-[#444]">
         <span>#</span>
         <span>Problem</span>
         <span>Difficulty</span>
         <span>Topics</span>
         <span className="text-right">Acceptance</span>
+        <span className="text-center">Save</span>
         <span />
       </div>
 
       {/* Table rows */}
       <div className="divide-y divide-[#1a1a1a]">
-        {problems.map((problem, index) => (
+        {problems.map((problem) => (
           <ProblemRow
             key={problem.problemId}
             problem={problem}
-            index={index}
+            isBookmarked={bookmarkMap[String(problem.problemId)] ?? false}
+            onBookmarkToggled={onBookmarkToggled}
             onClick={() => navigate(`/codespace/${problem.problemId}`)}
           />
         ))}
@@ -58,25 +66,51 @@ export function ProblemTable({ problems }: ProblemTableProps) {
 // ─── Problem Row ──────────────────────────────────────────────────────────────
 interface ProblemRowProps {
   problem: ProblemListItem;
-  index: number;
+  isBookmarked: boolean;
+  onBookmarkToggled?: (problemId: number, isNowBookmarked: boolean) => void;
   onClick: () => void;
 }
 
-function ProblemRow({ problem, onClick }: ProblemRowProps) {
+function ProblemRow({ problem, isBookmarked, onBookmarkToggled, onClick }: ProblemRowProps) {
+  const [bookmarked, setBookmarked] = useState(isBookmarked);
+  const [toggling, setToggling] = useState(false);
+
+  // Keep local state in sync when parent updates the map (e.g. on page change)
+  // We compare with isBookmarked prop on render to detect drift
+  const effectiveBookmarked = toggling ? bookmarked : isBookmarked;
+
+  const handleBookmark = async (e: React.MouseEvent) => {
+    e.stopPropagation(); // don't navigate to codespace
+    if (toggling) return;
+    setToggling(true);
+    const next = !effectiveBookmarked;
+    setBookmarked(next);
+    try {
+      const result = await toggleBookmark(problem.problemId, effectiveBookmarked);
+      setBookmarked(result);
+      onBookmarkToggled?.(problem.problemId, result);
+    } catch {
+      // revert optimistic update on error
+      setBookmarked(effectiveBookmarked);
+    } finally {
+      setToggling(false);
+    }
+  };
+
   return (
-    <button
-      onClick={onClick}
-      className="grid grid-cols-[56px_1fr_120px_160px_100px_40px] gap-2 items-center w-full px-4 py-3.5 text-left hover:bg-white/[0.02] group transition-colors duration-100 cursor-pointer"
-    >
+    <div className="grid grid-cols-[56px_1fr_120px_160px_100px_44px_40px] gap-2 items-center w-full px-4 py-3.5 hover:bg-white/[0.02] group transition-colors duration-100">
       {/* ID */}
       <span className="text-sm text-[#3a3a3a] font-mono group-hover:text-[#555] transition-colors">
         {problem.problemId}
       </span>
 
-      {/* Title */}
-      <span className="text-sm font-medium text-[#ccc] group-hover:text-amber-400 transition-colors truncate pr-2">
+      {/* Title — clickable */}
+      <button
+        onClick={onClick}
+        className="text-sm font-medium text-[#ccc] group-hover:text-amber-400 transition-colors truncate pr-2 text-left cursor-pointer"
+      >
         {problem.title}
-      </span>
+      </button>
 
       {/* Difficulty badge */}
       <span>
@@ -97,13 +131,33 @@ function ProblemRow({ problem, onClick }: ProblemRowProps) {
         {(problem.acceptance * 100).toFixed(1)}%
       </span>
 
+      {/* Bookmark toggle */}
+      <button
+        onClick={handleBookmark}
+        disabled={toggling}
+        title={effectiveBookmarked ? 'Remove bookmark' : 'Bookmark this problem'}
+        className={cn(
+          'flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200 cursor-pointer mx-auto',
+          effectiveBookmarked
+            ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20'
+            : 'text-[#3a3a3a] hover:text-amber-400/60 hover:bg-amber-400/5',
+          toggling && 'opacity-50 cursor-not-allowed'
+        )}
+      >
+        <Bookmark
+          size={15}
+          className="transition-all duration-200"
+          fill={effectiveBookmarked ? 'currentColor' : 'none'}
+        />
+      </button>
+
       {/* Arrow */}
-      <span className="flex items-center justify-center">
+      <button onClick={onClick} className="flex items-center justify-center cursor-pointer">
         <ChevronRight
           size={14}
           className="text-[#333] group-hover:text-amber-500/60 transition-colors"
         />
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }

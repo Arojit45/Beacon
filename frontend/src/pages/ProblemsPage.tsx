@@ -8,6 +8,9 @@ import { Pagination } from '@/features/problems/components/Pagination';
 import { DailyStreakCalendar } from '@/features/problems/components/DailyStreakCalendar';
 import { ProblemStats } from '@/features/problems/components/ProblemStats';
 import { fetchProblems } from '@/features/problems/api/problemsApi';
+import { fetchDashProfile } from '@/features/problems/api/dashboardApi';
+import { fetchBookmarkStatuses } from '@/features/problems/api/bookmarkApi';
+import type { DashProfile } from '@/features/problems/api/dashboardApi';
 import type { ProblemListItem, DifficultyFilter, SortByOption } from '@/features/problems/types/problem-list.types';
 import { DIFFICULTY_TO_API } from '@/features/problems/types/problem-list.types';
 import { ArrowRight, Trophy, Sparkles, Loader2, AlertCircle } from 'lucide-react';
@@ -26,11 +29,22 @@ export function ProblemsPage() {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bookmarkMap, setBookmarkMap] = useState<Record<string, boolean>>({});
+
+  // Dashboard profile state (streak + problem stats)
+  const [dashProfile, setDashProfile] = useState<DashProfile | null>(null);
 
   // committedSearch is what was actually submitted — search state is just the input value
   const [committedSearch, setCommittedSearch] = useState('');
   // Incrementing this re-triggers the useEffect even if other deps didn't change
   const [searchTrigger, setSearchTrigger] = useState(0);
+
+  // Fetch dashboard profile once on mount (cached — safe on reloads)
+  useEffect(() => {
+    fetchDashProfile()
+      .then(setDashProfile)
+      .catch(err => console.warn('[ProblemsPage] Could not load dash profile:', err));
+  }, []);
 
   // Fire API whenever filters/page change (but search is debounced below)
   useEffect(() => {
@@ -64,17 +78,24 @@ export function ProblemsPage() {
           EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard',
         };
 
-        setProblems(
-          result.content.map(p => ({
+        const mapped = result.content.map(p => ({
             problemId: p.problemId,
             title: p.title,
             topic: p.topic,
             difficulty: diffMap[p.difficulty] ?? 'Easy',
             acceptance: p.acceptance,
-          }))
-        );
+          })) as ProblemListItem[];
+        setProblems(mapped);
         setTotalPages(result.totalPages);
         setTotalItems(result.totalElements);
+
+        // Fetch bookmark statuses for visible problems
+        const ids = mapped.map(p => p.problemId);
+        if (ids.length > 0) {
+          fetchBookmarkStatuses(ids)
+            .then(statusMap => { if (!cancelled) setBookmarkMap(statusMap); })
+            .catch(() => {}); // silent — bookmark status is non-critical
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Failed to load problems');
@@ -132,7 +153,9 @@ export function ProblemsPage() {
               <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#111] to-[#1a1a1a] z-0"></div>
               <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-amber-500/10 to-transparent z-0"></div>
               <div className="relative z-10 px-10 py-14 flex flex-col justify-center">
-                <span className="text-xs font-bold tracking-[0.2em] text-[#666] uppercase mb-4">Problems</span>
+                <span className="text-xs font-bold tracking-[0.2em] text-[#666] uppercase mb-4">
+                  {dashProfile?.name ? `Welcome back, ${dashProfile.name.split(' ')[0]}` : 'Problems'}
+                </span>
                 <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-3 leading-tight tracking-tight">
                   Sharpen Your <br/>
                   <span className="text-amber-400">Problem Solving</span> Skills
@@ -190,7 +213,13 @@ export function ProblemsPage() {
 
               {!loading && !error && (
                 <>
-                  <ProblemTable problems={problems} />
+                  <ProblemTable
+                    problems={problems}
+                    bookmarkMap={bookmarkMap}
+                    onBookmarkToggled={(id, val) =>
+                      setBookmarkMap(prev => ({ ...prev, [String(id)]: val }))
+                    }
+                  />
                   <div className="px-4 border-t border-[#1f1f1f]">
                     <Pagination
                       currentPage={page}
@@ -207,8 +236,16 @@ export function ProblemsPage() {
 
           {/* Right sidebar */}
           <aside className="w-[320px] flex-shrink-0 border-l border-[#1f1f1f] overflow-y-auto px-6 pt-6 pb-12 hidden xl:flex flex-col gap-5 bg-[#0d0d0d]">
-            <DailyStreakCalendar />
-            <ProblemStats />
+            <DailyStreakCalendar
+              activeDates={dashProfile?.ActiveDate ?? []}
+              currentStreak={dashProfile?.currentSteak ?? 0}
+              longestStreak={dashProfile?.longestSteak ?? 0}
+            />
+            <ProblemStats
+              easy={dashProfile?.easy ?? 0}
+              medium={dashProfile?.medium ?? 0}
+              hard={dashProfile?.hard ?? 0}
+            />
 
             <div className="bg-[#141414] border border-[#1f1f1f] rounded-2xl p-5 flex items-start gap-4 flex-shrink-0">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center flex-shrink-0 mt-1">

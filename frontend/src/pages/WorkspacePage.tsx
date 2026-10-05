@@ -41,6 +41,13 @@ export function WorkspacePage() {
     }
   }, [teacherState.isOpen, teacherActions]);
 
+  const handleOpenNotes = useCallback(() => {
+    // Toggle: if already on notes tab, go back to description; otherwise open notes
+    actions.setProblemTab(
+      state.activeProblemTab === 'notes' ? 'description' : 'notes'
+    );
+  }, [state.activeProblemTab, actions]);
+
   // ── Panel resizing ──────────────────────────────────────────────────────────
   const [leftWidth, setLeftWidth] = useState(50);
   const [editorHeight, setEditorHeight] = useState(60);
@@ -95,6 +102,7 @@ export function WorkspacePage() {
         showSearch={false}
         leftContent={
           <WorkspaceHeader
+            problemId={numericProblemId}
             onPrevProblem={handlePrev}
             onNextProblem={handleNext}
           />
@@ -110,6 +118,7 @@ export function WorkspacePage() {
         >
           <ProblemPanel
             problem={state.problem}
+            problemId={numericProblemId}
             isLoading={isLoading}
             error={loadError}
             submission={state.submission}
@@ -142,11 +151,13 @@ export function WorkspacePage() {
               isRunning={state.isRunning}
               isSubmitting={state.submission.phase === 'submitting'}
               isTeacherOpen={teacherState.isOpen}
+              isNotesOpen={state.activeProblemTab === 'notes'}
               onCodeChange={actions.setCode}
               onLanguageChange={actions.setLanguage}
               onRun={actions.runCode}
               onSubmit={actions.submitCode}
               onAskTeacher={handleAskTeacher}
+              onOpenNotes={handleOpenNotes}
             />
           </div>
 

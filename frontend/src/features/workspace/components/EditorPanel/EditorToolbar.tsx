@@ -7,6 +7,7 @@ import {
   Settings2,
   Play,
   Send,
+  NotebookPen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AITeacherButton } from '@/features/ai-teacher/components/AITeacherButton';
@@ -38,10 +39,12 @@ interface EditorToolbarProps {
   isRunning?: boolean;
   isSubmitting?: boolean;
   isTeacherOpen?: boolean;
+  isNotesOpen?: boolean;
   onLanguageChange: (lang: Language) => void;
   onRun?: () => void;
   onSubmit?: () => void;
   onAskTeacher?: () => void;
+  onOpenNotes?: () => void;
 }
 
 export function EditorToolbar({
@@ -50,10 +53,12 @@ export function EditorToolbar({
   isRunning,
   isSubmitting,
   isTeacherOpen,
+  isNotesOpen,
   onLanguageChange,
   onRun,
   onSubmit,
   onAskTeacher,
+  onOpenNotes,
 }: EditorToolbarProps) {
   const [langOpen, setLangOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -132,6 +137,20 @@ export function EditorToolbar({
                 onClick={onAskTeacher}
                 isOpen={isTeacherOpen}
               />
+            )}
+            {onOpenNotes && (
+              <button
+                onClick={onOpenNotes}
+                title="My Notes"
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer border',
+                  isNotesOpen
+                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.1)]'
+                    : 'bg-transparent border-[#252525] text-[#666] hover:text-[#aaa] hover:bg-white/5',
+                )}
+              >
+                <NotebookPen size={13} />
+              </button>
             )}
           </div>
         )}

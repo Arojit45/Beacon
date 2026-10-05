@@ -1,25 +1,10 @@
-import { MOCK_PROBLEMS } from '@/features/problems/data/mockProblems';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-
-const easy   = MOCK_PROBLEMS.filter(p => p.difficulty === 'Easy').length;
-const medium = MOCK_PROBLEMS.filter(p => p.difficulty === 'Medium').length;
-const hard   = MOCK_PROBLEMS.filter(p => p.difficulty === 'Hard').length;
-const total  = MOCK_PROBLEMS.length;
-
-// Solved (mock)
-const solvedEasy   = 12;
-const solvedMedium = 8;
-const solvedHard   = 4;
-const totalSolved  = solvedEasy + solvedMedium + solvedHard;
-
-// Full donut config
+﻿// Full donut config
 const CX = 50;
 const CY = 50;
 const RADIUS = 38;
 const STROKE = 8;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const GAP = 3; // gap in px between segments
+const GAP = 3;
 
 interface SegmentProps {
   fraction: number;
@@ -32,7 +17,7 @@ function DonutSegment({ fraction, startFraction, color }: SegmentProps) {
   const gapFrac = GAP / CIRCUMFERENCE;
   const effectiveFraction = Math.max(0, fraction - gapFrac);
   const dashLen  = effectiveFraction * CIRCUMFERENCE;
-  const offsetAngle = startFraction * 360 - 90; // start from top
+  const offsetAngle = startFraction * 360 - 90;
 
   return (
     <circle
@@ -50,8 +35,15 @@ function DonutSegment({ fraction, startFraction, color }: SegmentProps) {
   );
 }
 
-export function ProblemStats() {
-  const navigate = useNavigate();
+interface ProblemStatsProps {
+  easy?: number;
+  medium?: number;
+  hard?: number;
+}
+
+export function ProblemStats({ easy = 0, medium = 0, hard = 0 }: ProblemStatsProps) {
+  const totalSolved = easy + medium + hard;
+  const total = Math.max(totalSolved, 1); // avoid division by zero
 
   const easyFrac   = easy   / total;
   const mediumFrac = medium / total;
@@ -63,15 +55,9 @@ export function ProblemStats() {
 
   return (
     <div className="bg-[#141414] border border-[#1f1f1f] rounded-2xl p-5 flex-shrink-0">
-      {/* Header */}
+      {/* Header — no "View all" button */}
       <div className="flex items-center justify-between mb-5">
         <span className="text-[15px] font-bold text-[#eee]">Problem Stats</span>
-        <button
-          onClick={() => navigate('/')}
-          className="flex items-center gap-1 text-xs font-semibold text-amber-500 hover:text-amber-400 transition-colors cursor-pointer"
-        >
-          View all <ArrowRight size={12} />
-        </button>
       </div>
 
       {/* Chart + Legend row */}
@@ -93,19 +79,19 @@ export function ProblemStats() {
           </div>
         </div>
 
-        {/* Legend list */}
+        {/* Legend list — only the solved number, no "/ total" */}
         <div className="flex flex-col gap-3 flex-1">
-          <StatRow color="#22c55e" label="Easy"   solved={solvedEasy}   total={easy}   />
-          <StatRow color="#f59e0b" label="Medium" solved={solvedMedium} total={medium} />
-          <StatRow color="#ef4444" label="Hard"   solved={solvedHard}   total={hard}   />
+          <StatRow color="#22c55e" label="Easy"   solved={easy}   />
+          <StatRow color="#f59e0b" label="Medium" solved={medium} />
+          <StatRow color="#ef4444" label="Hard"   solved={hard}   />
         </div>
       </div>
     </div>
   );
 }
 
-function StatRow({ color, label, solved, total }: {
-  color: string; label: string; solved: number; total: number;
+function StatRow({ color, label, solved }: {
+  color: string; label: string; solved: number;
 }) {
   return (
     <div className="flex items-center justify-between w-full">
@@ -113,10 +99,7 @@ function StatRow({ color, label, solved, total }: {
         <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
         <span className="text-xs font-semibold text-[#aaa]">{label}</span>
       </div>
-      <div className="flex items-baseline gap-1">
-        <span className="text-sm font-bold text-[#eee]">{solved}</span>
-        <span className="text-[10px] text-[#555]">/ {total}</span>
-      </div>
+      <span className="text-sm font-bold text-[#eee]">{solved}</span>
     </div>
   );
 }
