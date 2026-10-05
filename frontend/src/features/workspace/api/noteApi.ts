@@ -17,6 +17,17 @@ export interface NoteResponse {
   isExist: boolean;
 }
 
+/** Shape returned by GET /mynotes */
+export interface MyNote {
+  problemId: number;
+  title: string;
+  topic: string;
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+  status: 'Solved' | 'Unsolved' | 'Attempted';
+  submitAt: string | null;
+  notes: string;
+}
+
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 /**
@@ -46,4 +57,31 @@ export async function saveNote(problemId: number, content: string): Promise<Note
   });
   if (!res.ok) throw new Error(`Note save failed: ${res.status}`);
   return res.json();
+}
+
+/**
+ * Fetch all notes for the authenticated user.
+ * GET /mynotes — user identity from session cookie.
+ */
+export async function fetchMyNotes(): Promise<MyNote[]> {
+  const res = await fetch(`${BASE}/mynotes`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: HEADERS,
+  });
+  if (!res.ok) throw new Error(`My notes fetch failed: ${res.status}`);
+  return res.json();
+}
+
+/**
+ * Delete a note by problemId.
+ * DELETE /{problemId}
+ */
+export async function deleteNote(problemId: number): Promise<void> {
+  const res = await fetch(`${BASE}/${problemId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: HEADERS,
+  });
+  if (!res.ok) throw new Error(`Note delete failed: ${res.status}`);
 }

@@ -89,7 +89,6 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
 """)
     ProblemInfoOfUserStats findUserSolvedStats(@Param("user") String email,@Param("status") SubmissionStatus status);
 
-    Integer countSubmissionByUserAndSubmittedAt(String user, LocalDateTime submittedAt);
     Integer countSubmissionByUserAndSubmittedAtAndStatus(String user, LocalDateTime submittedAt, SubmissionStatus status);
     @Query("SELECT COUNT(DISTINCT s.problem.id) FROM Submission s WHERE s.user=:user AND s.submittedAt >= :start AND s.submittedAt < :end AND s.status = com.beacon.codeservice.submission.Enum.SubmissionStatus.ACCEPTED")
     Integer findTotalProblemSolveToday(@Param("user")String user,

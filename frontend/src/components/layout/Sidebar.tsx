@@ -124,27 +124,18 @@ export function Sidebar({ activeItem }: SidebarProps) {
       {/* ── Spacer ────────────────────────────────────── */}
       <div className="flex-1" />
 
-      {/* ── User card ─────────────────────────────────── */}
+      {/* ── Brand Image ─────────────────────────────────── */}
       {!collapsed && (
-        <div className="px-3 py-3 mx-2 mb-2 rounded-xl bg-[#141414] border border-[#1f1f1f]">
-          <div className="flex items-center gap-2.5 mb-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
-              A
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#e8e8e8] truncate">Arijit</p>
-              <p className="text-xs text-amber-500 font-medium">Captain</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] text-[#555]">Level 12</span>
-            <span className="text-[11px] text-[#555]">1850 / 2500 XP</span>
-          </div>
-          <div className="h-1.5 bg-[#1f1f1f] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full transition-all duration-500"
-              style={{ width: '74%' }}
-            />
+        <div className="px-3 py-3 mx-2 mb-2 rounded-xl bg-[#141414] border border-[#1f1f1f] flex flex-col items-center justify-center overflow-hidden relative group">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent opacity-60 z-10 pointer-events-none"></div>
+          <img 
+            src="/sidebar-illustration.jpg" 
+            alt="Beacon Illustration" 
+            className="w-full h-32 object-cover rounded-lg group-hover:scale-105 transition-transform duration-500"
+          />
+          <div className="absolute bottom-5 left-5 z-20 pointer-events-none">
+            <p className="text-xs font-bold text-amber-400 drop-shadow-md">Beacon</p>
+            <p className="text-[9px] text-[#ccc] drop-shadow-md">Light your coding path</p>
           </div>
         </div>
       )}

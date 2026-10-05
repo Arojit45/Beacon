@@ -38,17 +38,20 @@ function getActivityColor(level: number) {
   }
 }
 
-function buildActivityGrid(subs: { submission_Date: string; total_Submission: number }[]): number[] {
+interface ActivityCell { level: number; count: number; date: string; }
+
+function buildActivityGrid(subs: { submission_Date: string; total_Submission: number }[]): ActivityCell[] {
   const map = new Map<string, number>();
   for (const s of subs) map.set(s.submission_Date.slice(0, 10), s.total_Submission);
-  const grid: number[] = [];
+  const grid: ActivityCell[] = [];
   const end = new Date();
   const start = new Date(end);
   start.setDate(start.getDate() - 363);
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const key = d.toISOString().slice(0, 10);
     const c = map.get(key) ?? 0;
-    grid.push(c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4);
+    const level = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4;
+    grid.push({ level, count: c, date: key });
   }
   return grid;
 }
@@ -119,15 +122,22 @@ function EditModal({ profile, onClose, onSaved }: EditModalProps) {
   const save = async () => {
     setSaving(true); setErr(null);
     try {
+      // Build payload — only include fields that have values
       const p: ProfileUpdateDto = {};
       if (form.displayName?.trim()) p.displayName = form.displayName.trim();
-      if (form.bio?.trim()) p.bio = form.bio.trim();
-      if (form.address?.trim()) p.address = form.address.trim();
-      if (form.github?.trim()) p.github = form.github.trim();
-      if (form.linkedin?.trim()) p.linkedin = form.linkedin.trim();
-      if (form.avatarUrl?.trim()) p.avatarUrl = form.avatarUrl.trim();
+      if (form.bio?.trim())         p.bio         = form.bio.trim();
+      if (form.address?.trim())     p.address     = form.address.trim();
+      if (form.github?.trim())      p.github      = form.github.trim();
+      if (form.linkedin?.trim())    p.linkedin    = form.linkedin.trim();
+      // avatarUrl is already a Base64 data-URL from FileReader.readAsDataURL()
+      if (form.avatarUrl?.trim())   p.avatarUrl   = form.avatarUrl.trim();
+
+      // PUT /impro — response is void
       await updateProfileInfo(p);
-      onSaved({ ...profile, user_name: p.displayName ?? profile.user_name, user_bio: p.bio ?? profile.user_bio, address: p.address ?? profile.address, git_link: p.github ?? profile.git_link, linkedin_link: p.linkedin ?? profile.linkedin_link });
+
+      // Re-fetch the full profile so the page reflects the real server state
+      const refreshed = await fetchProfileInfo();
+      onSaved(refreshed);
       onClose();
     } catch (e) { setErr(e instanceof Error ? e.message : 'Save failed'); }
     finally { setSaving(false); }
@@ -146,7 +156,17 @@ function EditModal({ profile, onClose, onSaved }: EditModalProps) {
             <label className="text-xs text-[#666] uppercase tracking-wider mb-1.5 block">Profile Photo</label>
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-[#1a1a1a] border border-[#2a2a2a] overflow-hidden flex-shrink-0">
-                <img src={form.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile.user_name}&backgroundColor=transparent`} alt="preview" className="w-full h-full object-cover scale-110" />
+                <img
+                src={
+                  form.avatarUrl
+                    ? form.avatarUrl
+                    : profile.avatarUrl
+                    ? profile.avatarUrl
+                    : `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile.user_name}&backgroundColor=transparent`
+                }
+                alt="preview"
+                className="w-full h-full object-cover scale-110"
+              />
               </div>
               <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#2a2a2a] text-xs text-[#aaa] hover:text-white hover:border-[#444] transition-colors cursor-pointer">
                 <Upload size={13} /> Upload Image
@@ -207,6 +227,7 @@ export function ProfilePage() {
   }, []);
 
   const activityGrid = useMemo(() => buildActivityGrid(profile?.submissions ?? []), [profile]);
+  const [tooltip, setTooltip] = useState<{ x: number; y: number; date: string; count: number } | null>(null);
   const skills = useMemo(() => padSkills(profile?.topSkills_Dto ?? []), [profile]);
   const totalSubs = useMemo(() => (profile?.submissions ?? []).reduce((a, s) => a + s.total_Submission, 0), [profile]);
   const maxSkill = useMemo(() => Math.max(...skills.map(s => s.Solve_count), 1), [skills]);
@@ -256,7 +277,15 @@ export function ProfilePage() {
                 {/* Avatar */}
                 <div className="relative group flex-shrink-0">
                   <div className="w-32 h-32 rounded-3xl border-4 border-[#0d0d0d] bg-[#1a1a1a] overflow-hidden z-10 shadow-2xl rotate-3 transition-transform duration-300 group-hover:rotate-0">
-                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.user_name ?? 'User'}&backgroundColor=transparent`} alt="avatar" className="w-full h-full object-cover scale-110" />
+                    <img
+                      src={
+                        profile?.avatarUrl
+                          ? profile.avatarUrl
+                          : `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.user_name ?? 'User'}&backgroundColor=transparent`
+                      }
+                      alt="avatar"
+                      className="w-full h-full object-cover scale-110"
+                    />
                   </div>
                   <div className="absolute -bottom-2 -right-2 bg-amber-400 text-black text-xs font-bold px-2 py-1 rounded-lg z-20 shadow-[0_0_10px_rgba(251,191,36,0.5)] rotate-12">
                     #{profile?.user_rank ?? '—'}
@@ -356,17 +385,53 @@ export function ProfilePage() {
                 More
               </div>
             </div>
-            <div className="overflow-x-auto pb-4 hide-scrollbar">
+            <div className="overflow-x-auto pb-4 hide-scrollbar relative activity-map-root">
               <div className="inline-flex gap-[3px]">
                 {Array.from({ length: 52 }).map((_, col) => (
                   <div key={col} className="flex flex-col gap-[3px]">
                     {Array.from({ length: 7 }).map((_, row) => {
-                      const level = activityGrid[col * 7 + row] ?? 0;
-                      return <div key={row} className={`w-3 h-3 rounded-[3px] border transition-all duration-300 hover:scale-150 hover:z-20 cursor-crosshair ${getActivityColor(level)}`} />;
+                      const cell = activityGrid[col * 7 + row] ?? { level: 0, count: 0, date: '' };
+                      return (
+                        <div
+                          key={row}
+                          className={`w-3 h-3 rounded-[3px] border transition-all duration-300 hover:scale-150 hover:z-20 cursor-crosshair ${getActivityColor(cell.level)}`}
+                          onMouseEnter={cell.count > 0 ? (e) => {
+                            const rect = (e.target as HTMLElement).getBoundingClientRect();
+                            const parent = (e.target as HTMLElement).closest('.activity-map-root')?.getBoundingClientRect();
+                            setTooltip({
+                              x: rect.left - (parent?.left ?? 0) + rect.width / 2,
+                              y: rect.top - (parent?.top ?? 0) - 8,
+                              date: cell.date,
+                              count: cell.count,
+                            });
+                          } : undefined}
+                          onMouseLeave={cell.count > 0 ? () => setTooltip(null) : undefined}
+                        />
+                      );
                     })}
                   </div>
                 ))}
               </div>
+
+              {/* Tooltip */}
+              {tooltip && (
+                <div
+                  className="pointer-events-none absolute z-50 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap"
+                  style={{
+                    left: tooltip.x,
+                    top: tooltip.y,
+                    transform: 'translate(-50%, -100%)',
+                    background: '#1a1a2e',
+                    border: '1px solid #2a2a4a',
+                    boxShadow: '0 4px 16px rgba(0,0,0,0.6)',
+                    color: '#e0e0e0',
+                  }}
+                >
+                  <span className="text-amber-400 font-bold">{tooltip.count}</span>
+                  <span className="text-[#888]"> submission{tooltip.count !== 1 ? 's' : ''} · </span>
+                  <span className="text-[#aaa]">{new Date(tooltip.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                </div>
+              )}
             </div>
           </div>
 

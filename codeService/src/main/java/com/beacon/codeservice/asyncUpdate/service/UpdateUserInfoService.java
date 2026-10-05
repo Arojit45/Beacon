@@ -32,7 +32,7 @@ public class UpdateUserInfoService {
             LocalDateTime end = today.plusDays(1).atStartOfDay();
             LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
             LocalDateTime yearAgo = LocalDateTime.now().minusYears(1);
-            Integer today_totalSubmission = submissionRepo.countSubmissionByUserAndSubmittedAt(user_email, LocalDateTime.now());
+            Integer today_totalSubmission = submissionRepo.countSubmissionByUserAndSubmittedAtBetween(user_email, LocalDateTime.now().minusDays(1),LocalDateTime.now()).intValue();
             Integer today_totalAcceptSubmission = submissionRepo.countSubmissionByUserAndSubmittedAtAndStatus(user_email,LocalDateTime.now(), SubmissionStatus.ACCEPTED);
             Integer today_totalProblemSolution = submissionRepo.findTotalProblemSolveToday(user_email,start,end);
             Long accepted_submission = submissionRepo.countSubmissionByUserAndStatus(user_email, SubmissionStatus.ACCEPTED);

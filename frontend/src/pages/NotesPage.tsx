@@ -1,56 +1,44 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useNavigate } from 'react-router-dom';
-import { FileText, CheckCircle2, Circle, Clock, Sparkles, X, FileEdit } from 'lucide-react';
+import { FileText, CheckCircle2, Circle, Clock, Sparkles, X, FileEdit, Trash2, Loader2, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface NoteProblem {
-  id: string;
-  title: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
-  status: 'Solved' | 'Attempted' | 'Unsolved';
-  notedAt: string;
-  noteContent: string;
-}
-
-const MOCK_NOTES: NoteProblem[] = [
-  { 
-    id: '1', 
-    title: 'Two Sum', 
-    difficulty: 'Easy', 
-    status: 'Solved', 
-    notedAt: '2 hours ago',
-    noteContent: 'Use a hash map to store the difference between the target and the current element. This brings the time complexity down from O(n^2) to O(n). Watch out for negative numbers as they are valid inputs.'
-  },
-  { 
-    id: '42', 
-    title: 'Trapping Rain Water', 
-    difficulty: 'Hard', 
-    status: 'Solved', 
-    notedAt: '2 days ago',
-    noteContent: 'The two-pointer approach is incredible here. Keep track of left_max and right_max. If left_max < right_max, process the left pointer, else process the right pointer. Water trapped at any index is min(left_max, right_max) - height[index]. Memory is O(1) instead of O(n) with the DP array approach!'
-  },
-  {
-    id: '15',
-    title: '3Sum',
-    difficulty: 'Medium',
-    status: 'Attempted',
-    notedAt: '1 week ago',
-    noteContent: 'Sort the array first. Iterate with i from 0 to n-2, and use two pointers (left=i+1, right=n-1). To avoid duplicates, skip identical values for i, left, and right pointers. Need to dry run the duplicate skipping logic again, kept getting TLE.'
-  }
-];
+import { BeaconLogo } from '@/components/ui/BeaconLogo';
+import { fetchMyNotes, saveNote, deleteNote, type MyNote } from '@/features/workspace/api/noteApi';
 
 export function NotesPage() {
   const navigate = useNavigate();
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [selectedNote, setSelectedNote] = useState<NoteProblem | null>(null);
+  const [notes, setNotes] = useState<MyNote[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [selectedNote, setSelectedNote] = useState<MyNote | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const loadNotes = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await fetchMyNotes();
+      setNotes(data);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load notes');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotes();
+  }, [loadNotes]);
 
   const getDifficultyColor = (diff: string) => {
     switch (diff) {
-      case 'Easy': return 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20 shadow-[0_0_10px_rgba(52,211,153,0.1)]';
-      case 'Medium': return 'text-amber-400 bg-amber-400/10 border-amber-400/20 shadow-[0_0_10px_rgba(251,191,36,0.1)]';
-      case 'Hard': return 'text-red-400 bg-red-400/10 border-red-400/20 shadow-[0_0_10px_rgba(248,113,113,0.1)]';
+      case 'EASY': return 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20 shadow-[0_0_10px_rgba(52,211,153,0.1)]';
+      case 'MEDIUM': return 'text-amber-400 bg-amber-400/10 border-amber-400/20 shadow-[0_0_10px_rgba(251,191,36,0.1)]';
+      case 'HARD': return 'text-red-400 bg-red-400/10 border-red-400/20 shadow-[0_0_10px_rgba(248,113,113,0.1)]';
       default: return 'text-gray-400 bg-gray-400/10 border-gray-400/20';
     }
   };
@@ -61,6 +49,28 @@ export function NotesPage() {
       case 'Attempted': return <Clock size={16} className="text-amber-400 drop-shadow-[0_0_5px_rgba(251,191,36,0.5)]" />;
       case 'Unsolved': return <Circle size={16} className="text-gray-500" />;
       default: return null;
+    }
+  };
+
+  const openNote = (note: MyNote) => {
+    setSelectedNote(note);
+  };
+
+  const closeNote = () => {
+    setSelectedNote(null);
+  };
+
+  const handleDelete = async (e: React.MouseEvent, problemId: number) => {
+    e.stopPropagation();
+    if (deletingId === problemId) return;
+    setDeletingId(problemId);
+    try {
+      await deleteNote(problemId);
+      setNotes(prev => prev.filter(n => n.problemId !== problemId));
+    } catch (err) {
+      console.error("Failed to delete note", err);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -84,7 +94,7 @@ export function NotesPage() {
               <div className="flex items-center gap-3 text-sm font-medium">
                 <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.05)]">
                   <FileText size={16} className="text-blue-500" />
-                  <span className="text-blue-100">{MOCK_NOTES.length} Notes</span>
+                  <span className="text-blue-100">{notes.length} Notes</span>
                 </div>
                 <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl bg-[#141414] border border-[#222] text-[#666] cursor-pointer hover:bg-[#1a1a1a] transition-colors">
                   Filter by Topic
@@ -92,14 +102,29 @@ export function NotesPage() {
               </div>
               <div className="flex items-center">
                  <button className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500/20 to-indigo-500/20 hover:from-blue-500/30 hover:to-indigo-500/30 border border-blue-500/30 text-blue-400 text-sm font-semibold transition-all duration-300 flex items-center gap-2 shadow-[0_0_20px_rgba(59,130,246,0.1)] hover:shadow-[0_0_25px_rgba(59,130,246,0.2)]">
-                   <Sparkles size={16} />
+                   <BeaconLogo size={16} variant="auto" />
                    Review Notes
                  </button>
               </div>
             </div>
 
-            {/* Notes List or Empty State */}
-            {MOCK_NOTES.length === 0 ? (
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-32 gap-4">
+                <Loader2 size={32} className="animate-spin text-blue-500" />
+                <p className="text-sm text-[#555]">Loading your notes...</p>
+              </div>
+            ) : error ? (
+              <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+                <AlertCircle size={32} className="text-red-500" />
+                <p className="text-sm text-red-400">{error}</p>
+                <button
+                  onClick={loadNotes}
+                  className="px-4 py-2 rounded-lg border border-red-500/30 text-red-400 text-xs hover:bg-red-500/10 transition-colors cursor-pointer"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : notes.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 px-4 text-center mt-8 rounded-[2rem] bg-[#0a0a0a]/80 backdrop-blur-sm border border-dashed border-[#2a2a2a] relative overflow-hidden group transform-gpu">
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                 
@@ -117,22 +142,22 @@ export function NotesPage() {
                   onClick={() => navigate('/dashboard')}
                   className="relative px-8 py-3.5 rounded-2xl bg-[#141414] border border-[#333] hover:border-blue-500/50 hover:bg-[#1a1a1a] text-[#eee] font-semibold transition-all duration-300 overflow-hidden flex items-center gap-3 shadow-lg hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <Sparkles size={18} className="text-blue-400" />
+                  <BeaconLogo size={18} variant="auto" className="text-blue-400" />
                   Solve Problems
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
-                {MOCK_NOTES.map((problem, index) => (
+                {notes.map((problem, index) => (
                   <div
-                    key={problem.id}
-                    onMouseEnter={() => setHoveredId(problem.id)}
+                    key={problem.problemId}
+                    onMouseEnter={() => setHoveredId(problem.problemId)}
                     onMouseLeave={() => setHoveredId(null)}
-                    onClick={() => setSelectedNote(problem)}
+                    onClick={() => openNote(problem)}
                     className="group relative flex items-center justify-between p-5 md:p-6 rounded-3xl bg-[#0a0a0a]/80 backdrop-blur-sm border border-[#1a1a1a] hover:border-blue-500/30 hover:bg-[#111111]/90 transition-all duration-300 cursor-pointer overflow-hidden isolate transform-gpu will-change-transform"
                     style={{
-                      transform: hoveredId === problem.id ? 'translateY(-3px) scale(1.005)' : 'translateY(0) scale(1)',
-                      boxShadow: hoveredId === problem.id 
+                      transform: hoveredId === problem.problemId ? 'translateY(-3px) scale(1.005)' : 'translateY(0) scale(1)',
+                      boxShadow: hoveredId === problem.problemId 
                         ? '0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 20px 0 rgba(59, 130, 246, 0.05) inset' 
                         : '0 4px 20px -10px rgba(0, 0, 0, 0.5)',
                     }}
@@ -147,7 +172,7 @@ export function NotesPage() {
                     {/* Left Highlight Indicator */}
                     <div className={cn(
                       "absolute left-0 top-1/2 -translate-y-1/2 w-1.5 rounded-r-full transition-all duration-500",
-                      hoveredId === problem.id ? "h-1/2 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" : "h-0 bg-transparent"
+                      hoveredId === problem.problemId ? "h-1/2 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" : "h-0 bg-transparent"
                     )} />
                     
                     {/* Content */}
@@ -172,7 +197,7 @@ export function NotesPage() {
                           <span className="text-[#444] hidden xs:inline">•</span>
                           <span className="text-[#555] flex items-center gap-1">
                             <Clock size={12} />
-                            {problem.notedAt}
+                            {problem.submitAt ? new Date(problem.submitAt).toLocaleDateString() : 'No submissions'}
                           </span>
                         </div>
                       </div>
@@ -188,17 +213,38 @@ export function NotesPage() {
                         {problem.difficulty}
                       </span>
 
-                      {/* Action Button - FileEdit Icon instead of Chevron */}
-                      <div className={cn(
-                        "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500",
-                        hoveredId === problem.id 
-                          ? "bg-gradient-to-br from-blue-400 to-blue-600 text-black shadow-[0_0_20px_rgba(59,130,246,0.4)] scale-110" 
-                          : "bg-[#141414] text-[#666] border border-[#2a2a2a] scale-100"
-                      )}>
-                        <FileEdit size={18} className={cn(
-                          "transition-transform duration-500",
-                          hoveredId === problem.id ? "scale-110" : "scale-100"
-                        )} />
+                      <div className="flex items-center gap-2">
+                        {/* Delete Button */}
+                        <button
+                          onClick={(e) => handleDelete(e, problem.problemId)}
+                          disabled={deletingId === problem.problemId}
+                          title="Delete note"
+                          className={cn(
+                            "w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 border",
+                            deletingId === problem.problemId
+                              ? "bg-[#141414] border-[#222] text-[#444] cursor-not-allowed"
+                              : "bg-[#141414] border-[#2a2a2a] text-[#666] hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400"
+                          )}
+                        >
+                          {deletingId === problem.problemId ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={16} />
+                          )}
+                        </button>
+
+                        {/* Action Button - FileEdit Icon instead of Chevron */}
+                        <div className={cn(
+                          "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500",
+                          hoveredId === problem.problemId 
+                            ? "bg-gradient-to-br from-blue-400 to-blue-600 text-black shadow-[0_0_20px_rgba(59,130,246,0.4)] scale-110" 
+                            : "bg-[#141414] text-[#666] border border-[#2a2a2a] scale-100"
+                        )}>
+                          <FileEdit size={18} className={cn(
+                            "transition-transform duration-500",
+                            hoveredId === problem.problemId ? "scale-110" : "scale-100"
+                          )} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -207,7 +253,7 @@ export function NotesPage() {
             )}
             
             {/* End of list flair */}
-            {MOCK_NOTES.length > 0 && (
+            {notes.length > 0 && (
               <div className="mt-12 flex justify-center pb-10">
                  <div className="w-1 h-1 rounded-full bg-[#333] shadow-[20px_0_0_#333,-20px_0_0_#333]"></div>
               </div>
@@ -223,7 +269,7 @@ export function NotesPage() {
           {/* Backdrop */}
           <div 
             className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
-            onClick={() => setSelectedNote(null)}
+            onClick={closeNote}
           />
           
           {/* Modal Container */}
@@ -239,28 +285,33 @@ export function NotesPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white truncate max-w-[250px]">{selectedNote.title}</h3>
-                  <p className="text-xs text-[#888]">{selectedNote.notedAt}</p>
+                  <p className="text-xs text-[#888]">
+                    {selectedNote.submitAt ? new Date(selectedNote.submitAt).toLocaleDateString() : 'No submissions'}
+                  </p>
                 </div>
               </div>
               <button 
-                onClick={(e) => { e.stopPropagation(); setSelectedNote(null); }}
+                onClick={closeNote}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-[#888] hover:bg-white/10 hover:text-white transition-colors"
               >
                 <X size={18} />
               </button>
             </div>
             
-            {/* Scrollable Content */}
-            <div className="px-6 py-6 overflow-y-auto custom-scrollbar max-h-[50vh]">
+            {/* Scrollable Content (Read-Only) */}
+            <div className="px-6 py-6 overflow-y-auto custom-scrollbar h-[40vh]">
               <div className="text-[#ccc] text-sm leading-relaxed whitespace-pre-wrap font-medium">
-                {selectedNote.noteContent}
+                {selectedNote.notes}
               </div>
             </div>
             
             {/* Footer with action */}
-            <div className="px-6 py-4 border-t border-[#1f1f1f] bg-[#141414]/50 flex justify-end">
+            <div className="px-6 py-4 border-t border-[#1f1f1f] bg-[#141414]/50 flex justify-end items-center">
               <button
-                onClick={() => navigate(`/codespace/${selectedNote.id}`)}
+                onClick={() => {
+                  closeNote();
+                  navigate(`/codespace/${selectedNote.problemId}`);
+                }}
                 className="px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-blue-500/10 hover:border-blue-500/30 text-white text-sm font-semibold transition-colors flex items-center gap-2"
               >
                 Go to Codespace

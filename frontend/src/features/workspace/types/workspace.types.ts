@@ -86,6 +86,26 @@ export type SubmissionState =
   | { phase: 'submitting' }
   | { phase: 'done'; data: SubmissionWsResult };
 
+// ─── Past Submission (list item from GET /submission/problem/:id) ─────────────
+export interface PastSubmission {
+  submissionId: number;  // backend-provided submission ID
+  status: SubmissionStatus;
+  language: string;
+  executionTime: number;
+  memoryUsed: number;
+  submittedAt: string;
+}
+
+// ─── Submission Detail (from GET /submission/:id) ─────────────────────────────
+export interface SubmissionDetail {
+  id: number;
+  sourceCode: string;
+  status: SubmissionStatus;
+  executionTime: number;
+  memoryUsed: number;
+  submittedAt: string;
+}
+
 // ─── Run — Request types ──────────────────────────────────────────────────────
 /** Each test case sent to the run API — just the raw stdin string */
 export interface RunTestCaseReq {
@@ -131,7 +151,7 @@ export interface ConsoleOutput {
 // ─── Workspace State ──────────────────────────────────────────────────────────
 export type ActiveEditorTab = 'console' | 'testcase' | 'debugger';
 export type ActiveRunTab = 'testcase' | 'result';   // bottom-right panel tabs
-export type ActiveProblemTab = 'description' | 'submission' | 'notes';  // left panel tabs
+export type ActiveProblemTab = 'description' | 'submission' | 'notes' | 'record';  // left panel tabs
 
 export interface WorkspaceState {
   problem: Problem;

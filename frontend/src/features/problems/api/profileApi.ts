@@ -1,4 +1,4 @@
-﻿const BASE = 'http://localhost:8071/beacon/api/v1/user/profile';
+const BASE = 'http://localhost:8071/beacon/api/v1/user/profile';
 
 // ─── Response types ────────────────────────────────────────────────────────────
 export interface TopSkillDto {
@@ -20,6 +20,7 @@ export interface ProfileInfo {
   address: string | null;
   user_bio: string | null;
   user_name: string;
+  avatarUrl: string | null;        // profile photo (Base64 or URL from backend)
   total_activeDays: number;
   submissions: ProfileSubmissionView[];
   easy_level_Q_solve: number;
@@ -64,11 +65,11 @@ export async function fetchProfileInfo(): Promise<ProfileInfo> {
   return data;
 }
 
-/** Update profile — not yet wired to backend (API pending).
- *  Call this once your backend endpoint is ready. */
+/** PUT /beacon/api/v1/user/profile/impro — update profile fields.
+ *  avatarUrl must be a Base64-encoded data URL string.
+ *  Response is void; caller should re-fetch profile after success. */
 export async function updateProfileInfo(dto: ProfileUpdateDto): Promise<void> {
-  // TODO: replace URL with your actual update endpoint when ready
-  const res = await fetch(`${BASE}/update`, {
+  const res = await fetch(`http://localhost:8071/beacon/api/v1/user/profile/impro`, {
     method: 'PUT',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'API-VERSION': '1.0' },
@@ -77,7 +78,7 @@ export async function updateProfileInfo(dto: ProfileUpdateDto): Promise<void> {
 
   if (!res.ok) throw new Error(`Profile update failed: ${res.status} ${res.statusText}`);
 
-  // Invalidate cache after a successful update
+  // Invalidate cache so the next fetchProfileInfo() hits the backend
   cachedProfile = null;
   cacheTimestamp = 0;
 }

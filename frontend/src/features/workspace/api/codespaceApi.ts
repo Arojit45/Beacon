@@ -1,4 +1,4 @@
-import type { SubmissionWsResult, RunReq, RunResponse } from '../types/workspace.types';
+import type { SubmissionWsResult, RunReq, RunResponse, PastSubmission, SubmissionDetail } from '../types/workspace.types';
 
 // ─── All URLs are relative — proxied via Vite to localhost:8071 ───────────────
 const BASE_URL = '/beacon/api/v1/code/problem';
@@ -107,3 +107,37 @@ export async function runSolution(req: RunReq): Promise<RunResponse> {
 }
 
 export type { SubmissionWsResult };
+
+// ─── Past submissions list for a problem ──────────────────────────────────────────
+const PAST_SUBMISSIONS_URL = '/beacon/api/v1/code/submission/problem';
+const SUBMISSION_DETAIL_URL = '/beacon/api/v1/code/submission';
+
+export async function fetchPastSubmissions(problemId: number): Promise<PastSubmission[]> {
+  const response = await fetch(`${PAST_SUBMISSIONS_URL}/${problemId}`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: COMMON_HEADERS,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch past submissions: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export async function fetchSubmissionDetail(submissionId: number): Promise<SubmissionDetail> {
+  const response = await fetch(`${SUBMISSION_DETAIL_URL}/${submissionId}`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: COMMON_HEADERS,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch submission detail: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+export type { SubmissionWsResult as SubmissionWsResultType };

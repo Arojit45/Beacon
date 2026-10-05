@@ -7,6 +7,7 @@ import { DifficultyBadge } from '@/components/ui/Badge';
 import { Tag } from '@/components/ui/Tag';
 import { Bookmark, ThumbsUp, ThumbsDown, Star, RefreshCw, Loader2 } from 'lucide-react';
 import { SubmissionResultPanel } from '../SubmissionResult';
+import { PastSubmissionsPanel } from '../SubmissionResult';
 import { Notepad } from './Notepad';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,7 @@ const TABS: { id: ActiveProblemTab; label: string }[] = [
   { id: 'description', label: 'Description' },
   { id: 'submission', label: 'Submission' },
   { id: 'notes', label: 'Notes' },
+  { id: 'record', label: 'Record' },
 ];
 
 export function ProblemPanel({
@@ -118,6 +120,11 @@ export function ProblemPanel({
         /* Notes tab — rich notepad with auto-save */
         <div className="flex-1 min-h-0 overflow-hidden">
           <Notepad problemId={problemId} />
+        </div>
+      ) : activeTab === 'record' ? (
+        /* Record tab — past submissions list */
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <PastSubmissionsPanel problemId={problemId} />
         </div>
       ) : (
         /* Description tab — scrollable content */
