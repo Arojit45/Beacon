@@ -93,7 +93,7 @@ public class ProblemController {
 
     //Internal
         @GetMapping("/probleminfo")
-    public ResponseEntity<?> User_based_problemInfo(@RequestParam String user_email,@RequestParam List<Long> problemIds){
-        return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemInfo(problemIds,user_email));
+    public ResponseEntity<?> User_based_problemInfo(@RequestParam String User_email,@RequestParam List<Long> problemIds){
+        return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemInfo(problemIds,User_email));
     }
 }

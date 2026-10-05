@@ -1,5 +1,6 @@
 package com.beacon.codeservice.submission.service.implSubmission;
 
+import com.beacon.codeservice.asyncUpdate.service.UpdateUserInfoService;
 import com.beacon.codeservice.exception.handler.ResourceNotFoundException;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.decision.DecisionMaker;
@@ -30,6 +31,7 @@ public class SubmissionFinalResult {
     private final IWebSocketService iWebSocketService;
     private final SubmissionTestResultRepo submissionTestResultRepo;
     private final SubmissionEntityDBService submissionEntityDBService;
+    private final UpdateUserInfoService updateUserInfoService;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
         System.out.println("FROM FINALSUBMISSION_TEST_RESULT");
@@ -42,6 +44,8 @@ public class SubmissionFinalResult {
         SubmissionResultMetaDTo submissionResultMetaDTo = submissionMapper.
                 mapToSubmissionResultMetaDto(submissionTestResults,finalStatus);
         SubmissionExecuteResDto submissionResDto = submissionMapper.mapToSubmissionResDto(savedSubmission,finalStatus.status(),submissionResultMetaDTo);
+        //calling async Function
+        updateUserInfoService.updateUserCodingActivityAndUserStat(savedSubmission.getUser());
         //Submission Dto ready to PUSH
         iWebSocketService.sendResult(savedSubmission.getUser(),submissionResDto);
         return;

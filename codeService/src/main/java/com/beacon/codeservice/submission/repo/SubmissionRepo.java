@@ -1,5 +1,6 @@
 package com.beacon.codeservice.submission.repo;
 
+import com.beacon.codeservice.asyncUpdate.dto.ProblemInfoOfUserStats;
 import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.dto.TopicStatDto;
 import com.beacon.codeservice.submission.entity.Submission;
@@ -9,6 +10,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -50,5 +53,45 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     List<TopicStatDto> findTopTopics(
             @Param("user_email") String user_email,
             Pageable pageable
+    );
+
+    Long findSubmissionByUserAndStatus(String user, SubmissionStatus status);
+    Long findSubmissionByUserAndSubmittedAtBetween(String user, LocalDateTime submittedAtAfter, LocalDateTime submittedAtBefore);
+
+    @Query("""
+    SELECT new com.beacon.codeservice.asyncUpdate.dto.ProblemInfoOfUserStats(
+        COUNT(DISTINCT (CASE
+            WHEN s.status = :status
+            THEN s.problem.id
+        END)),
+
+        COUNT(DISTINCT (CASE
+            WHEN s.status =:status
+             AND s.problem.difficulty = com.beacon.codeservice.problem.Enum.Difficulty.EASY
+            THEN s.problem.id
+        END)),
+
+        COUNT(DISTINCT (CASE
+            WHEN s.status =:status
+             AND s.problem.difficulty = com.beacon.codeservice.problem.Enum.Difficulty.MEDIUM
+            THEN s.problem.id
+        END)),
+
+        COUNT(DISTINCT (CASE
+            WHEN s.status =:status
+             AND s.problem.difficulty = com.beacon.codeservice.problem.Enum.Difficulty.HARD
+            THEN s.problem.id
+        END)))
+    FROM Submission s
+    WHERE s.user = :user
+""")
+    ProblemInfoOfUserStats findUserSolvedStats(@Param("user") String email,@Param("status") SubmissionStatus status);
+
+    Integer findSubmissionByUserAndSubmittedAt_Date(String user, LocalDate submittedAtDate);
+    Integer findSubmissionByUserAndSubmittedAt_DateAndStatus(String user,LocalDate submittedAtDate,SubmissionStatus status);
+    @Query("SELECT COUNT(DISTINCT s.problem.id) FROM Submission s WHERE s.user=:user AND s.submittedAt >= :start AND s.submittedAt < :end AND s.status = com.beacon.codeservice.submission.Enum.SubmissionStatus.ACCEPTED")
+    Integer findTotalProblemSolveToday(@Param("user")String user,
+                                       @Param("start") LocalDateTime start,
+                                       @Param("end") LocalDateTime end
     );
 }
