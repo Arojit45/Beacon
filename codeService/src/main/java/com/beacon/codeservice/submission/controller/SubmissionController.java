@@ -46,7 +46,18 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.OK).body(submissionResDto);
     }
 
-    //User can see Submission problem wise but Only own
+    //User see all his Submission in his Profile
+    @GetMapping(value = "/mysubmission") //Do not Expose UserId in url After Authentication extract Userid from auth
+    public ResponseEntity<?> getMySubmissionView(
+            @RequestParam(required = false,defaultValue = "0") int pageNo,
+            @RequestParam(required = false,defaultValue = "10") int pageLimit,
+            @AuthenticationPrincipal Jwt jwt){
+        String email = jwt.getClaims().get("email").toString();
+        List<MySubmissionViewDto> submissionResDto = iSubmissionService.getAllSubmissionOnMySubmissionView(email,pageNo,pageLimit);
+        return ResponseEntity.status(HttpStatus.OK).body(submissionResDto);
+    }
+
+    //User can see his own Submission for particular problem but Only own
     @GetMapping(value = "/problem/{problemId}")
     public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @NotNull(message = "problemId Never be empty") Long problemId,@AuthenticationPrincipal Jwt jwt){
         String email = jwt.getClaims().get("email").toString();
@@ -58,9 +69,8 @@ public class SubmissionController {
     @GetMapping(value = "/{submissionId}",version = "1.0")
     public ResponseEntity<?> getSubmission(@PathVariable @NotNull(message = "submissionId Never be Null") Long submissionId,@AuthenticationPrincipal Jwt jwt){
         String email = jwt.getClaims().get("email").toString();
-        SubmissionResDto submissionExecuteResDto = iSubmissionService.getSubmission(submissionId,email);
-        if(submissionExecuteResDto ==null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        return ResponseEntity.status(HttpStatus.OK).body(submissionExecuteResDto);
+        SubmissionCodeSpaceViewDto submissionCodeSpaceViewDto = iSubmissionService.getSubmission(submissionId,email);
+        return ResponseEntity.status(HttpStatus.OK).body(submissionCodeSpaceViewDto);
     }
 
     @PostMapping(value = "/run",version = "1.0")

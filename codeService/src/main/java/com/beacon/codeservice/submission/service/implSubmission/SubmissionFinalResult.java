@@ -34,8 +34,10 @@ public class SubmissionFinalResult {
     private final UpdateUserInfoService updateUserInfoService;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
-        System.out.println("FROM FINALSUBMISSION_TEST_RESULT");
-        submissionTestResults.forEach(result -> System.out.println(result.getExecutionTime()));
+        String executionTime = savedSubmission.getExecutionTime().toString();
+        if (executionTime == null||executionTime.isBlank()) {
+            throw new IllegalStateException("Submission time limit is null for submission " + submissionId);
+        }
         //send the list to the decision so Final Verdict Come
         DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,new BigDecimal(savedSubmission.getExecutionTime()));
 

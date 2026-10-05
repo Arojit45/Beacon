@@ -105,8 +105,18 @@ public class SubmissionMapper {
                 ,submission.getSubmittedAt()
         );
     }
+    public SubmissionCodeSpaceViewDto mapToSubmissionCodeSpaceView(Submission submission){
+        return new SubmissionCodeSpaceViewDto(submission.getId()
+                ,submission.getSourceCode()
+                ,submission.getStatus()
+                ,submission.getExecutionTime()
+                ,submission.getMemoryUsed()
+                ,submission.getSubmittedAt());
+    }
     public GetSubmissionByProblemView mapToGetSubmissionView(Submission submission){
-        return new GetSubmissionByProblemView(submission.getStatus(),
+        return new GetSubmissionByProblemView(
+                submission.getId(),
+                submission.getStatus(),
                 submission.getLang(),
                 submission.getExecutionTime(),
                 submission.getMemoryUsed(),

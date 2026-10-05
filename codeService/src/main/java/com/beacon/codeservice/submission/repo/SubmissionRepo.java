@@ -18,6 +18,7 @@ import java.util.Optional;
 public interface SubmissionRepo extends JpaRepository<Submission,Long> {
     List<Submission> findSubmissionByProblem_Id(Long problemId);
     List<Submission> findSubmissionByUser(String userId);
+    List<Submission> findSubmissionByUser(String user, Pageable pageable);
     Optional<Submission> findSubmissionByIdAndUser(Long id, String userEmail);
     Optional<Object> findSubmissionById(Long id);
 
@@ -55,8 +56,9 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
             Pageable pageable
     );
 
-    Long findSubmissionByUserAndStatus(String user, SubmissionStatus status);
-    Long findSubmissionByUserAndSubmittedAtBetween(String user, LocalDateTime submittedAtAfter, LocalDateTime submittedAtBefore);
+    Long countSubmissionByUserAndStatus(String user, SubmissionStatus status);
+
+    Long countSubmissionByUserAndSubmittedAtBetween(String user, LocalDateTime submittedAtAfter, LocalDateTime submittedAtBefore);
 
     @Query("""
     SELECT new com.beacon.codeservice.asyncUpdate.dto.ProblemInfoOfUserStats(
@@ -87,8 +89,8 @@ public interface SubmissionRepo extends JpaRepository<Submission,Long> {
 """)
     ProblemInfoOfUserStats findUserSolvedStats(@Param("user") String email,@Param("status") SubmissionStatus status);
 
-    Integer findSubmissionByUserAndSubmittedAt_Date(String user, LocalDate submittedAtDate);
-    Integer findSubmissionByUserAndSubmittedAt_DateAndStatus(String user,LocalDate submittedAtDate,SubmissionStatus status);
+    Integer countSubmissionByUserAndSubmittedAt(String user, LocalDateTime submittedAt);
+    Integer countSubmissionByUserAndSubmittedAtAndStatus(String user, LocalDateTime submittedAt, SubmissionStatus status);
     @Query("SELECT COUNT(DISTINCT s.problem.id) FROM Submission s WHERE s.user=:user AND s.submittedAt >= :start AND s.submittedAt < :end AND s.status = com.beacon.codeservice.submission.Enum.SubmissionStatus.ACCEPTED")
     Integer findTotalProblemSolveToday(@Param("user")String user,
                                        @Param("start") LocalDateTime start,

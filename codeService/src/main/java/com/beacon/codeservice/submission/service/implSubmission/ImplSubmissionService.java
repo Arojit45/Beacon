@@ -24,9 +24,13 @@ import com.beacon.codeservice.testCase.mapper.TestCaseMapper;
 import com.beacon.codeservice.testCase.repo.TestCaseRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -53,7 +57,6 @@ public class ImplSubmissionService implements ISubmissionService {
                 new ResourceNotFoundException("Problem Not Found"));
         //format the sourceCode
         SubmissionReqDto submissionReqDto = codeFormatting.SubmissionSourceCodeFormat(problem,submissionReqDtoUser);
-        System.out.println(submissionReqDto.sourceCode());
         //check TestCases
         List<TestCase> testCases = testCaseRepo.findAllByProblemId(problem.getId());
         if(testCases.isEmpty()) throw new TestCaseNotFoundException("TestCase Not Found For these Problem");
@@ -67,10 +70,10 @@ public class ImplSubmissionService implements ISubmissionService {
 
     @Transactional(readOnly = true)
     @Override
-    public SubmissionResDto getSubmission(Long submissionId,String email) {
+    public SubmissionCodeSpaceViewDto getSubmission(Long submissionId,String email) {
         Submission submission = submissionRepo.findSubmissionByIdAndUser(submissionId,email)
                 .orElseThrow(()->new ResourceNotFoundException("submission Not found of This submissionId"));
-        return submissionMapper.mapToSubmission(submission);
+        return submissionMapper.mapToSubmissionCodeSpaceView(submission);
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +82,22 @@ public class ImplSubmissionService implements ISubmissionService {
         List<Submission> submissions = submissionRepo.findSubmissionByUser(user_email);
         return submissions.stream().map(res->submissionMapper
                 .mapToSubmissionUserProfileView(res.getProblem().getTitle(),res.getSubmittedAt())).toList();
+    }
+    @Transactional(readOnly = true)
+    @Override
+    public List<MySubmissionViewDto> getAllSubmissionOnMySubmissionView(String user_email,int pageNo,int pageLimit) {
+        Pageable pageable = PageRequest.of(pageNo,pageLimit);
+        List<Submission> submissions = submissionRepo.findSubmissionByUser(user_email,pageable);
+        if(submissions==null) throw new ResourceNotFoundException("Submission Not Found");
+        return submissions.stream().map(res-> new MySubmissionViewDto(
+                res.getProblem().getTitle(),
+                res.getProblem().getTopic(),
+                res.getLang(),
+                res.getProblem().getDifficulty(),
+                res.getExecutionTime(),
+                res.getStatus(),
+                Duration.between(res.getSubmittedAt(),LocalDateTime.now()).toDays()
+        ) ).toList();
     }
 
     @Transactional(readOnly = true)

@@ -32,11 +32,11 @@ public class UpdateUserInfoService {
             LocalDateTime end = today.plusDays(1).atStartOfDay();
             LocalDateTime tomorrow = LocalDateTime.now().plusDays(1);
             LocalDateTime yearAgo = LocalDateTime.now().minusYears(1);
-            Integer today_totalSubmission = submissionRepo.findSubmissionByUserAndSubmittedAt_Date(user_email, LocalDate.now());
-            Integer today_totalAcceptSubmission = submissionRepo.findSubmissionByUserAndSubmittedAt_DateAndStatus(user_email,LocalDate.now(), SubmissionStatus.ACCEPTED);
+            Integer today_totalSubmission = submissionRepo.countSubmissionByUserAndSubmittedAt(user_email, LocalDateTime.now());
+            Integer today_totalAcceptSubmission = submissionRepo.countSubmissionByUserAndSubmittedAtAndStatus(user_email,LocalDateTime.now(), SubmissionStatus.ACCEPTED);
             Integer today_totalProblemSolution = submissionRepo.findTotalProblemSolveToday(user_email,start,end);
-            Long accepted_submission = submissionRepo.findSubmissionByUserAndStatus(user_email,SubmissionStatus.ACCEPTED);
-            Long Total_submission = submissionRepo.findSubmissionByUserAndSubmittedAtBetween(user_email,yearAgo, tomorrow);
+            Long accepted_submission = submissionRepo.countSubmissionByUserAndStatus(user_email, SubmissionStatus.ACCEPTED);
+            Long Total_submission = submissionRepo.countSubmissionByUserAndSubmittedAtBetween(user_email,yearAgo, tomorrow);
             ProblemInfoOfUserStats problemInfoOfUserStats = submissionRepo.findUserSolvedStats(user_email,SubmissionStatus.ACCEPTED);
             UserStatisticsEntityDto userStatisticsEntityDto = new UserStatisticsEntityDto(
                     user_email,

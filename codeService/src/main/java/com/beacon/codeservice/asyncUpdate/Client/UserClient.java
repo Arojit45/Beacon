@@ -21,7 +21,7 @@ public class UserClient {
     public void updateUserStatistics(UserStatisticsEntityDto userStatisticsEntityDto,String accessToken){
          restClient
                 .put()
-                .uri(uriBuilder -> uriBuilder.path(userBaseUrl + "user/profile/userstatics").build())
+                .uri(userBaseUrl+"user/profile/userstatics")
                 .headers(headers -> headers.setBearerAuth(accessToken))
                 .body(userStatisticsEntityDto)
                 .retrieve().toBodilessEntity();
@@ -29,7 +29,7 @@ public class UserClient {
     public void updateUserCodingActivity(UserCodingActivityDto userCodingActivityDto, String accessToken){
         restClient
                 .put()
-                .uri(uriBuilder -> uriBuilder.path(userBaseUrl + "user/profile/usercodeactivity").build())
+                .uri(userBaseUrl + "user/profile/usercodeactivity")
                 .headers(headers -> headers.setBearerAuth(accessToken))
                 .body(userCodingActivityDto)
                 .retrieve().toBodilessEntity();

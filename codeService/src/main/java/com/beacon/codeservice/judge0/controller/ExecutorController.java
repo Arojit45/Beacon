@@ -22,6 +22,11 @@ public class ExecutorController {
 
     @PutMapping(value = "/callback/{resultId}")
     public void handleCallback(@PathVariable UUID resultId, @RequestBody JudgeTokenResDto payload) {
+        System.out.println(payload.time());
+        System.out.println(payload.status());
+        System.out.println(payload.expected_output());
+        System.out.println(payload.stdout());
+        System.out.println(payload.stderr());
         judge0Service.process(payload,resultId);
         return;
     }

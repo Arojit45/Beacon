@@ -31,15 +31,31 @@ public class SubmissionTestResultDBServeice {
                                           SubmissionTestResult_Status status,
                                           JudgeTokenResDto judgeTokenResDto,
                                           Long submissionId){
-        String actualOutput = new String(Base64.getDecoder().decode(judgeTokenResDto.stdout().trim()),StandardCharsets.UTF_8);
-        int submissionTestResult = submissionTestResultRepo.updateSubmissionTestResultIfPending(id,
+        String actualOutput = null;
+        BigDecimal time = null;
+        if (judgeTokenResDto.stdout() != null
+                && !judgeTokenResDto.stdout().isBlank()) {
+
+            actualOutput = new String(
+                    Base64.getDecoder().decode(judgeTokenResDto.stdout().trim()),
+                    StandardCharsets.UTF_8
+            );
+        }
+        if(judgeTokenResDto.time()!=null && !judgeTokenResDto.time().isBlank()){
+            time = new BigDecimal(judgeTokenResDto.time());
+        }
+        int submissionTestResult = submissionTestResultRepo.updateSubmissionTestResultIfPending(
+                id,
                 status,
                 judgeTokenResDto.token(),
                 actualOutput,
-                new BigDecimal(judgeTokenResDto.time()),
-                judgeTokenResDto.memory());
+                time,
+                judgeTokenResDto.memory()
+        );
         //update submission Pending count
-        submissionRepo.updateSubmissionPending_countById(submissionId);
+        if(submissionTestResult==1){
+            submissionRepo.updateSubmissionPending_countById(submissionId);
+        }
         return submissionTestResult;
     }
 

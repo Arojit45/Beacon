@@ -5,6 +5,7 @@ import com.beacon.codeservice.submission.Enum.SubmissionStatus;
 import com.beacon.codeservice.submission.Enum.SubmissionTestResult_Status;
 import com.beacon.codeservice.submission.dto.DecisionResultDto;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
+import com.beacon.codeservice.testCase.entity.TestCase;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -34,19 +35,26 @@ public class DecisionMaker {
     }
     /// This is in review some of the Status of the Judge0 is not Implemented so Take care of them later
     private SubmissionStatus status(SubmissionTestResult result, BigDecimal timeLimit){
-        BigDecimal updateExecutionTime = new BigDecimal(String.valueOf(result.getExecutionTime()));
+        BigDecimal updateExecutionTime = null;
+        if(result.getExecutionTime()!=null) updateExecutionTime = new BigDecimal(String.valueOf(result.getExecutionTime()));
         String actual = result.getActualOutput();
-        String testActual = result.getTestCase().getExpectedOutput();
+        TestCase testCase = result.getTestCase();
+        if (result.getTestCase() == null) {
+            return SubmissionStatus.INTERNAL_ERROR;
+        }
+        String testActual = testCase.getExpectedOutput();
         boolean check = Objects.equals(actual==null?null:actual.trim(),testActual==null?null:testActual.trim());
         SubmissionTestResult_Status executionStatus = result.getStatus();
 
         if (executionStatus == SubmissionTestResult_Status.COMPILATION_ERROR) return SubmissionStatus.COMPILATION_ERROR;
         if (executionStatus == SubmissionTestResult_Status.RUNTIME_ERROR) return SubmissionStatus.RUNTIME_ERROR;
         if (executionStatus == SubmissionTestResult_Status.MEMORY_LIMIT_EXCEEDED) return SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
+        if (executionStatus == SubmissionTestResult_Status.PENDING) return SubmissionStatus.PENDING;
+        if (result.getExecutionTime() == null) return SubmissionStatus.INTERNAL_ERROR;
+        if (timeLimit == null) return SubmissionStatus.INTERNAL_ERROR;
         if (updateExecutionTime.compareTo(timeLimit)>0) return SubmissionStatus.TIME_LIMIT_EXCEEDED;
         if (!check) return SubmissionStatus.WRONG_ANSWER;
         if(executionStatus==SubmissionTestResult_Status.ACCEPTED) return SubmissionStatus.ACCEPTED;
-        if(executionStatus==SubmissionTestResult_Status.PENDING) return SubmissionStatus.PENDING;
         return SubmissionStatus.INTERNAL_ERROR;
     }
 }

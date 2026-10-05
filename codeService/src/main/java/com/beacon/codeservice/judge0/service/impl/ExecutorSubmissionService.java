@@ -83,10 +83,12 @@ public class ExecutorSubmissionService implements IExecutorService {
     public void process(JudgeTokenResDto judgeTokenResDto, UUID resultId) {
         ///Set the status
         ///Updated submissionTest Result;
+        System.out.println("COME TO PROCESS");
         SubmissionTestResult submissionTestResult = submissionTestResultRepo.findSubmissionTestResultById(resultId)
                 .orElseThrow(()-> new ResourceNotFoundException("Submission_Result Not Found of this UUID"));
         Long submissionId = submissionTestResult.getSubmission().getId();
-        int UpdateIfPending = submissionTestResultDBServeice.updateSubmissionTestResult(submissionTestResult.getId(),
+        int UpdateIfPending = submissionTestResultDBServeice.updateSubmissionTestResult(
+                submissionTestResult.getId(),
                 submissionMapper.setStaus(judgeTokenResDto.status().description()),judgeTokenResDto,submissionId);
         if(UpdateIfPending==0){
             System.out.println("No Duplicate Update");
@@ -113,7 +115,6 @@ public class ExecutorSubmissionService implements IExecutorService {
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
-        System.out.println("Token come: "+results);
         //map the token with Metadata And return
         Map<String, RunRequestMeta> tokenMap = getStringRunRequestMetaMap(metadata, results);
         //pollRequest
@@ -121,21 +122,18 @@ public class ExecutorSubmissionService implements IExecutorService {
         long maxWaitMillis = max_polling_time; // 5 seconds total max wait
         long startTime = System.currentTimeMillis();
         //convert token into set which remove the duplicate issue also
-        System.out.println("Come For Polling Now");
         Set<String> tokens = new HashSet<>();
         results.forEach(res->tokens.add(res.token()));
         while(true){
             long currTime = System.currentTimeMillis()-startTime;
             long remainingTime = maxWaitMillis-currTime;
             tokenResult = getBatchResults(tokens);
-            System.out.println("Get Result"+tokenResult.size());
             if(tokenResult==null) throw new RuntimeException("TokenResult Never be Null");
             boolean isAllFinish = tokenResult.stream().noneMatch(
                     res->res.status().id()==2 ||
                             res.status().id()==1);
             if(isAllFinish) break;
             if(remainingTime<=0) throw new RuntimeException("RemaningTime Excced :TryAgain");
-            System.out.println("Moving"+remainingTime);
             try {
                 Thread.sleep(Math.min(200,remainingTime));
             } catch (InterruptedException e) {
@@ -152,6 +150,7 @@ public class ExecutorSubmissionService implements IExecutorService {
             if(runRequestMeta.executionType()==ExecutionType.USER) pair.setUser_result(runJudgeTokenResDto);
             if(runRequestMeta.executionType()==ExecutionType.REFERENCE) pair.setReference_result(runJudgeTokenResDto);
         }
+        System.out.println(finalResult.entrySet());
         return finalResult;
     }
 
