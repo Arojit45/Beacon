@@ -11,7 +11,9 @@ import java.util.List;
 public interface UserNoteRepo extends JpaRepository<UserNoteEntity,Long> {
     UserNoteEntity findUserNoteEntitiesByUserIdAndProblemId(String userId, Long problemId);
     @Query("SELECT u FROM UserNoteEntity u WHERE u.userId=:userKeycloakId")
-    List<UserNoteEntity> findUserNotesEntitiesByUserIdAndReturnProblemId(@Param("userKeycloakId") String userKeycloakId, Pageable pageable);
+    List<UserNoteEntity> findUserNotesEntitiesByUserId(@Param("userKeycloakId") String userKeycloakId, Pageable pageable);
 
     int deleteByIdAndUserId(Long id, String userId);
+
+    int deleteUserNoteEntitiesByProblemIdAndUserId(Long problemId, String userId);
 }

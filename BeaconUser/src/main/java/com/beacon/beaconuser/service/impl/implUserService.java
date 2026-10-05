@@ -154,9 +154,11 @@ public class implUserService implements IUserService {
         return new NoteResDto(userNote.getContent(),true);
     }
 
+
+    @Transactional
     @Override
-    public void removeNote(Long noteId,String userKeycloakId) {
-       int num = userNoteRepo.deleteByIdAndUserId(noteId,userKeycloakId);
+    public void removeNote(Long problemId,String userKeycloakId) {
+       int num = userNoteRepo.deleteUserNoteEntitiesByProblemIdAndUserId(problemId,userKeycloakId);
        if(num==0) throw new ResourceNotFoundException("Note Not Found");
     }
 
@@ -166,7 +168,7 @@ public class implUserService implements IUserService {
         if(userEntity==null) throw new RuntimeException("User Not Found");
 
         Pageable pageable = PageRequest.of(pageNo,pageLimit);
-        List<UserNoteEntity> userNoteEntities = userNoteRepo.findUserNotesEntitiesByUserIdAndReturnProblemId(keycloak_userId,pageable);
+        List<UserNoteEntity> userNoteEntities = userNoteRepo.findUserNotesEntitiesByUserId(keycloak_userId,pageable);
 
         Map<Long,String> storeNotesMessage = new HashMap<>();
         //store info

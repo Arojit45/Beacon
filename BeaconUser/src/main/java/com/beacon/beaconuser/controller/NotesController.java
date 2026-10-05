@@ -27,15 +27,15 @@ public class NotesController {
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.modifyNotes(keycloakId,notesReqDto));
     }
 
-    @DeleteMapping(value = "/{noteId}",version = "1.0")
-    public void clearNote(@PathVariable Long noteId,@AuthenticationPrincipal Jwt jwt){
-        iUserService.removeNote(noteId,jwt.getClaims().get("sub").toString());
+    @DeleteMapping(value = "/{problemId}",version = "1.0")
+    public void clearNote(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+        iUserService.removeNote(problemId,jwt.getClaims().get("sub").toString());
         return;
     }
 
     @GetMapping(value = "/mynotes",version = "1.0")
     public List<NotesView> getAllMyNote(@AuthenticationPrincipal Jwt jwt,
-                                        @RequestParam(value = "pageNo",defaultValue = "1") int pageNo,
+                                        @RequestParam(value = "pageNo",defaultValue = "0") int pageNo,
                                         @RequestParam(value = "pageLimit",defaultValue = "10") int pageLimit){
         return iUserService.getAllMyNotes(jwt.getClaims().get("sub").toString(),pageNo,pageLimit);
     }

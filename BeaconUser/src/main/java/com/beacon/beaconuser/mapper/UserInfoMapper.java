@@ -76,7 +76,9 @@ public class UserInfoMapper {
         List<NotesView> finalList = new ArrayList<>();
         problemIds.forEach(res->{
             InternalProblemInfoDto internalProblemInfoDto = results.get(res);
-            finalList.add(new NotesView(internalProblemInfoDto.title(),
+            finalList.add(new NotesView(
+                    res,
+                    internalProblemInfoDto.title(),
                     internalProblemInfoDto.topic(),
                     internalProblemInfoDto.difficulty(),
                     internalProblemInfoDto.status(),
