@@ -1,6 +1,7 @@
 package com.beacon.beaconuser.controller;
 
 import com.beacon.beaconuser.dto.NoteResDto;
+import com.beacon.beaconuser.dto.NotesReqDto;
 import com.beacon.beaconuser.dto.NotesView;
 import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
@@ -17,17 +18,13 @@ import java.util.List;
 @RequestMapping("/note")
 @RequiredArgsConstructor
 public class NotesController {
-    private final UserInfoMapper userInfoMapper;
     private final IUserService iUserService;
 
-    @PostMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> ModifyNote(@PathVariable Long problemId,
-                                        @RequestBody(required = false) String content,
+    @PostMapping(value = "/",version = "1.0")
+    public ResponseEntity<?> ModifyNote(@RequestBody NotesReqDto notesReqDto,
                                         @AuthenticationPrincipal Jwt jwt){
-        String note = "";
-        if(content!=null) note = content;
         String keycloakId = jwt.getClaims().get("sub").toString();
-        return ResponseEntity.status(HttpStatus.OK).body(iUserService.modifyNotes(problemId,keycloakId,note));
+        return ResponseEntity.status(HttpStatus.OK).body(iUserService.modifyNotes(keycloakId,notesReqDto));
     }
 
     @DeleteMapping(value = "/{noteId}",version = "1.0")

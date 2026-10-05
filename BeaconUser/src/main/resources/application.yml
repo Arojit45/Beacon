@@ -57,4 +57,4 @@ user:
   value:
     rank: 153
 cache:
-  cache_code_accessToken: "codespace-service-token"
+  cache_code_accessToken: "user-service-token"

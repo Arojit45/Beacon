@@ -42,7 +42,7 @@ public class UserInfoMapper {
     public ProfileViewDto mapToProfileViewDto(UserEntity userEntity,
                                               UserStatisticsEntity userStatisticsEntity,
                                               List<TopicStatDto> Topiclist,
-                                              List<LocalDate> ActivityList,
+                                              List<ProfileSubmissionView> ActivityList,
                                               Integer TotalActiveDays){
         String name = userEntity.getUsername();
         if(userEntity.getDisplayName()!=null) name = userEntity.getDisplayName();
@@ -85,5 +85,41 @@ public class UserInfoMapper {
                     ));
         });
         return finalList;
+    }
+
+    public UserStatisticsEntity mapToUserStatisticsEntity(UserStatisticsEntityReqDto user,List<LocalDate> activityList,Integer longest){
+        Integer curr = findCurrSteak(activityList);
+        Integer new_longest = Math.max(longest,curr);
+        UserStatisticsEntity userStatisticsEntity = new UserStatisticsEntity();
+        userStatisticsEntity.setTotalSubmissions(user.totalSubmission());
+        userStatisticsEntity.setTotalAccepted(user.totalAccepted());
+        userStatisticsEntity.setTotalProblemsSolved(user.totalProblemSolved());
+        userStatisticsEntity.setEasySolved(user.easySolved());
+        userStatisticsEntity.setMediumSolved(user.mediumSolved());
+        userStatisticsEntity.setHardSolved(user.hardSolved());
+        userStatisticsEntity.setCurrentStreak(curr);
+        userStatisticsEntity.setLongestStreak(new_longest);
+        userStatisticsEntity.setRank(findRank(user.easySolved(),user.mediumSolved(),user.hardSolved()));
+        return userStatisticsEntity;
+    }
+
+    public Integer findCurrSteak(List<LocalDate> dates){
+        int streak = 0;
+        LocalDate expected = LocalDate.now();
+        for (LocalDate date : dates) {
+            if (!date.equals(expected)) {
+                break;
+            }
+            streak++;
+            expected = expected.minusDays(1);
+        }
+        return streak;
+    }
+    public Integer findRank(Long easy,Long medium,Long hard){
+        //easy = 10 point
+        //medium = 20 point
+        //hard = 30 point
+        //For Now Total People I Take 10000(No of User)
+        return Math.toIntExact(10000 - (easy * 10) + (medium * 20) + (hard * 30));
     }
 }

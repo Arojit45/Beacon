@@ -27,8 +27,6 @@
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{
-                        auth.requestMatchers("/beacon/api/v1/code/judge0/callback").permitAll();
-                        pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                     })
                     .sessionManagement(session->session

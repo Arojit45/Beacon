@@ -13,6 +13,7 @@ public class AuditImplementation implements AuditorAware<String> {
     @Override
     public Optional<String> getCurrentAuditor() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Authorization"+authentication);
         if(authentication==null||!authentication.isAuthenticated()) return Optional.empty();
         return Optional.of(authentication.getName());
     }

@@ -1,7 +1,7 @@
 package com.beacon.beaconuser.service.codeService_apis;
 
 import com.beacon.beaconuser.dto.InternalProblemInfoDto;
-import com.beacon.beaconuser.entity.TopicStatDto;
+import com.beacon.beaconuser.dto.TopicStatDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -20,31 +20,23 @@ public class CodeSpaceClient {
     public List<TopicStatDto> getTop5Topics(String email,String accessToken){
         return restClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(codeSpaceBaseUrl + "code/inter/userservice")
-                        .queryParam("User_email", email)
-                        .build()
-                )
-                .headers(headers ->
-                        headers.setBearerAuth(accessToken)
-                )
+                .uri(codeSpaceBaseUrl+"code/inter/userservice"+"?User_email={email}",email)
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<TopicStatDto>>() {});
     }
     public Map<Long, InternalProblemInfoDto> getAllProblemsInfo(List<Long> problemIds,String user_email,String accessToken){
+        StringBuilder url = new StringBuilder();
+        url.append(codeSpaceBaseUrl);
+        url.append("code/problem/probleminfo" + "?User_email=").append(user_email).append(",").append("&problemIds=");
+        problemIds.forEach(res->{
+            url.append(res);
+            url.append(",");
+        });
+        url.deleteCharAt(url.length()-1);
         return restClient
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(codeSpaceBaseUrl + "code/problem/probleminfo")
-                        .queryParam("user_email",user_email)
-                        .queryParam("problemIds", String.join(
-                                ",",
-                                problemIds.stream()
-                                        .map(String::valueOf)
-                                        .toList()
-                        ))
-                        .build()
-                )
+                .uri(url.toString())
                 .headers(headers ->
                         headers.setBearerAuth(accessToken)
                 )

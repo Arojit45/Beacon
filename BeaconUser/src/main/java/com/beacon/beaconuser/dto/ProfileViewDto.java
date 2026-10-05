@@ -1,7 +1,5 @@
 package com.beacon.beaconuser.dto;
 
-import com.beacon.beaconuser.entity.TopicStatDto;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -15,7 +13,7 @@ public record ProfileViewDto(
         String user_bio,
         String user_name,
         Integer total_activeDays,
-        List<LocalDate> submission_date,
+        List<ProfileSubmissionView> submissions,
         Long easy_level_Q_solve,
         Long medium_level_Q_solve,
         Long hard_level_Q_solve,

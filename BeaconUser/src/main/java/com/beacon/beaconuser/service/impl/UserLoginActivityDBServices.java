@@ -1,6 +1,7 @@
 package com.beacon.beaconuser.service.impl;
 
 import com.beacon.beaconuser.entity.UserLoginActivityEntity;
+import com.beacon.beaconuser.exception.handler.ResourceNotFoundException;
 import com.beacon.beaconuser.repo.UserLoginActivityRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,5 +22,11 @@ public class UserLoginActivityDBServices {
         userLoginActivityEntity.setFirstLoginAt(LocalTime.now());
         userLoginActivityEntity.setLastLoginAt(LocalTime.now());
         return userLoginActivityRepo.save(userLoginActivityEntity);
+    }
+    @Transactional
+    public UserLoginActivityEntity update(Long id){
+        UserLoginActivityEntity userLoginActivityEntity = userLoginActivityRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("Not found Login entity"));
+        userLoginActivityEntity.setLastLoginAt(LocalTime.now());
+        return userLoginActivityEntity;
     }
 }

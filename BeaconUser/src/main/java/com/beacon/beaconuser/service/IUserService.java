@@ -17,9 +17,12 @@ public interface IUserService {
     public Map<Long,Boolean> all_problem_booking_status(List<Long> problemIds,String keycloak_userId);
     public List<BookMarkView> getAllBookMarkProblems(String userKeycloakId,int pageLimit,int pageNo);
     //Notes
-    public NoteResDto modifyNotes(Long problemId,String keycloak_userId,String content);
+    public NoteResDto modifyNotes(String keycloak_userId,NotesReqDto notesReqDto);
     public void removeNote(Long noteId,String userKeycloakId);
     public List<NotesView> getAllMyNotes(String keycloak_userId,int pageNo,int pageLimit);
     public NoteResDto getNoteForProblem(Long problemId,String keycloak_userId);
 
+    //update
+    public void updateUserStatistic(UserStatisticsEntityReqDto userStatisticsEntityReqDto);
+    public void updateCodingActivity(UserCodingActivityReqDto userCodingActivityReqDto);
 }

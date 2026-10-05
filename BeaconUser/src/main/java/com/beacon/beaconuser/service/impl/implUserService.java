@@ -45,19 +45,15 @@ public class implUserService implements IUserService {
             //create User first
            userEntity = userDBServices.saveUserentity(userInfo);
         }
-        //Login is creat no matter User first time login or present user login
-        if(userLoginActivityRepo.findUserLoginActivityEntityByUserIdAndActivityDate(userEntity.getId(),LocalDate.now())==null){
+        //Login
+        UserLoginActivityEntity userLogin = userLoginActivityRepo.findUserLoginActivityEntityByUserIdAndActivityDate(userEntity.getId(),LocalDate.now());
+        if(userLogin==null){
             UserLoginActivityEntity userLoginActivityEntity = userLoginActivityDBServices.save(userEntity.getId());
         }
+        else userLoginActivityDBServices.update(userLogin.getId());
         LocalDate today = LocalDate.now();
         LocalDate monthAgo = today.withDayOfMonth(1);
-        List<LocalDate> ActivityList = userCodingActivityRepo.
-                findAllUserCodingActivityEntity(userEntity.getId()
-                        ,monthAgo
-                        ,today)
-                .stream()
-                .map(UserCodingActivityEntity::getActivityDate)
-                .toList();
+        List<LocalDate> ActivityList = userCodingActivityRepo.findAllUserCodingActivityEntity(userEntity.getId(),monthAgo,today);
         UserStatisticsEntity userStatistics = userStatisticsEntityRepo.findById(userEntity.getId()).orElse(null);
         if(userStatistics==null){
             userStatistics = userStatisticsDBServices.save(userEntity.getId());
@@ -75,13 +71,7 @@ public class implUserService implements IUserService {
         Integer totalActive_days = userLoginActivityRepo.countUserLoginActivityEntitiesByUserIdAndActivityDateBetween
                 (userEntity.getId(),oneYearAgo,today);
         //These related To the Map where TotalActive Submission days --->From UserCodingActiveEntity
-        List<LocalDate> ActivityList = userCodingActivityRepo.
-                findAllUserCodingActivityEntity(userEntity.getId()
-                        ,oneYearAgo
-                        ,today)
-                .stream()
-                .map(UserCodingActivityEntity::getActivityDate)
-                .toList();
+        List<ProfileSubmissionView> ActivityList = userCodingActivityRepo.findAllUserCodingActivityForSubmissionView(userEntity.getId(),oneYearAgo,today);
         UserStatisticsEntity userStatisticsEntity = userStatisticsEntityRepo.findById(userEntity.getId()).orElseThrow(() ->
                 new ResourceNotFoundException(
                         "User statistics not found"
@@ -143,21 +133,22 @@ public class implUserService implements IUserService {
         //collect the accessToken
         String acessToken = getAccessTokenFromKeycloak.getAccessToken();
         Map<Long,InternalProblemInfoDto> resultMap = codeSpaceClient.getAllProblemsInfo(problemIds,userEntity.getEmail(),acessToken);
+        System.out.println(resultMap);
         return userInfoMapper.mapToBookMarkList(resultMap,problemIds);
     }
 
     @Override
-    public NoteResDto modifyNotes(Long problemId, String keycloak_userId,String content) {
-        UserNoteEntity userNote = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId,problemId);
+    public NoteResDto modifyNotes(String keycloak_userId,NotesReqDto notesReqDto) {
+        UserNoteEntity userNote = userNoteRepo.findUserNoteEntitiesByUserIdAndProblemId(keycloak_userId, notesReqDto.problemId());
         if(userNote!=null){
             //update
-           userNote = noteDBService.update(content,userNote.getId());
+           userNote = noteDBService.update(notesReqDto.content(),userNote.getId());
         }
         else{
             userNote = new UserNoteEntity();
             userNote.setUserId(keycloak_userId);
-            userNote.setProblemId(problemId);
-            userNote.setContent(content);
+            userNote.setProblemId(notesReqDto.problemId());
+            userNote.setContent(notesReqDto.content());
            noteDBService.save(userNote);
         }
         return new NoteResDto(userNote.getContent(),true);
@@ -199,4 +190,53 @@ public class implUserService implements IUserService {
         return new NoteResDto(userNoteEntity.getContent(),true);
     }
 
+    @Transactional
+    @Override
+    public void updateUserStatistic(UserStatisticsEntityReqDto userStatisticsEntityReqDto){
+        String email = userStatisticsEntityReqDto.user_email();
+        UserEntity userEntity = userRepo.findUserEntitiesByEmail(email);
+        if(userEntity==null) throw new ResourceNotFoundException("User Not Found of This email");
+        UserStatisticsEntity Curr_userStats = userStatisticsEntityRepo.findUserStatisticsEntitiesByUserId(userEntity.getId());
+        if(Curr_userStats==null) throw new ResourceNotFoundException("UserStatisticsEntity Not Found");
+        LocalDate today = LocalDate.now();
+        LocalDate oneYearAgo = today.minusYears(1);
+        List<LocalDate> activityDates = userCodingActivityRepo.findAllUserCodingActivityEntity(userEntity.getId(),oneYearAgo,today);
+        Integer curr = userInfoMapper.findCurrSteak(activityDates);
+        Integer new_longest = Math.max(Curr_userStats.getLongestStreak(),curr);
+        //update
+        Curr_userStats.setTotalSubmissions(userStatisticsEntityReqDto.totalSubmission());
+        Curr_userStats.setTotalAccepted(userStatisticsEntityReqDto.totalAccepted());
+        Curr_userStats.setTotalProblemsSolved(userStatisticsEntityReqDto.totalProblemSolved());
+        Curr_userStats.setEasySolved(userStatisticsEntityReqDto.easySolved());
+        Curr_userStats.setMediumSolved(userStatisticsEntityReqDto.mediumSolved());
+        Curr_userStats.setHardSolved(userStatisticsEntityReqDto.hardSolved());
+        Curr_userStats.setLongestStreak(new_longest);
+        Curr_userStats.setCurrentStreak(curr);
+        Curr_userStats.setRank(userInfoMapper.findRank(userStatisticsEntityReqDto.easySolved(),
+                userStatisticsEntityReqDto.mediumSolved(),
+                userStatisticsEntityReqDto.hardSolved()));
+    }
+
+    @Override
+    public void updateCodingActivity(UserCodingActivityReqDto coding) {
+        UserEntity user = userRepo.findUserEntitiesByEmail(coding.user_email());
+        if (user == null) throw new ResourceNotFoundException("User Not Found of This email");
+        UserCodingActivityEntity userCode = userCodingActivityRepo.findUserCodingActivityEntitiesByUserIdAndActivityDate(user.getId(),coding.activityDate());
+        if(userCode==null){
+            UserCodingActivityEntity userCodingActivityEntity = new UserCodingActivityEntity();
+            userCodingActivityEntity.setActivityDate(coding.activityDate());
+            userCodingActivityEntity.setUserId(user.getId());
+            userCodingActivityEntity.setProblemSolvedCount(coding.problemSolvedCount());
+            userCodingActivityEntity.setSubmissionCount(coding.submissionCount());
+            userCodingActivityEntity.setAcceptedCount(coding.acceptedCount());
+            userCodingActivityDBServices.save(userCodingActivityEntity);
+            return;
+        }
+        userCodingActivityDBServices.update(
+                Math.max(coding.submissionCount(),userCode.getSubmissionCount()),
+                Math.max(coding.acceptedCount(),userCode.getAcceptedCount()),
+                Math.max(coding.problemSolvedCount(),userCode.getProblemSolvedCount()),
+                userCode.getId()
+        );
+    }
 }

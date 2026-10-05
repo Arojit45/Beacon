@@ -16,7 +16,6 @@ import java.util.Map;
 @RequestMapping("/bookmark")
 @RequiredArgsConstructor
 public class BookMarkController {
-    private final UserInfoMapper userInfoMapper;
     private final IUserService iUserService;
 
     @PostMapping(value = "/{problemId}",version = "1.0")
@@ -29,7 +28,7 @@ public class BookMarkController {
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkProblem(problemId,keycloakId));
     }
-    @GetMapping(value = "/all",version = "1.0")
+    @GetMapping(value = "/all/{problemIds}",version = "1.0")
     public ResponseEntity<?> getBookmarkOfAllProblem(@PathVariable List<Long> problemIds, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.all_problem_booking_status(problemIds,keycloakId));
@@ -41,7 +40,7 @@ public class BookMarkController {
     }
     @GetMapping(value = "/view",version = "1.0")
     public ResponseEntity<?> getBookmarkPageView(@AuthenticationPrincipal Jwt jwt,
-                                                 @RequestParam(required = false,defaultValue = "1") int pageNo,
+                                                 @RequestParam(required = false,defaultValue = "0") int pageNo,
                                                  @RequestParam(required = false,defaultValue = "10") int pageLimit){
         String userId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.getAllBookMarkProblems(userId,pageLimit,pageNo));
