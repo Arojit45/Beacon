@@ -96,4 +96,10 @@ public class ProblemController {
     public ResponseEntity<?> User_based_problemInfo(@RequestParam String User_email,@RequestParam List<Long> problemIds){
         return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemInfo(problemIds,User_email));
     }
+
+    //Internal
+    @GetMapping("/ai-flow-probleminfo")
+    public ResponseEntity<?> ai_based_problem_Info(@RequestParam Long problemIds){
+        return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemViewForAiFlow(problemIds));
+    }
 }

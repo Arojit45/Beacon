@@ -142,6 +142,19 @@ public class iProblemService implements ProblemService {
         return result;
     }
 
+    @Override
+    public InternalBeaconAiFlowProblemViewDto getProblemViewForAiFlow(Long problemId) {
+        Problem problem = problemRepo.findById(problemId)
+                .orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
+        return new InternalBeaconAiFlowProblemViewDto(problem.getId()
+                ,problem.getTitle()
+                ,problem.getDescription()
+                ,problem.getTopic()
+                ,problem.getDifficulty()
+                ,problem.getConstraints()
+        );
+    }
+
 
     private int AcceptanceRate(){
         //Need to connect with the submission and calculate how many submision done with these problem and then how many sucescc

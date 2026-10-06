@@ -15,4 +15,5 @@ public interface ProblemService {
     public boolean problemIsDeleted(Long problemId);
     public ProblemCodeSpaceViewResDto getProblemForCodespaceView(Long problemId,String lang);
     public Map<Long,InternalProblemInfoDto> getProblemInfo(List<Long> problemIds, String email);
+    public InternalBeaconAiFlowProblemViewDto getProblemViewForAiFlow(Long problemId);
 }
