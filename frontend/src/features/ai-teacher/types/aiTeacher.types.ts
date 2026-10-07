@@ -1,3 +1,6 @@
+// ─── Avatar Gender (persona) ───────────────────────────────────────────────────
+export type VoiceArtist = 'MALE' | 'FEMALE';
+
 // ─── Avatar States ─────────────────────────────────────────────────────────────
 export type TeacherAvatarState = 'idle' | 'thinking' | 'listening' | 'speaking' | 'happy';
 
@@ -13,6 +16,8 @@ export interface TeacherMessage {
   content: string;
   timestamp: Date;
   isLoading?: boolean;
+  isAudio?: boolean;          // whether this message was audio-responded
+  voiceArtist?: VoiceArtist;  // which avatar persona spoke
 }
 
 // ─── Quick Action ──────────────────────────────────────────────────────────────
@@ -30,6 +35,26 @@ export interface QuickAction {
   prompt: string;
 }
 
+// ─── API Request / Response DTOs ──────────────────────────────────────────────
+
+/** Matches backend TeacherAiReqDto */
+export interface TeacherApiReqDto {
+  problemId: number;
+  sourceCode: string;    // inner body of class Solution {} only
+  lang: string;          // e.g. "JAVA", "PYTHON"
+  userMessage: string;
+  isAudio: boolean;      // true when user sent via voice
+  voiceArtist: VoiceArtist;
+}
+
+/** Matches backend response */
+export interface TeacherApiResponse {
+  role: 'Teacher';
+  message: string;
+  isAudio: boolean;
+  voiceArtist: VoiceArtist;
+}
+
 // ─── AI Teacher State ──────────────────────────────────────────────────────────
 export interface AITeacherState {
   isOpen: boolean;
@@ -43,11 +68,13 @@ export interface AITeacherState {
   audioEnabled: boolean;
   mode: TeacherMode;
   avatarState: TeacherAvatarState;
+  avatarGender: VoiceArtist;   // 'MALE' = Jit (default), 'FEMALE' = Myra
+  lastInputWasAudio: boolean;  // tracks whether last sent msg was via voice
   error: string | null;
   sessionId: string;
 }
 
-// ─── Teacher Context (sent to backend) ────────────────────────────────────────
+// ─── Teacher Context (legacy / internal — kept for compatibility) ──────────────
 export interface TeacherContext {
   problem: {
     id: number;
@@ -77,10 +104,11 @@ export interface AITeacherActions {
   close: () => void;
   expand: () => void;
   collapse: () => void;
-  sendMessage: (text: string) => void;
+  sendMessage: (text: string, isVoice?: boolean) => void;
   setInput: (text: string) => void;
   setMode: (mode: TeacherMode) => void;
   toggleAudio: () => void;
   clearError: () => void;
   setRecording: (recording: boolean) => void;
+  setAvatarGender: (gender: VoiceArtist) => void;
 }

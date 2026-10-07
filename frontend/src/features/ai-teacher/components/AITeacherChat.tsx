@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
-import type { TeacherMessage } from '../types/aiTeacher.types';
+import type { TeacherMessage, VoiceArtist } from '../types/aiTeacher.types';
 import { AITeacherMessage } from './AITeacherMessage';
 
 interface AITeacherChatProps {
   messages: TeacherMessage[];
   error: string | null;
+  avatarGender?: VoiceArtist;
   onRetry?: () => void;
   onClearError?: () => void;
   emptyStateNode?: React.ReactNode;
 }
 
-export function AITeacherChat({ messages, error, onRetry, onClearError, emptyStateNode }: AITeacherChatProps) {
+export function AITeacherChat({ messages, error, avatarGender, onRetry, onClearError, emptyStateNode }: AITeacherChatProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new messages arrive
@@ -26,7 +27,7 @@ export function AITeacherChat({ messages, error, onRetry, onClearError, emptySta
 
       {/* Messages */}
       {messages.map((msg) => (
-        <AITeacherMessage key={msg.id} message={msg} />
+        <AITeacherMessage key={msg.id} message={msg} avatarGender={avatarGender} />
       ))}
 
       {/* Error state */}

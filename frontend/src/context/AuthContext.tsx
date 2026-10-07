@@ -38,13 +38,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
           setUser(null);
           setIsAuthenticated(false);
+          clearCookies();
         }
       } catch (error) {
         setUser(null);
         setIsAuthenticated(false);
+        clearCookies();
       } finally {
         setIsLoading(false);
       }
+    };
+
+    const clearCookies = () => {
+      // Clear all JS-accessible cookies to avoid stale session token issues
+      document.cookie.split(';').forEach((c) => {
+        document.cookie = c
+          .replace(/^ +/, '')
+          .replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
+      });
     };
 
     checkAuth();

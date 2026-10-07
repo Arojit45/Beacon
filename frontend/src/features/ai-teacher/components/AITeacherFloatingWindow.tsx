@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { AITeacherState, AITeacherActions } from '../types/aiTeacher.types';
+import type { AITeacherState, AITeacherActions, VoiceArtist } from '../types/aiTeacher.types';
 import { AITeacherHeader } from './AITeacherHeader';
 import { AITeacherAvatar } from './AITeacherAvatar';
 import { AITeacherChat } from './AITeacherChat';
@@ -15,7 +15,9 @@ interface AITeacherFloatingWindowProps {
   state: AITeacherState;
   actions: AITeacherActions;
   problemTitle: string;
+  problemId: number;
   language: string;
+  code: string;
   lastMessageContent?: string;
 }
 
@@ -23,8 +25,9 @@ export function AITeacherFloatingWindow({
   state,
   actions,
   problemTitle,
+  problemId,
   language,
-  lastMessageContent,
+  code,
 }: AITeacherFloatingWindowProps) {
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
@@ -39,34 +42,44 @@ export function AITeacherFloatingWindow({
     }
   }, [state.isOpen]);
 
-  // Voice input — when transcript finalized, send it
+  // Voice input — when transcript finalized, send as voice message
   const { isRecording, isSupported: micSupported, interimTranscript, startRecording, stopRecording } =
     useVoiceInput((finalText) => {
       if (finalText.trim()) {
         actions.setInput(finalText);
-        actions.sendMessage(finalText);
+        actions.sendMessage(finalText, true); // isVoice = true
         lastSentRef.current = finalText;
       }
       actions.setRecording(false);
     });
 
-  const handleMicToggle = () => {
-    if (isRecording) {
-      stopRecording();
-      actions.setRecording(false);
-    } else {
-      actions.setRecording(true);
-      startRecording();
-    }
+  const handleMicStart = () => {
+    actions.setRecording(true);
+    startRecording();
   };
 
+  const handleMicStop = () => {
+    stopRecording();
+    actions.setRecording(false);
+  };
+
+  /** Toggle avatar gender between Jit (MALE) and Myra (FEMALE) */
+  const handleGenderToggle = () => {
+    const next: VoiceArtist = state.avatarGender === 'MALE' ? 'FEMALE' : 'MALE';
+    actions.setAvatarGender(next);
+  };
+
+  /** Expand: pass current chat state + context to the full teacher page */
   const handleExpand = () => {
     navigate('/teacher', {
       state: {
         messages: state.messages,
         sessionId: state.sessionId,
         problemTitle,
+        problemId,
         language,
+        code,
+        avatarGender: state.avatarGender,
         audioEnabled: state.audioEnabled,
       },
     });
@@ -74,9 +87,11 @@ export function AITeacherFloatingWindow({
 
   const emptyState = (
     <div className="flex flex-col items-center gap-3 py-4 px-2">
-      <AITeacherAvatar state={state.avatarState} size="md" />
+      <AITeacherAvatar state={state.avatarState} gender={state.avatarGender} size="md" />
       <div className="text-center space-y-1">
-        <p className="text-sm font-medium text-[#ddd]">Hi! I'm your AI Teacher 👋</p>
+        <p className="text-sm font-medium text-[#ddd]">
+          Hi! I'm your AI Teacher 👋
+        </p>
         <p className="text-xs text-[#555] leading-relaxed">
           Stuck on this problem?<br />Ask me anything!
         </p>
@@ -93,7 +108,7 @@ export function AITeacherFloatingWindow({
       aria-modal="false"
       className={cn(
         'fixed bottom-4 right-4 z-[9999]',
-        'w-[340px] max-h-[520px]',
+        'w-[340px] max-h-[540px]',
         'flex flex-col',
         'rounded-2xl overflow-hidden',
         'border border-[#2a2a3a]',
@@ -106,7 +121,12 @@ export function AITeacherFloatingWindow({
       )}
     >
       {/* Header */}
-      <AITeacherHeader onClose={actions.close} onExpand={handleExpand} />
+      <AITeacherHeader
+        onClose={actions.close}
+        onExpand={handleExpand}
+        avatarGender={state.avatarGender}
+        onGenderToggle={handleGenderToggle}
+      />
 
       {/* Context badge */}
       <AITeacherContextBadge problemTitle={problemTitle} language={language} />
@@ -115,6 +135,7 @@ export function AITeacherFloatingWindow({
       <AITeacherChat
         messages={state.messages}
         error={state.error}
+        avatarGender={state.avatarGender}
         onRetry={() => {
           if (lastSentRef.current) {
             actions.sendMessage(lastSentRef.current);
@@ -124,28 +145,26 @@ export function AITeacherFloatingWindow({
         emptyStateNode={emptyState}
       />
 
-      {/* Quick actions — only when there are messages */}
-      {state.messages.length > 0 && (
-        <AITeacherQuickActions
-          onAction={(prompt) => {
-            actions.sendMessage(prompt);
-            lastSentRef.current = prompt;
-          }}
-          disabled={state.isLoading}
-        />
-      )}
+      {/* Quick actions — show when chat is empty OR always at top after first message */}
+      <AITeacherQuickActions
+        onAction={(prompt) => {
+          actions.sendMessage(prompt, false); // quick actions = chat (not voice)
+          lastSentRef.current = prompt;
+        }}
+        disabled={state.isLoading}
+      />
 
       {/* Input */}
       <AITeacherInput
         value={state.input}
         onChange={actions.setInput}
-        onSend={(text) => {
+        onSend={(text, isVoice) => {
           lastSentRef.current = text;
-          actions.sendMessage(text);
+          actions.sendMessage(text, isVoice);
         }}
-        onMicToggle={handleMicToggle}
+        onMicStart={handleMicStart}
+        onMicStop={handleMicStop}
         onToggleAudio={actions.toggleAudio}
-        onSwitchToVoice={handleExpand}
         isLoading={state.isLoading}
         isRecording={isRecording}
         audioEnabled={state.audioEnabled}

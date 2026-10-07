@@ -2,19 +2,14 @@
 // Text-to-Speech Service
 //
 // Wraps the browser Web Speech Synthesis API.
-// Can be replaced with a backend TTS service (e.g., ElevenLabs, Google TTS)
-// without changing any component code.
-//
-// TODO (Backend Integration):
-//   Replace speechSynthesis calls with your backend TTS service:
-//   1. POST text to your TTS endpoint
-//   2. Receive audio URL or base64
-//   3. Play via HTMLAudioElement
+// Selects gender-appropriate voice for Jit (MALE) and Myra (FEMALE).
 // ─────────────────────────────────────────────────────────────────────────────
+
+export type TtsGender = 'MALE' | 'FEMALE';
 
 export interface TextToSpeechService {
   isSupported: boolean;
-  speak: (text: string, onStart?: () => void, onEnd?: () => void) => void;
+  speak: (text: string, gender?: TtsGender, onStart?: () => void, onEnd?: () => void) => void;
   stop: () => void;
   isSpeaking: () => boolean;
 }
@@ -25,45 +20,83 @@ function createTextToSpeechService(): TextToSpeechService {
   if (!synth) {
     return {
       isSupported: false,
-      speak: (_text, _onStart, onEnd) => { onEnd?.(); },
+      speak: (_text, _gender, _onStart, onEnd) => { onEnd?.(); },
       stop: () => {},
       isSpeaking: () => false,
     };
   }
 
-  // Preferred voice selection — pick a natural-sounding English voice if available
-  let preferredVoice: SpeechSynthesisVoice | null = null;
+  // ─── Voice selection ────────────────────────────────────────────────────────
 
-  function pickVoice() {
+  // Jit — male voice preferences (in priority order)
+  const MALE_VOICE_NAMES = [
+    'Google US English',
+    'Microsoft David Desktop - English (United States)',
+    'Microsoft David - English (United States)',
+    'Alex',
+    'Daniel',
+    'Fred',
+  ];
+
+  // Myra — female voice preferences (in priority order)
+  const FEMALE_VOICE_NAMES = [
+    'Google UK English Female',
+    'Microsoft Zira Desktop - English (United States)',
+    'Microsoft Zira - English (United States)',
+    'Google US English Female',
+    'Samantha',
+    'Victoria',
+    'Moira',
+  ];
+
+  let maleVoice: SpeechSynthesisVoice | null = null;
+  let femaleVoice: SpeechSynthesisVoice | null = null;
+
+  function pickVoices() {
     const voices = synth.getVoices();
-    const preferred = [
-      'Google US English',
-      'Microsoft David Desktop',
-      'Alex',
-      'Daniel',
-    ];
-    for (const name of preferred) {
+
+    // Pick male voice
+    for (const name of MALE_VOICE_NAMES) {
       const found = voices.find((v) => v.name === name);
-      if (found) { preferredVoice = found; return; }
+      if (found) { maleVoice = found; break; }
     }
-    // Fallback: first English voice
-    preferredVoice = voices.find((v) => v.lang.startsWith('en')) ?? null;
+    if (!maleVoice) {
+      // Fallback: first English male voice or any English voice
+      maleVoice = voices.find((v) => v.lang.startsWith('en') && /male|david|alex|daniel|fred/i.test(v.name))
+        ?? voices.find((v) => v.lang.startsWith('en'))
+        ?? null;
+    }
+
+    // Pick female voice
+    for (const name of FEMALE_VOICE_NAMES) {
+      const found = voices.find((v) => v.name === name);
+      if (found) { femaleVoice = found; break; }
+    }
+    if (!femaleVoice) {
+      // Fallback: first English female voice or second English voice
+      femaleVoice = voices.find((v) => v.lang.startsWith('en') && /female|zira|samantha|victoria|moira/i.test(v.name))
+        ?? voices.find((v) => v.lang.startsWith('en') && v !== maleVoice)
+        ?? voices.find((v) => v.lang.startsWith('en'))
+        ?? null;
+    }
   }
 
   if (synth.onvoiceschanged !== undefined) {
-    synth.onvoiceschanged = pickVoice;
+    synth.onvoiceschanged = pickVoices;
   }
-  pickVoice();
+  pickVoices();
 
   return {
     isSupported: true,
 
-    speak(text: string, onStart?: () => void, onEnd?: () => void) {
+    speak(text: string, gender: TtsGender = 'MALE', onStart?: () => void, onEnd?: () => void) {
       // Cancel any ongoing speech
       synth.cancel();
 
-      // Split into chunks (synthesis has a character limit per utterance)
-      const chunks = text.match(/.{1,200}[.!?,\s]/g) ?? [text];
+      const voice = gender === 'FEMALE' ? femaleVoice : maleVoice;
+
+      // Split into manageable chunks (synthesis has a character limit per utterance)
+      const chunks = text.match(/.{1,200}(?:[.!?,\s]|$)/g) ?? [text];
 
       let chunkIndex = 0;
 
@@ -73,9 +106,9 @@ function createTextToSpeechService(): TextToSpeechService {
           return;
         }
         const utter = new SpeechSynthesisUtterance(chunks[chunkIndex]);
-        if (preferredVoice) utter.voice = preferredVoice;
-        utter.rate = 0.95;
-        utter.pitch = 1.0;
+        if (voice) utter.voice = voice;
+        utter.rate = gender === 'FEMALE' ? 1.0 : 0.95;
+        utter.pitch = gender === 'FEMALE' ? 1.1 : 0.95;
         utter.volume = 1.0;
 
         if (chunkIndex === 0) {

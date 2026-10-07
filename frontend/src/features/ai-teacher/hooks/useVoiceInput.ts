@@ -10,6 +10,38 @@ export interface UseVoiceInputReturn {
   startRecording: () => void;
   stopRecording: () => void;
   clearTranscript: () => void;
+  checkMicPermission: () => Promise<'granted' | 'prompt' | 'denied'>;
+}
+
+/**
+ * Check browser microphone permission state.
+ * Returns 'granted', 'prompt', or 'denied'.
+ * Falls back to 'prompt' on browsers that don't support the Permissions API.
+ */
+export async function checkMicPermission(): Promise<'granted' | 'prompt' | 'denied'> {
+  try {
+    if (!navigator.permissions) return 'prompt';
+    const result = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    return result.state as 'granted' | 'prompt' | 'denied';
+  } catch {
+    // Permissions API not supported for microphone in this browser — assume prompt
+    return 'prompt';
+  }
+}
+
+/**
+ * Request microphone access from the browser.
+ * Returns true if access was granted, false if denied/error.
+ */
+export async function requestMicAccess(): Promise<boolean> {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // Immediately stop all tracks — we just needed the permission prompt
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function useVoiceInput(onFinalTranscript?: (text: string) => void): UseVoiceInputReturn {
@@ -77,5 +109,6 @@ export function useVoiceInput(onFinalTranscript?: (text: string) => void): UseVo
     startRecording,
     stopRecording,
     clearTranscript,
+    checkMicPermission,
   };
 }

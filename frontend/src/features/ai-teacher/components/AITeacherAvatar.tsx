@@ -1,8 +1,9 @@
 import { cn } from '@/lib/utils';
-import type { TeacherAvatarState } from '../types/aiTeacher.types';
+import type { TeacherAvatarState, VoiceArtist } from '../types/aiTeacher.types';
 
 interface AITeacherAvatarProps {
   state: TeacherAvatarState;
+  gender?: VoiceArtist;   // 'MALE' = Jit (default) | 'FEMALE' = Myra
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -12,8 +13,19 @@ const sizeMap = {
   lg: { wrapper: 'w-52 h-52', img: 'w-44 h-44', ring: 'w-52 h-52' },
 };
 
-export function AITeacherAvatar({ state, size = 'md' }: AITeacherAvatarProps) {
+/** Avatar image src by gender */
+function getAvatarSrc(gender: VoiceArtist = 'MALE'): string {
+  return gender === 'FEMALE' ? '/ai-teacher-avatar-female.jpg' : '/ai-teacher-avatar.png';
+}
+
+/** Display name by gender */
+export function getAvatarName(gender: VoiceArtist = 'MALE'): string {
+  return gender === 'FEMALE' ? 'Myra' : 'Jit';
+}
+
+export function AITeacherAvatar({ state, gender = 'MALE', size = 'md' }: AITeacherAvatarProps) {
   const sz = sizeMap[size];
+  const avatarSrc = getAvatarSrc(gender);
 
   return (
     <div className={cn('relative flex items-center justify-center flex-shrink-0', sz.wrapper)}>
@@ -66,8 +78,8 @@ export function AITeacherAvatar({ state, size = 'md' }: AITeacherAvatarProps) {
         )}
       >
         <img
-          src="/ai-teacher-avatar.jpg"
-          alt="AI Teacher"
+          src={avatarSrc}
+          alt={getAvatarName(gender)}
           className="w-full h-full object-cover object-top"
           draggable={false}
         />

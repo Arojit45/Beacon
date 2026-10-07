@@ -191,7 +191,9 @@ export function WorkspacePage() {
         state={teacherState}
         actions={teacherActions}
         problemTitle={state.problem.title}
+        problemId={numericProblemId}
         language={state.language.label}
+        code={state.code}
       />
     </div>
   );

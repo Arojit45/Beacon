@@ -9,11 +9,11 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, login } = useAuth();
 
   useEffect(() => {
-    // If not loading and not authenticated, immediately trigger the gateway login redirect
+    // If not loading and not authenticated, redirect to landing page
     if (!isLoading && !isAuthenticated) {
-      login();
+      window.location.href = '/';
     }
-  }, [isLoading, isAuthenticated, login]);
+  }, [isLoading, isAuthenticated]);
 
   // While checking auth, show a loading state
   if (isLoading) {

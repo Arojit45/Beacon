@@ -1,14 +1,16 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { Send, Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { MicPermissionModal } from './MicPermissionModal';
+import { checkMicPermission, requestMicAccess } from '../hooks/useVoiceInput';
 
 interface AITeacherInputProps {
   value: string;
   onChange: (text: string) => void;
-  onSend: (text: string) => void;
-  onMicToggle: () => void;
+  onSend: (text: string, isVoice?: boolean) => void;
+  onMicStart: () => void;   // called when recording actually starts
+  onMicStop: () => void;    // called when recording stops
   onToggleAudio: () => void;
-  onSwitchToVoice: () => void;
   isLoading: boolean;
   isRecording: boolean;
   audioEnabled: boolean;
@@ -20,9 +22,9 @@ export function AITeacherInput({
   value,
   onChange,
   onSend,
-  onMicToggle,
+  onMicStart,
+  onMicStop,
   onToggleAudio,
-  onSwitchToVoice,
   isLoading,
   isRecording,
   audioEnabled,
@@ -30,36 +32,75 @@ export function AITeacherInput({
   interimTranscript,
 }: AITeacherInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [micModal, setMicModal] = useState<null | 'prompt' | 'denied'>(null);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       if (!isLoading && value.trim()) {
-        onSend(value);
+        onSend(value, false); // typed = isVoice: false
       }
     }
   };
 
   const handleSend = () => {
     if (!isLoading && value.trim()) {
-      onSend(value);
+      onSend(value, false);
       inputRef.current?.focus();
+    }
+  };
+
+  /** Handle mic button click — check permission first */
+  const handleMicClick = async () => {
+    if (isRecording) {
+      onMicStop();
+      return;
+    }
+
+    const perm = await checkMicPermission();
+
+    if (perm === 'granted') {
+      // Permission already granted — start recording
+      onMicStart();
+    } else if (perm === 'denied') {
+      // Blocked — show info modal
+      setMicModal('denied');
+    } else {
+      // 'prompt' — show our custom prompt before triggering the browser dialog
+      setMicModal('prompt');
+    }
+  };
+
+  /** User clicked "Allow" in our modal — trigger browser permission then start */
+  const handleModalAllow = async () => {
+    setMicModal(null);
+    const granted = await requestMicAccess();
+    if (granted) {
+      onMicStart();
+    } else {
+      // If denied after our prompt, show blocked info next time they click
+      // Just close silently for now
     }
   };
 
   return (
     <div className="flex-shrink-0">
-      {/* Voice mode switch row */}
+      {/* Mic permission modal */}
+      {micModal && (
+        <MicPermissionModal
+          permissionState={micModal}
+          onAllow={handleModalAllow}
+          onCancel={() => setMicModal(null)}
+        />
+      )}
+
+      {/* Controls row */}
       <div className="flex items-center justify-between px-3 py-1.5 border-t border-[#1e1e2a]">
-        <button
-          id="teacher-switch-voice-btn"
-          onClick={onSwitchToVoice}
-          className="flex items-center gap-1.5 text-[10px] text-[#555] hover:text-violet-400 transition-colors duration-150 cursor-pointer"
-          aria-label="Switch to voice mode"
-        >
+        {/* Talk label — subtle, no navigate */}
+        <span className="flex items-center gap-1.5 text-[10px] text-[#444]">
           <Mic size={10} />
-          <span>Talk instead</span>
-        </button>
+          <span>Use mic to speak</span>
+        </span>
 
         {/* Audio toggle */}
         <button
@@ -98,11 +139,11 @@ export function AITeacherInput({
           />
         </div>
 
-        {/* Mic button */}
+        {/* Mic button — only if speech is supported */}
         {micSupported && (
           <button
             id="teacher-mic-btn"
-            onClick={onMicToggle}
+            onClick={handleMicClick}
             disabled={isLoading}
             aria-label={isRecording ? 'Stop recording' : 'Start voice input'}
             title={isRecording ? 'Stop recording' : 'Start voice input'}
