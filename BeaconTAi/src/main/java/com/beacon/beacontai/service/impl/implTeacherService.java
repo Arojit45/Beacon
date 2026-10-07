@@ -1,6 +1,7 @@
 package com.beacon.beacontai.service.impl;
 
 import com.beacon.beacontai.dto.ProblemResDto;
+import com.beacon.beacontai.dto.TeacherAiConversationResDto;
 import com.beacon.beacontai.dto.TeacherAiReqDto;
 import com.beacon.beacontai.dto.TeacherAiResDto;
 import com.beacon.beacontai.entity.TeacherConversation;
@@ -8,6 +9,7 @@ import com.beacon.beacontai.repo.TeacherConversationRepo;
 import com.beacon.beacontai.service.ITeacherService;
 import com.beacon.beacontai.service.api.GetAccessTokenFromKeycloak;
 import com.beacon.beacontai.service.codeService_apis.CodeSpaceClient;
+import com.beacon.beacontai.service.utils.Extractor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
@@ -29,19 +31,17 @@ public class implTeacherService implements ITeacherService {
     private final TeacherAiService teacherAiService;
     private final ChatMemory chatMemory;
     @Override
-    public TeacherAiResDto conversation(TeacherAiReqDto teacherAiReqDto,String userKeycloakId) {
+    public TeacherAiConversationResDto conversation(TeacherAiReqDto teacherAiReqDto,String userKeycloakId) {
         String accessToken = getAccessTokenFromKeycloak.getAccessToken();
         ProblemResDto problemResDto = client.getAllProblemsInfo(teacherAiReqDto.problemId(),accessToken);
         TeacherConversation savedTeacherConversation = teacherConversationRepo.findTeacherConversationByUserIdAndProblemId(userKeycloakId,problemResDto.getProblemId());
         if(savedTeacherConversation==null){
             savedTeacherConversation = teacherDBService.save(problemResDto,userKeycloakId);
         }
-        System.out.println(savedTeacherConversation);
         //Same Message For User
         String userPromptConstruct = userPromptTemplate.build(problemResDto,teacherAiReqDto);
-        System.out.println(userPromptConstruct);
         String message = teacherAiService.connect(savedTeacherConversation.getId(),userPromptConstruct);
-        return new TeacherAiResDto("Teacher",message);
+        return new TeacherAiConversationResDto("Teacher",message,teacherAiReqDto.isAudio(),teacherAiReqDto.voiceArtist());
     }
 
     @Override
@@ -59,7 +59,7 @@ public class implTeacherService implements ITeacherService {
                             }
                             else return new TeacherAiResDto(
                                     "me",
-                                    message.getText()
+                                    new Extractor().Extract(message.getText())
                             );
                         }
                 )
