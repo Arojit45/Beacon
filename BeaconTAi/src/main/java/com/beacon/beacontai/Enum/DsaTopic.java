@@ -1,0 +1,26 @@
+package com.beacon.beacontai.Enum;
+
+public enum DsaTopic {
+    ARRAYS ,
+    STRINGS,
+    HASHING,
+    TWO_POINTERS,
+    SLIDING_WINDOW,
+    PREFIX_SUM,
+    BINARY_SEARCH,
+    LINKED_LIST,
+    STACK,
+    QUEUE,
+    DEQUE,
+    RECURSION,
+    BACKTRACKING,
+    TREES,
+    BINARY_SEARCH_TREE,
+    HEAP_PRIORITY_QUEUE,
+    GREEDY,
+    GRAPHS,
+    DYNAMIC_PROGRAMMING,
+    TRIE,
+    BIT_MANIPULATION
+
+}

@@ -1,0 +1,11 @@
+package com.beacon.beacontai.Enum;
+
+public enum InsightType {
+    CONCEPTUAL_GAP,
+    PATTERN_CONFUSION,
+    REASONING_MISTAKE,
+    IMPLEMENTATION_ISSUE,
+    COMPLEXITY_MISUNDERSTANDING,
+    STRENGTH,
+    LEARNING_PREFERENCE
+}

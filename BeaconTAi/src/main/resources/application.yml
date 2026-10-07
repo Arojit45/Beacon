@@ -28,6 +28,7 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
+          issuer-uri: "http://localhost:9090/realms/Beacon"
   ai:
     google:
       genai:
@@ -35,6 +36,12 @@ spring:
         chat:
           model: "gemini-3.6-flash"
           temperature: "0.5"
+          candidate-count: 1
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
 eureka:
   instance:
     hostname: localhost
@@ -55,3 +62,15 @@ logging:
 app:
   config:
     baseUrl: "http://localhost:8080/beacon/api/v1/code/problem/"
+
+keycloak:
+  token_Url: "http://localhost:9090/realms/Beacon/protocol/openid-connect/token"
+  client_ID: ${KEYCLOAK_SERVER_CLCIENT_ID}
+  client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
+  grant_Type: "client_credentials"
+codeSpace:
+  base_url: "http://localhost:8080/beacon/api/v1/"
+#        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
+cache:
+  cache_code_accessToken: "user-service-token"
+

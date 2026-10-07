@@ -1,12 +1,16 @@
 package com.beacon.beacontai.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record TeacherAiReqDto(
-        @NotBlank(message = "ProblemId never be null")
+        @NotNull
         Long problemId,
         @NotBlank(message = "sourceCode never be Blank")
         String sourceCode,
-        String userMessage //message is optional
+        String lang,
+        String userMessage, //message is optional
+        boolean isAudio,
+        String voiceArtist
 ) {
 }

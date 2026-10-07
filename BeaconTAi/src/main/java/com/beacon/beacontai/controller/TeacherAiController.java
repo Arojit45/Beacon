@@ -24,12 +24,15 @@ public class TeacherAiController {
     private final ITeacherService iTeacherService;
     private final ChatClient client;
 
-    @PostMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> teacherController(@RequestBody @Valid TeacherAiReqDto teacherAiReqDto,@AuthenticationPrincipal Jwt jwt){
-        return ResponseEntity.status(HttpStatus.OK).body(iTeacherService.conversation(teacherAiReqDto, (String) jwt.getClaims().get("email")));
+    @PostMapping(value = "/chat",version = "1.0")
+    public ResponseEntity<?> teacherChat(@RequestBody @Valid TeacherAiReqDto teacherAiReqDto,@AuthenticationPrincipal Jwt jwt){
+        String userId = jwt.getClaims().get("sub").toString();
+        return ResponseEntity.status(HttpStatus.OK).body(iTeacherService.conversation(teacherAiReqDto,userId));
     }
-    @GetMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> teacher(@AuthenticationPrincipal Jwt jwt){
-        return ResponseEntity.status(HttpStatus.OK).body(client.prompt("Hello").call().content());
+
+    @GetMapping(value = "/past/{problemId}",version = "1.0")
+    public ResponseEntity<?> teacherPast(@PathVariable Long problemId ,@AuthenticationPrincipal Jwt jwt){
+        String userId = jwt.getClaims().get("sub").toString();
+        return ResponseEntity.status(HttpStatus.OK).body(iTeacherService.pastMessages(problemId,userId));
     }
 }
