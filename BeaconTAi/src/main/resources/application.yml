@@ -2,6 +2,8 @@ server:
   port: 8082
   servlet:
     context-path: "/beacon/api/v1/ai"
+  tomcat:
+    max-swallow-size: 1MB
 spring:
   application:
     name: "AISERVICE"

@@ -10,7 +10,7 @@ public class PathConfig {
 
     @Bean(name = "AllowOriginsPath")
     public List<String> allowOrigin(){
-       return   List.of("http://localhost:8071/**","http://localhost:5173/");
+       return   List.of("http://localhost:5173/");
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
