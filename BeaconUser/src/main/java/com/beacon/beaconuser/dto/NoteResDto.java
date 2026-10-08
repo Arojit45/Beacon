@@ -1,7 +1,7 @@
 package com.beacon.beaconuser.dto;
 
 public record NoteResDto(
-        String contend,
+        String content,
         boolean isExist
 ) {
 }

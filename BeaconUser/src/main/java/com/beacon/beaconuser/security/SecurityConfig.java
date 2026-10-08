@@ -12,6 +12,11 @@
     import org.springframework.security.config.http.SessionCreationPolicy;
     import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
     import org.springframework.security.web.SecurityFilterChain;
+    import org.springframework.web.cors.CorsConfiguration;
+    import org.springframework.web.cors.CorsConfigurationSource;
+    import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+    import java.util.List;
 
     @Configuration
     @EnableWebSecurity
@@ -26,16 +31,35 @@
             jwtAuthenticationConverter.setPrincipalClaimName("email");
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
-                    .authorizeHttpRequests(auth->{
-                        pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
-                    })
                     .sessionManagement(session->session
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .authorizeHttpRequests(auth->{
+                        pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
+                        auth.anyRequest().denyAll();
+                    })
                     .oauth2ResourceServer(config->config
                             .jwt(jwtConfigurer -> jwtConfigurer
                                     .jwtAuthenticationConverter(jwtAuthenticationConverter)))
                     .formLogin(AbstractHttpConfigurer::disable)
                     .cors(AbstractHttpConfigurer::disable)
                     .build();
+        }
+
+        public CorsConfigurationSource configurationSource(){
+            CorsConfiguration corsConfiguration = new CorsConfiguration();
+            corsConfiguration.setAllowedOrigins(pathConfig.allowOrigin());
+            corsConfiguration.setAllowCredentials(true);
+            corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+            corsConfiguration.setAllowedHeaders(List.of(
+                    "Authorization",
+                    "Content-Type",
+                    "Accept",
+                    "Origin","API-VERSION",
+                    "X-API-REQUEST_TIME"
+            ));
+            corsConfiguration.setMaxAge(3600L);
+            UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
+            urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
+            return urlBasedCorsConfigurationSource;
         }
     }

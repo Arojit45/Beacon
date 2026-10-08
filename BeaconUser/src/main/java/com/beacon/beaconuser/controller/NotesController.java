@@ -5,6 +5,7 @@ import com.beacon.beaconuser.dto.NotesReqDto;
 import com.beacon.beaconuser.dto.NotesView;
 import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public class NotesController {
     private final IUserService iUserService;
 
     @PostMapping(value = "/",version = "1.0")
-    public ResponseEntity<?> ModifyNote(@RequestBody NotesReqDto notesReqDto,
+    public ResponseEntity<?> ModifyNote(@RequestBody @Valid NotesReqDto notesReqDto,
                                         @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.modifyNotes(keycloakId,notesReqDto));

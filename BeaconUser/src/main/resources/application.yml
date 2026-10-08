@@ -3,6 +3,8 @@ server:
   port: 8083
   servlet:
     context-path: "/beacon/api/v1/user"
+  tomcat:
+    max-swallow-size: 1MB
 spring:
   application:
     name: "USERSERVICE"
