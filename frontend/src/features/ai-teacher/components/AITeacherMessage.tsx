@@ -13,7 +13,7 @@ function formatTime(date: Date): string {
 }
 
 const avatarSrc = (gender?: VoiceArtist) =>
-  gender === 'FEMALE' ? '/ai-teacher-avatar-female.jpg' : '/ai-teacher-avatar.jpg';
+  gender === 'FEMALE' ? '/myra-avatar-beacon-real.jpg' : '/ai-teacher-avatar.jpg';
 
 export function AITeacherMessage({ message, avatarGender }: AITeacherMessageProps) {
   const isTeacher = message.role === 'teacher';

@@ -53,7 +53,7 @@ const initialState: AITeacherState = {
   audioEnabled: false,
   mode: 'text',
   avatarState: 'idle',
-  avatarGender: 'MALE',       // Jit is the default avatar
+  avatarGender: 'FEMALE',       // Myra is the default avatar
   lastInputWasAudio: false,
   error: null,
   sessionId: generateSessionId(),
@@ -143,7 +143,7 @@ export function useAITeacher({
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     messages: initialMessages ?? [],
-    avatarGender: initialAvatarGender ?? 'MALE',
+    avatarGender: initialAvatarGender ?? 'FEMALE',
   });
   const stateRef = useRef(state);
   stateRef.current = state;

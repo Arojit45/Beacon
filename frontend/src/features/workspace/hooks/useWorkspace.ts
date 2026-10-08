@@ -121,6 +121,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
         topic: data.topic,
         difficulty: normaliseDifficulty(data.difficulty),
         constraints: data.constrain,
+        companies: data.companies ?? [],
         apiTestCases,
         likes: 0,
         dislikes: 0,

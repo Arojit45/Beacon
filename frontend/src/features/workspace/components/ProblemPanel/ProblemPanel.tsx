@@ -212,7 +212,6 @@ export function ProblemPanel({
             </div>
           )}
 
-          {/* Constraints */}
           {problem.constraints && problem.constraints.length > 0 && (
             <div>
               <p className="text-[0.875rem] font-semibold text-[#e0e0e0] mb-3 tracking-tight">
@@ -231,6 +230,76 @@ export function ProblemPanel({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* Companies */}
+          {problem.companies && problem.companies.length > 0 && (
+            <div>
+              {/* Section header */}
+              <div className="flex items-center gap-2 mb-3">
+                <p className="text-[0.875rem] font-semibold text-[#e0e0e0] tracking-tight">
+                  Asked by Companies
+                </p>
+                <span
+                  className="text-[0.65rem] font-semibold px-1.5 py-0.5 rounded-full"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,146,60,0.15))',
+                    color: '#f59e0b',
+                    border: '1px solid rgba(251,191,36,0.2)',
+                  }}
+                >
+                  {problem.companies.length}
+                </span>
+              </div>
+
+              {/* Company chips */}
+              <div className="flex flex-wrap gap-2">
+                {problem.companies.map((company) => {
+                  const slug = company.toLowerCase().replace(/\s+/g, '');
+                  const logoUrl = `https://logo.clearbit.com/${slug}.com`;
+                  const fallbackUrl = `https://www.google.com/s2/favicons?sz=32&domain=${slug}.com`;
+                  return (
+                    <div
+                      key={company}
+                      className="group flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all duration-200 cursor-default"
+                      style={{
+                        background: 'linear-gradient(135deg, #161616, #1a1a1a)',
+                        border: '1px solid #242424',
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLElement).style.border = '1px solid rgba(251,191,36,0.35)';
+                        (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #1c1c1c, #202020)';
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLElement).style.border = '1px solid #242424';
+                        (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #161616, #1a1a1a)';
+                      }}
+                    >
+                      {/* Company Logo */}
+                      <div className="w-4 h-4 rounded-sm overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        <img
+                          src={logoUrl}
+                          alt={company}
+                          className="w-4 h-4 object-contain"
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (img.src !== fallbackUrl) {
+                              img.src = fallbackUrl;
+                            } else {
+                              img.style.display = 'none';
+                            }
+                          }}
+                        />
+                      </div>
+                      {/* Company name */}
+                      <span className="text-[0.75rem] font-medium text-[#b0b0b0] group-hover:text-[#d0d0d0] transition-colors duration-150 tracking-wide">
+                        {company}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

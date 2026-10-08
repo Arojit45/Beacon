@@ -10,12 +10,9 @@ import type { DashProfile } from '@/features/problems/api/dashboardApi';
 interface AppHeaderProps {
   /** Optional left-slot content (e.g. workspace problem-list nav) */
   leftContent?: React.ReactNode;
-  /** Whether to show the global search bar (default: true) */
-  showSearch?: boolean;
 }
 
-export function AppHeader({ leftContent, showSearch = true }: AppHeaderProps) {
-  const [searchFocused, setSearchFocused] = useState(false);
+export function AppHeader({ leftContent }: AppHeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [profile, setProfile] = useState<DashProfile | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,7 +61,7 @@ export function AppHeader({ leftContent, showSearch = true }: AppHeaderProps) {
         >
           <BeaconLogo size={28} variant="gradient" />
           <span className="text-[#e8e8e8] font-bold text-base tracking-tight hidden sm:block select-none">
-            beacon
+            Beacon
           </span>
         </button>
 
@@ -80,30 +77,7 @@ export function AppHeader({ leftContent, showSearch = true }: AppHeaderProps) {
       </div>
 
       {/* ── Center: Search ──────────────────────────────────── */}
-      {showSearch && (
-        <div className="flex-1 max-w-[340px] hidden md:block">
-          <div
-            className={cn(
-              'flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-150',
-              searchFocused
-                ? 'border-amber-500/40 bg-[#1a1a1a]'
-                : 'border-[#2a2a2a] bg-[#141414] hover:border-[#3a3a3a]',
-            )}
-          >
-            <Search size={14} className="text-[#555] flex-shrink-0" />
-            <input
-              type="text"
-              placeholder="Search problems, topics..."
-              className="flex-1 bg-transparent text-sm text-[#ccc] placeholder:text-[#444] outline-none min-w-0"
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-            />
-            <kbd className="hidden lg:flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] text-[#444] border border-[#2a2a2a] font-mono bg-[#0f0f0f] flex-shrink-0">
-              Ctrl K
-            </kbd>
-          </div>
-        </div>
-      )}
+      <div className="flex-1 max-w-[340px] hidden md:block"></div>
 
       {/* ── Right: User utilities ───────────────────────────── */}
       <div className="flex items-center gap-2 flex-shrink-0">

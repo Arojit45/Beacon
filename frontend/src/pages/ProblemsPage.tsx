@@ -4,6 +4,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { SearchAndFilters } from '@/features/problems/components/SearchAndFilters';
 import { TopicTabs } from '@/features/problems/components/TopicTabs';
 import { ProblemTable } from '@/features/problems/components/ProblemTable';
+import { ProblemGrid } from '@/features/problems/components/ProblemGrid';
 import { Pagination } from '@/features/problems/components/Pagination';
 import { DailyStreakCalendar } from '@/features/problems/components/DailyStreakCalendar';
 import { ProblemStats } from '@/features/problems/components/ProblemStats';
@@ -26,6 +27,7 @@ export function ProblemsPage() {
   const [topic, setTopic] = useState('All');
   const [sortBy, setSortBy] = useState<SortByOption>('id');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   const [problems, setProblems] = useState<ProblemListItem[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -150,7 +152,7 @@ export function ProblemsPage() {
       <Sidebar />
 
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <AppHeader showSearch={true} />
+        <AppHeader />
 
         <div className="flex flex-1 min-h-0 overflow-hidden">
 
@@ -190,6 +192,8 @@ export function ProblemsPage() {
                 onTopicChange={handleTopicChange}
                 onSortByChange={handleSortBy}
                 onReset={handleReset}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
               />
             </div>
 
@@ -221,13 +225,23 @@ export function ProblemsPage() {
 
               {!loading && !error && (
                 <>
-                  <ProblemTable
-                    problems={problems}
-                    bookmarkMap={bookmarkMap}
-                    onBookmarkToggled={(id, val) =>
-                      setBookmarkMap(prev => ({ ...prev, [String(id)]: val }))
-                    }
-                  />
+                  {viewMode === 'list' ? (
+                    <ProblemTable
+                      problems={problems}
+                      bookmarkMap={bookmarkMap}
+                      onBookmarkToggled={(id, val) =>
+                        setBookmarkMap(prev => ({ ...prev, [String(id)]: val }))
+                      }
+                    />
+                  ) : (
+                    <ProblemGrid
+                      problems={problems}
+                      bookmarkMap={bookmarkMap}
+                      onBookmarkToggled={(id, val) =>
+                        setBookmarkMap(prev => ({ ...prev, [String(id)]: val }))
+                      }
+                    />
+                  )}
                   <div className="px-4 border-t border-[#1f1f1f]">
                     <Pagination
                       currentPage={page}

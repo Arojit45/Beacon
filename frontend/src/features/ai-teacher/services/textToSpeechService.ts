@@ -1,9 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Text-to-Speech Service
 //
-// Wraps the browser Web Speech Synthesis API.
-// Selects gender-appropriate voice for Jit (MALE) and Myra (FEMALE).
+// Wraps the google-tts-api library for Google Translate's unofficial TTS.
 // ─────────────────────────────────────────────────────────────────────────────
+
+import * as googleTTS from 'google-tts-api';
 
 export type TtsGender = 'MALE' | 'FEMALE';
 
@@ -15,127 +16,100 @@ export interface TextToSpeechService {
 }
 
 function createTextToSpeechService(): TextToSpeechService {
-  const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
-
-  if (!synth) {
-    return {
-      isSupported: false,
-      speak: (_text, _gender, _onStart, onEnd) => { onEnd?.(); },
-      stop: () => {},
-      isSpeaking: () => false,
-    };
-  }
-
-  // ─── Voice selection ────────────────────────────────────────────────────────
-
-  // Jit — male voice preferences (in priority order)
-  const MALE_VOICE_NAMES = [
-    'Google US English',
-    'Microsoft David Desktop - English (United States)',
-    'Microsoft David - English (United States)',
-    'Alex',
-    'Daniel',
-    'Fred',
-  ];
-
-  // Myra — female voice preferences (in priority order)
-  const FEMALE_VOICE_NAMES = [
-    'Google UK English Female',
-    'Microsoft Zira Desktop - English (United States)',
-    'Microsoft Zira - English (United States)',
-    'Google US English Female',
-    'Samantha',
-    'Victoria',
-    'Moira',
-  ];
-
-  let maleVoice: SpeechSynthesisVoice | null = null;
-  let femaleVoice: SpeechSynthesisVoice | null = null;
-
-  function pickVoices() {
-    const voices = synth.getVoices();
-
-    // Pick male voice
-    for (const name of MALE_VOICE_NAMES) {
-      const found = voices.find((v) => v.name === name);
-      if (found) { maleVoice = found; break; }
-    }
-    if (!maleVoice) {
-      // Fallback: first English male voice or any English voice
-      maleVoice = voices.find((v) => v.lang.startsWith('en') && /male|david|alex|daniel|fred/i.test(v.name))
-        ?? voices.find((v) => v.lang.startsWith('en'))
-        ?? null;
-    }
-
-    // Pick female voice
-    for (const name of FEMALE_VOICE_NAMES) {
-      const found = voices.find((v) => v.name === name);
-      if (found) { femaleVoice = found; break; }
-    }
-    if (!femaleVoice) {
-      // Fallback: first English female voice or second English voice
-      femaleVoice = voices.find((v) => v.lang.startsWith('en') && /female|zira|samantha|victoria|moira/i.test(v.name))
-        ?? voices.find((v) => v.lang.startsWith('en') && v !== maleVoice)
-        ?? voices.find((v) => v.lang.startsWith('en'))
-        ?? null;
-    }
-  }
-
-  if (synth.onvoiceschanged !== undefined) {
-    synth.onvoiceschanged = pickVoices;
-  }
-  pickVoices();
+  let currentAudio: HTMLAudioElement | null = null;
+  let isCurrentlySpeaking = false;
 
   return {
     isSupported: true,
 
     speak(text: string, gender: TtsGender = 'MALE', onStart?: () => void, onEnd?: () => void) {
-      // Cancel any ongoing speech
-      synth.cancel();
+      this.stop();
 
-      const voice = gender === 'FEMALE' ? femaleVoice : maleVoice;
+      // Clean text: remove code blocks, markdown symbols, and newlines
+      const cleanText = text
+        .replace(/```[\s\S]*?```/g, ' [code snippet] ')
+        .replace(/`[^`]+`/g, ' [code] ')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // link text only
+        .replace(/[#*_~-]/g, ' ')
+        .replace(/\n+/g, '. ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
 
-      // Split into manageable chunks (synthesis has a character limit per utterance)
-      const chunks = text.match(/.{1,200}(?:[.!?,\s]|$)/g) ?? [text];
+      if (!cleanText) {
+        onEnd?.();
+        return;
+      }
 
-      let chunkIndex = 0;
+      // google-tts-api doesn't support gender directly. We can use different dialects.
+      const lang = gender === 'MALE' ? 'en-GB' : 'en-US';
 
-      function speakChunk() {
-        if (chunkIndex >= chunks.length) {
+      try {
+        const results = googleTTS.getAllAudioUrls(cleanText, {
+          lang,
+          slow: false,
+          host: 'https://translate.google.com',
+          splitPunct: ',.?',
+        });
+
+        if (results.length === 0) {
           onEnd?.();
           return;
         }
-        const utter = new SpeechSynthesisUtterance(chunks[chunkIndex]);
-        if (voice) utter.voice = voice;
-        utter.rate = gender === 'FEMALE' ? 1.0 : 0.95;
-        utter.pitch = gender === 'FEMALE' ? 1.1 : 0.95;
-        utter.volume = 1.0;
 
-        if (chunkIndex === 0) {
-          utter.onstart = () => onStart?.();
-        }
+        let currentIndex = 0;
+        isCurrentlySpeaking = true;
+        onStart?.();
 
-        utter.onend = () => {
-          chunkIndex++;
-          speakChunk();
+        const playNext = () => {
+          if (!isCurrentlySpeaking) return; // stopped
+          if (currentIndex >= results.length) {
+            isCurrentlySpeaking = false;
+            onEnd?.();
+            return;
+          }
+
+          currentAudio = new Audio(results[currentIndex].url);
+          currentAudio.preservesPitch = false;
+          // Note: HTML5 Audio doesn't allow changing gender.
+          
+          currentAudio.onended = () => {
+            currentIndex++;
+            playNext();
+          };
+          
+          currentAudio.onerror = (e) => {
+            console.error("Audio playback error", e);
+            currentIndex++;
+            playNext();
+          };
+
+          currentAudio.play().catch(e => {
+            console.error("Audio play failed:", e);
+            currentIndex++;
+            playNext();
+          });
         };
 
-        utter.onerror = () => {
-          onEnd?.();
-        };
+        playNext();
 
-        synth.speak(utter);
+      } catch (err) {
+        console.error("TTS generation error", err);
+        isCurrentlySpeaking = false;
+        onEnd?.();
       }
-
-      speakChunk();
     },
 
     stop() {
-      synth.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.src = '';
+        currentAudio = null;
+      }
+      isCurrentlySpeaking = false;
     },
 
     isSpeaking() {
-      return synth.speaking;
+      return isCurrentlySpeaking;
     },
   };
 }

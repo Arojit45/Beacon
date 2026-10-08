@@ -25,6 +25,7 @@ export interface CodespaceApiResponse {
   topic: string;
   difficulty: 'EASY' | 'MEDIUM' | 'HARD';
   constrain: string[];
+  companies: string[];
   solutionSignature: string;
   testCaseResDtoList: TestCaseResDto[];
 }

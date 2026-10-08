@@ -238,7 +238,7 @@ export function ProfilePage() {
 
   if (loading) return (
     <div className="flex h-screen overflow-hidden bg-[#0a0a0a]">
-      <Sidebar /><div className="flex flex-col flex-1 min-w-0 overflow-hidden"><AppHeader showSearch={false} />
+      <Sidebar /><div className="flex flex-col flex-1 min-w-0 overflow-hidden"><AppHeader />
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4"><Loader2 size={32} className="animate-spin text-amber-500" /><p className="text-sm text-[#555]">Loading profile...</p></div>
         </div>
@@ -248,7 +248,7 @@ export function ProfilePage() {
 
   if (fetchErr) return (
     <div className="flex h-screen overflow-hidden bg-[#0a0a0a]">
-      <Sidebar /><div className="flex flex-col flex-1 min-w-0 overflow-hidden"><AppHeader showSearch={false} />
+      <Sidebar /><div className="flex flex-col flex-1 min-w-0 overflow-hidden"><AppHeader />
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-center px-6">
             <AlertCircle size={32} className="text-red-500" />
@@ -264,7 +264,7 @@ export function ProfilePage() {
     <div className="flex h-screen overflow-hidden bg-[#0a0a0a]">
       <Sidebar />
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <AppHeader showSearch={false} />
+        <AppHeader />
         <main className="flex-1 min-w-0 overflow-y-auto px-6 py-8 md:px-10 hide-scrollbar">
 
           {/* -- Hero -- */}

@@ -84,7 +84,7 @@ export function NotesPage() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-600/5 blur-[120px] pointer-events-none" />
         <div className="absolute top-[20%] right-[20%] w-[30%] h-[30%] rounded-full bg-indigo-600/5 blur-[100px] pointer-events-none" />
 
-        <AppHeader showSearch={false} />
+        <AppHeader />
         
         <main className="flex-1 min-w-0 overflow-y-auto px-8 py-10 relative z-10 scrollbar-hide scroll-smooth transform-gpu">
           <div className="max-w-4xl mx-auto">

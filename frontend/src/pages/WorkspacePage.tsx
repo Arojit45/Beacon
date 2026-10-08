@@ -99,7 +99,7 @@ export function WorkspacePage() {
     <div className="flex flex-col h-screen overflow-hidden bg-[#0d0d0d]">
       {/* Top navbar */}
       <AppHeader
-        showSearch={false}
+
         leftContent={
           <WorkspaceHeader
             problemId={numericProblemId}

@@ -15,7 +15,7 @@ const sizeMap = {
 
 /** Avatar image src by gender */
 function getAvatarSrc(gender: VoiceArtist = 'MALE'): string {
-  return gender === 'FEMALE' ? '/ai-teacher-avatar-female.jpg' : '/ai-teacher-avatar.png';
+  return gender === 'FEMALE' ? '/myra-avatar-beacon-real.jpg' : '/ai-teacher-avatar.png';
 }
 
 /** Display name by gender */

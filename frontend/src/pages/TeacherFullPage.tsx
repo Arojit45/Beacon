@@ -90,7 +90,7 @@ export function TeacherFullPage() {
   const problemId: number = locationState.problemId ?? 0;
   const language: string = locationState.language ?? 'JAVA';
   const initialCode: string = locationState.code ?? '';
-  const initialGender: VoiceArtist = locationState.avatarGender ?? 'MALE';
+  const initialGender: VoiceArtist = locationState.avatarGender ?? 'FEMALE';
   const fromCodespace = Boolean(locationState.problemId);
 
   const [local, dispatch] = useReducer(reducer, {

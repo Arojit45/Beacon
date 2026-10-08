@@ -494,7 +494,7 @@ export function SubmissionsPage() {
       <Sidebar />
 
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <AppHeader showSearch={false} />
+        <AppHeader />
 
         <main className="flex-1 min-h-0 overflow-y-auto">
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px]">

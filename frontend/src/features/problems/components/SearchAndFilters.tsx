@@ -12,7 +12,7 @@ const ALL_TOPICS = [
 
 const SORT_OPTIONS: { label: string; value: SortByOption }[] = [
   { label: 'Created Date', value: 'createdAt' },
-  { label: 'Problem ID',   value: 'id' },
+  { label: 'Problem ID', value: 'id' },
 ];
 
 interface SearchAndFiltersProps {
@@ -26,6 +26,8 @@ interface SearchAndFiltersProps {
   onTopicChange: (v: string) => void;
   onSortByChange: (v: SortByOption) => void;
   onReset: () => void;
+  viewMode: 'list' | 'grid';
+  onViewModeChange: (v: 'list' | 'grid') => void;
 }
 
 const DIFFICULTIES: DifficultyFilter[] = ['All', 'Easy', 'Medium', 'Hard'];
@@ -48,20 +50,22 @@ export function SearchAndFilters({
   onTopicChange,
   onSortByChange,
   onReset,
+  viewMode,
+  onViewModeChange,
 }: SearchAndFiltersProps) {
-  const [diffOpen, setDiffOpen]   = useState(false);
+  const [diffOpen, setDiffOpen] = useState(false);
   const [topicOpen, setTopicOpen] = useState(false);
-  const [sortOpen, setSortOpen]   = useState(false);
-  const diffRef  = useRef<HTMLDivElement>(null);
+  const [sortOpen, setSortOpen] = useState(false);
+  const diffRef = useRef<HTMLDivElement>(null);
   const topicRef = useRef<HTMLDivElement>(null);
-  const sortRef  = useRef<HTMLDivElement>(null);
+  const sortRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
-      if (diffRef.current  && !diffRef.current.contains(e.target as Node))  setDiffOpen(false);
+      if (diffRef.current && !diffRef.current.contains(e.target as Node)) setDiffOpen(false);
       if (topicRef.current && !topicRef.current.contains(e.target as Node)) setTopicOpen(false);
-      if (sortRef.current  && !sortRef.current.contains(e.target as Node))  setSortOpen(false);
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setSortOpen(false);
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -71,7 +75,7 @@ export function SearchAndFilters({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 py-2">
-      
+
       <div className="flex flex-wrap items-center gap-3 flex-1">
         {/* Search input + button */}
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#1f1f1f] bg-[#141414] hover:border-[#333] transition-all min-w-[200px] flex-1 max-w-[280px] focus-within:border-amber-500/40">
@@ -87,7 +91,7 @@ export function SearchAndFilters({
             value={search}
             onChange={e => onSearchChange(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && onSearch()}
-            placeholder="Search by title… (Enter or click 🔍)"
+            placeholder="Search here.."
             className="flex-1 bg-transparent text-sm text-[#eee] placeholder:text-[#555] outline-none"
           />
         </div>
@@ -196,11 +200,29 @@ export function SearchAndFilters({
           </div>
         </div>
 
+
+
         <div className="flex items-center bg-[#141414] border border-[#1f1f1f] rounded-lg p-0.5">
-          <button className="p-1.5 rounded-md hover:bg-[#2a2a2a] text-[#888] hover:text-[#eee] transition-colors cursor-pointer">
+          <button
+            onClick={() => onViewModeChange('list')}
+            className={cn(
+              'p-1.5 rounded-md transition-colors cursor-pointer',
+              viewMode === 'list'
+                ? 'bg-[#2a2a2a] text-[#eee] shadow-sm'
+                : 'hover:bg-[#2a2a2a] text-[#888] hover:text-[#eee]'
+            )}
+          >
             <List size={16} />
           </button>
-          <button className="p-1.5 rounded-md bg-[#2a2a2a] text-[#eee] shadow-sm transition-colors cursor-pointer">
+          <button
+            onClick={() => onViewModeChange('grid')}
+            className={cn(
+              'p-1.5 rounded-md transition-colors cursor-pointer',
+              viewMode === 'grid'
+                ? 'bg-[#2a2a2a] text-[#eee] shadow-sm'
+                : 'hover:bg-[#2a2a2a] text-[#888] hover:text-[#eee]'
+            )}
+          >
             <Grid size={16} />
           </button>
         </div>

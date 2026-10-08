@@ -11,7 +11,7 @@ interface AITeacherHeaderProps {
 }
 
 export function AITeacherHeader({ onClose, onExpand, avatarGender = 'MALE', onGenderToggle }: AITeacherHeaderProps) {
-  const avatarSrc = avatarGender === 'FEMALE' ? '/ai-teacher-avatar-female.jpg' : '/ai-teacher-avatar.jpg';
+  const avatarSrc = avatarGender === 'FEMALE' ? '/myra-avatar-beacon-real.jpg' : '/ai-teacher-avatar.jpg';
   const avatarName = getAvatarName(avatarGender);
 
   return (

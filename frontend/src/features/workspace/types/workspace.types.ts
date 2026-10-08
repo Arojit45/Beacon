@@ -16,6 +16,7 @@ export interface Problem {
   description: string;
   topic: string;
   constraints: string[];
+  companies?: string[];
   apiTestCases?: { id: number; input: string; expectedOutput: string }[];
   slug?: string;
   topicTags?: { id: string; name: string; slug: string }[];
