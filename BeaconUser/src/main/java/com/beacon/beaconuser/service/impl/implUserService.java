@@ -220,26 +220,18 @@ public class implUserService implements IUserService {
 
     }
 
+    @Transactional
     @Override
     public void updateCodingActivity(UserCodingActivityReqDto coding) {
         UserEntity user = userRepo.findUserEntitiesByEmail(coding.user_email());
         if (user == null) throw new ResourceNotFoundException("User Not Found of This email");
-        UserCodingActivityEntity userCode = userCodingActivityRepo.findUserCodingActivityEntitiesByUserIdAndActivityDate(user.getId(),coding.activityDate());
-        if(userCode==null){
-            UserCodingActivityEntity userCodingActivityEntity = new UserCodingActivityEntity();
-            userCodingActivityEntity.setActivityDate(coding.activityDate());
-            userCodingActivityEntity.setUserId(user.getId());
-            userCodingActivityEntity.setProblemSolvedCount(coding.problemSolvedCount());
-            userCodingActivityEntity.setSubmissionCount(coding.submissionCount());
-            userCodingActivityEntity.setAcceptedCount(coding.acceptedCount());
-            userCodingActivityDBServices.save(userCodingActivityEntity);
-            return;
-        }
-        userCodingActivityDBServices.update(
-                Math.max(coding.submissionCount(),userCode.getSubmissionCount()),
-                Math.max(coding.acceptedCount(),userCode.getAcceptedCount()),
-                Math.max(coding.problemSolvedCount(),userCode.getProblemSolvedCount()),
-                userCode.getId()
+        userCodingActivityRepo.upsertActivity(
+                user.getId(),
+                coding.activityDate(),
+                coding.submissionCount(),
+                coding.acceptedCount(),
+                coding.problemSolvedCount(),
+                user.getKeycloakUserId()
         );
     }
 

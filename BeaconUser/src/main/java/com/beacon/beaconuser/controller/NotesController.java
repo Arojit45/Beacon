@@ -6,6 +6,8 @@ import com.beacon.beaconuser.dto.NotesView;
 import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +31,7 @@ public class NotesController {
     }
 
     @DeleteMapping(value = "/{problemId}",version = "1.0")
-    public void clearNote(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public void clearNote(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         iUserService.removeNote(problemId,jwt.getClaims().get("sub").toString());
         return;
     }
@@ -42,7 +44,7 @@ public class NotesController {
     }
 
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public NoteResDto getNoteofProblem(@PathVariable Long problemId, @AuthenticationPrincipal Jwt jwt){
+    public NoteResDto getNoteofProblem(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         return iUserService.getNoteForProblem(problemId,jwt.getClaims().get("sub").toString());
     }
 

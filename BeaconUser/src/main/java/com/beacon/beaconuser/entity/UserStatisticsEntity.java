@@ -1,5 +1,6 @@
 package com.beacon.beaconuser.entity;
 
+import com.beacon.beaconuser.audit.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -11,7 +12,7 @@ import lombok.Setter;
 @Table(name = "user_statistics")
 @Getter
 @Setter
-public class UserStatisticsEntity {
+public class UserStatisticsEntity extends BaseEntity {
     @Id
     @Column(name = "user_id", nullable = false)
     private Long userId;

@@ -2,6 +2,8 @@ package com.beacon.beaconuser.controller;
 
 import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +21,12 @@ public class BookMarkController {
     private final IUserService iUserService;
 
     @PostMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> createBookmarkForThisProblem(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> createBookmarkForThisProblem(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.CREATED).body(iUserService.addBookmark(problemId,keycloakId));
     }
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> getBookmarkOfProblem(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> getBookmarkOfProblem(@PathVariable @Min(0) @Max(1000) Long problemId,@AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkProblem(problemId,keycloakId));
     }
@@ -34,7 +36,7 @@ public class BookMarkController {
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.all_problem_booking_status(problemIds,keycloakId));
     }
     @DeleteMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> deleteBookmark(@PathVariable Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> deleteBookmark(@PathVariable @Min(0) @Max(1000) Long problemId,@AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.removeBookmark(problemId,keycloakId));
     }
