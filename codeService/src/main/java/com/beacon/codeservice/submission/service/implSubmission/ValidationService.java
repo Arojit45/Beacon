@@ -13,6 +13,7 @@ public class ValidationService {
         if(language.equalsIgnoreCase(String.valueOf(LanguageSupport.CPP))||
                 language.equalsIgnoreCase(String.valueOf(LanguageSupport.JAVA))||
                 language.equalsIgnoreCase(String.valueOf(LanguageSupport.JAVASCRIPT))||
+                language.equalsIgnoreCase(String.valueOf(LanguageSupport.C))||
         language.equalsIgnoreCase(String.valueOf(LanguageSupport.PYTHON))){
             isLanguageValid = true;
         }

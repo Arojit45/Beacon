@@ -16,11 +16,11 @@ export interface TextToSpeechService {
 }
 
 function createTextToSpeechService(): TextToSpeechService {
-  let currentAudio: HTMLAudioElement | null = null;
   let isCurrentlySpeaking = false;
+  let currentUtterance: SpeechSynthesisUtterance | null = null;
 
   return {
-    isSupported: true,
+    isSupported: 'speechSynthesis' in window,
 
     speak(text: string, gender: TtsGender = 'MALE', onStart?: () => void, onEnd?: () => void) {
       this.stop();
@@ -35,77 +35,62 @@ function createTextToSpeechService(): TextToSpeechService {
         .replace(/\s{2,}/g, ' ')
         .trim();
 
-      if (!cleanText) {
+      if (!cleanText || !this.isSupported) {
         onEnd?.();
         return;
       }
 
-      // google-tts-api doesn't support gender directly. We can use different dialects.
-      const lang = gender === 'MALE' ? 'en-GB' : 'en-US';
+      currentUtterance = new SpeechSynthesisUtterance(cleanText);
+      
+      // Try to find an appropriate voice
+      const voices = window.speechSynthesis.getVoices();
+      let selectedVoice = null;
+      
+      if (gender === 'FEMALE') {
+        const preferred = ['Microsoft Aria Online', 'Microsoft Jenny Online', 'Google US English', 'Google UK English Female', 'Microsoft Zira'];
+        selectedVoice = voices.find(v => preferred.some(p => v.name.includes(p))) 
+          || voices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('samantha'));
+      } else {
+        const preferred = ['Microsoft Guy Online', 'Microsoft Brian Online', 'Google UK English Male', 'Microsoft David'];
+        selectedVoice = voices.find(v => preferred.some(p => v.name.includes(p)))
+          || voices.find(v => v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('mark'));
+      }
+      if (!selectedVoice) selectedVoice = voices.find(v => v.lang.startsWith('en'));
+      
+      if (selectedVoice) {
+        currentUtterance.voice = selectedVoice;
+      }
+      
+      currentUtterance.rate = 1.0;
+      currentUtterance.pitch = gender === 'FEMALE' ? 1.2 : 0.9;
 
-      try {
-        const results = googleTTS.getAllAudioUrls(cleanText, {
-          lang,
-          slow: false,
-          host: 'https://translate.google.com',
-          splitPunct: ',.?',
-        });
-
-        if (results.length === 0) {
-          onEnd?.();
-          return;
-        }
-
-        let currentIndex = 0;
+      currentUtterance.onstart = () => {
         isCurrentlySpeaking = true;
         onStart?.();
+      };
 
-        const playNext = () => {
-          if (!isCurrentlySpeaking) return; // stopped
-          if (currentIndex >= results.length) {
-            isCurrentlySpeaking = false;
-            onEnd?.();
-            return;
-          }
-
-          currentAudio = new Audio(results[currentIndex].url);
-          currentAudio.preservesPitch = false;
-          // Note: HTML5 Audio doesn't allow changing gender.
-          
-          currentAudio.onended = () => {
-            currentIndex++;
-            playNext();
-          };
-          
-          currentAudio.onerror = (e) => {
-            console.error("Audio playback error", e);
-            currentIndex++;
-            playNext();
-          };
-
-          currentAudio.play().catch(e => {
-            console.error("Audio play failed:", e);
-            currentIndex++;
-            playNext();
-          });
-        };
-
-        playNext();
-
-      } catch (err) {
-        console.error("TTS generation error", err);
+      currentUtterance.onend = () => {
         isCurrentlySpeaking = false;
+        currentUtterance = null;
         onEnd?.();
-      }
+      };
+
+      currentUtterance.onerror = (e) => {
+        console.error("Speech synthesis error", e);
+        isCurrentlySpeaking = false;
+        currentUtterance = null;
+        onEnd?.();
+      };
+
+      window.speechSynthesis.speak(currentUtterance);
     },
 
     stop() {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.src = '';
-        currentAudio = null;
+      if (this.isSupported) {
+        window.speechSynthesis.cancel();
       }
       isCurrentlySpeaking = false;
+      currentUtterance = null;
     },
 
     isSpeaking() {

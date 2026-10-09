@@ -25,6 +25,7 @@ public class ProblemMapper {
         problem1.setTopic(problemReqDto.topic());
         problem1.setDifficulty(problemReqDto.difficulty());
         problem1.setConstraints(problemReqDto.constrain());
+        problem1.setCompanies(problemReqDto.companies());
         problem1.setMemoryLimit(problemReqDto.memoryLimit());
         problem1.setTimeLimit(problemReqDto.timeLimit());
         return problem1;
@@ -55,7 +56,7 @@ public class ProblemMapper {
         );
     }
 
-    public ProblemCodeSpaceViewResDto EntityToCodeSpaceView(ProblemResDto problem, String language, List<TestCaseResDto> testCaseResDtoList){
+    public ProblemCodeSpaceViewResDto EntityToCodeSpaceView(ProblemResDto problem,List<String> companies,String language, List<TestCaseResDto> testCaseResDtoList){
         String correctSignature = problem.problemSolution().stream()
                 .filter(res -> res.language().equals(language))
                 .map(ProblemSolutionDto::solutionSignature)
@@ -71,6 +72,7 @@ public class ProblemMapper {
                 problem.topic(),
                 problem.difficulty(),
                 problem.constrain(),
+                companies,
                 correctSignature,
                 testCaseResDtoList
         );

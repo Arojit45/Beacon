@@ -8,6 +8,8 @@ import com.beacon.codeservice.problem.mapper.ProblemMapper;
 import com.beacon.codeservice.problem.mapper.ProblemSolutionMapper;
 import com.beacon.codeservice.problem.service.ProblemService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -60,19 +62,19 @@ public class ProblemController {
 
     //admin
     @GetMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemGet(@PathVariable @NotNull(message = "problem id never be null")  Long problemId){
+    public ResponseEntity<?> problemGet(@PathVariable @Min(0) @Max(100) @NotNull(message = "problem id never be null")  Long problemId){
         ProblemResDto problem = problemService.getProblemById(problemId);
         if(problem.title()==null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         return ResponseEntity.status(HttpStatus.OK).body(problem);
     }
     //User CodeSpace
     @GetMapping(value = "/codespace/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemInfo(@PathVariable @NotNull(message = "problem id never be null")  Long problemId,@RequestParam("lang") String lang){
+    public ResponseEntity<?> problemInfo(@PathVariable @Min(0) @Max(1000) @NotNull(message = "problem id never be null")  Long problemId,@RequestParam("lang") String lang){
         return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemForCodespaceView(problemId,lang));
     }
 
     @PutMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemUpdate(@PathVariable @NotNull(message = "problem id never be null") Long problemId,
+    public ResponseEntity<?> problemUpdate(@PathVariable @Min(0) @Max(1000) @NotNull(message = "problem id never be null") Long problemId,
                                            @Valid @RequestBody ProblemReqDto problemReqDto){
         boolean problem =  problemService.problemIsUpdated(problemId,problemReqDto);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is updated");
@@ -80,7 +82,7 @@ public class ProblemController {
     }
 
     @DeleteMapping(value = "/{problemId}",version = "1.0")
-    public ResponseEntity<?> problemDelete(@PathVariable @NotNull(message = "problem id never be null")
+    public ResponseEntity<?> problemDelete(@PathVariable @Min(0) @Max(1000) @NotNull(message = "problem id never be null")
                                                Long problemId){
         boolean problem =  problemService.problemIsDeleted(problemId);
         if(problem) return ResponseEntity.status(HttpStatus.OK).body("problem is deleted");

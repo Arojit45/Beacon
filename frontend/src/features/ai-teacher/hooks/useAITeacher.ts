@@ -50,7 +50,7 @@ const initialState: AITeacherState = {
   isRecording: false,
   isSpeaking: false,
   isListening: false,
-  audioEnabled: false,
+  audioEnabled: true,
   mode: 'text',
   avatarState: 'idle',
   avatarGender: 'FEMALE',       // Myra is the default avatar

@@ -2,6 +2,11 @@
 
 <@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password'); section>
 
+    <script
+            src="https://www.google.com/recaptcha/api.js"
+            async
+            defer>
+    </script>
     <#if section = "header">
     <#elseif section = "form">
 
@@ -951,6 +956,18 @@
 
                                     </div>
 
+                                    <#if recaptchaRequired?? && (recaptchaVisible!false)>
+                                        <div class="beacon-form-group">
+
+                                            <div class="g-recaptcha"
+                                                 data-size="compact"
+                                                 data-sitekey="${recaptchaSiteKey}"
+                                                 data-action="${recaptchaAction}">
+                                            </div>
+
+                                        </div>
+                                    </#if>
+
 
                                     <!-- Submit -->
 
@@ -982,5 +999,6 @@
         </div>
 
     </#if>
+
 
 </@layout.registrationLayout>

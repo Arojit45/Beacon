@@ -12,6 +12,7 @@ interface AuthContextType {
   isLoading: boolean;
   user: UserProfile | null;
   login: () => void;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,6 +24,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [user, setUser] = useState<UserProfile | null>(null);
+
+  const clearCookies = () => {
+    // Aggressively clear all JS-accessible cookies
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i];
+      const eqPos = cookie.indexOf('=');
+      const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+      // Clear for current path
+      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+      // Clear for current domain
+      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname}`;
+    }
+  };
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -49,15 +64,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const clearCookies = () => {
-      // Clear all JS-accessible cookies to avoid stale session token issues
-      document.cookie.split(';').forEach((c) => {
-        document.cookie = c
-          .replace(/^ +/, '')
-          .replace(/=.*/, `=;expires=${new Date(0).toUTCString()};path=/`);
-      });
-    };
-
     checkAuth();
   }, []);
 
@@ -66,8 +72,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.location.href = LOGIN_URL;
   };
 
+  const logout = async () => {
+    try {
+      // 1. Tell backend to invalidate the session and clear the HttpOnly cookie
+      await fetch('http://localhost:8071/beacon/api/v1/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (e) {
+      console.warn('Backend logout call failed', e);
+    }
+
+    // 2. Clear UI state
+    setUser(null);
+    setIsAuthenticated(false);
+    
+    // 3. Clear local storage and JS cookies
+    clearCookies();
+    localStorage.clear();
+    sessionStorage.clear();
+
+    // 4. Redirect to landing page
+    window.location.href = '/';
+  };
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading, user, login }}>
+    <AuthContext.Provider value={{ isAuthenticated, isLoading, user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -12,6 +12,7 @@ public class ImplWebsocketService implements IWebSocketService {
     private final SimpMessagingTemplate messagingTemplate;
     @Override
     public void sendResult(String email, SubmissionExecuteResDto submissionExecuteResDto) {
+        System.out.println("Come for Push");
         messagingTemplate.convertAndSendToUser(
                 email,"/queue/submissions",
                 submissionExecuteResDto

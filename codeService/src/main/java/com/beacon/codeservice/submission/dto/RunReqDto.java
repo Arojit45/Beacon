@@ -2,21 +2,26 @@ package com.beacon.codeservice.submission.dto;
 
 import com.beacon.codeservice.testCase.dto.TestReqDto;
 import com.beacon.codeservice.testCase.entity.TestCase;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 
 import java.util.*;
 
 public record RunReqDto(
-        @NotBlank(message = "ProblemId Never be empty")
+        @NotNull(message = "problemId cannot be null")
+        @Positive(message = "problemId must be positive")
         Long ProblemId,
-        @NotBlank(message = "lang never be empty")
+        @NotNull(message = "language cannot be null")
         String language,
-        @Size(max = 100_000) //100kb size limit
-        @NotBlank(message = "sourceCode never be empty")
+        @NotBlank(message = "sourceCode cannot be empty")
+        @Size(
+                max = 100_000,
+                message = "sourceCode must not exceed 100,000 characters"
+        )
         String sourceCode,
-        @NotEmpty
+        @NotEmpty(message = "testCases cannot be empty")
+        @Size(max = 20, message = "maximum 20 test cases are allowed")
+        @Valid
         List<RunReqTestDto> testCases
 ) {
 }

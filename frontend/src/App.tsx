@@ -24,8 +24,8 @@ export default function App() {
           <Route path="/teacher" element={<ProtectedRoute><TeacherFullPage /></ProtectedRoute>} />
           <Route path="/submissions" element={<ProtectedRoute><SubmissionsPage /></ProtectedRoute>} />
           <Route path="/bookmarks" element={<ProtectedRoute><BookmarksPage /></ProtectedRoute>} />
-          <Route path="/notes" element={<NotesPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/notes" element={<ProtectedRoute><NotesPage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
           {/* Fallback: redirect unknown routes to landing */}
           <Route path="*" element={<Navigate to="/" replace />} />

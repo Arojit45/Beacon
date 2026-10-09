@@ -99,7 +99,7 @@ export function TeacherFullPage() {
     avatarState: 'idle',
     avatarGender: initialGender,
     isLoading: false,
-    audioEnabled: locationState.audioEnabled ?? false,
+    audioEnabled: locationState.audioEnabled ?? true,
     error: null,
     mode: 'chat',
     problemOpen: false,
@@ -173,7 +173,8 @@ export function TeacherFullPage() {
       dispatch({ type: 'SET_SPEECH', payload: response.message });
       dispatch({ type: 'SET_AVATAR', payload: 'idle' });
 
-      if (response.isAudio) {
+      // Enforce that audio only plays if the user actually used voice mode AND audio is enabled
+      if (isVoice && response.isAudio !== false && stateRef.current.audioEnabled) {
         speak(response.message, stateRef.current.avatarGender);
       }
     } catch {
@@ -363,41 +364,15 @@ export function TeacherFullPage() {
               <h2 className="text-xl font-bold text-[#eee] tracking-wide">
                 {avatarName}
               </h2>
-              <span className="text-[11px] font-medium text-[#666] uppercase tracking-widest">AI Tutor</span>
-            </div>
-          </div>
-
-          {/* Current speech text */}
-          <div className="text-center max-w-2xl w-full min-h-[100px] flex items-center justify-center px-6 py-4 rounded-2xl bg-[#141414] border border-[#1f1f1f] shadow-sm">
-            {local.currentSpeech ? (
-              <div className="text-[15px] text-[#ccc] leading-relaxed animate-[fadeIn_0.3s_ease-out] text-left w-full
-                prose prose-invert max-w-none prose-p:my-1 prose-strong:text-[#eee] prose-strong:font-semibold 
-                prose-code:text-violet-300 prose-code:bg-[#0a0a0a] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-medium">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {local.currentSpeech}
-                </ReactMarkdown>
-              </div>
-            ) : local.isLoading ? (
-              <div className="flex items-center gap-3 text-[15px] font-medium text-[#888]">
-                <span className="inline-flex gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-violet-500/60 animate-[bounce_0.8s_ease-in-out_infinite]" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-violet-500/60 animate-[bounce_0.8s_ease-in-out_infinite]" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-violet-500/60 animate-[bounce_0.8s_ease-in-out_infinite]" style={{ animationDelay: '300ms' }} />
+              {local.isLoading ? (
+                <span className="flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-violet-900/30 border border-violet-500/30 text-[11px] font-semibold text-violet-300 uppercase tracking-widest animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                  Analyzing...
                 </span>
-                {avatarName} is analyzing...
-              </div>
-            ) : local.messages.length === 0 ? (
-              <div className="text-center space-y-2 py-2">
-                <p className="text-lg font-semibold text-[#eee]">
-                  Let's solve this together!
-                </p>
-                <p className="text-sm text-[#888] font-medium">
-                  I'm here to guide you using the Socratic method, not just give you answers.
-                </p>
-              </div>
-            ) : (
-              <p className="text-sm text-[#666] italic">Waiting for your response...</p>
-            )}
+              ) : (
+                <span className="text-[11px] font-medium text-[#666] uppercase tracking-widest mt-1">AI Tutor</span>
+              )}
+            </div>
           </div>
 
           {/* Mode toggle (Segmented Control style) */}
@@ -469,12 +444,8 @@ export function TeacherFullPage() {
                 </button>
               </div>
 
-              <div className="h-10 flex flex-col items-center justify-center">
-                {isRecording && interimTranscript ? (
-                  <p className="text-[15px] font-medium text-blue-300/90 italic max-w-lg text-center animate-[fadeIn_0.2s_ease-out]">
-                    "{interimTranscript}"
-                  </p>
-                ) : isRecording ? (
+              <div className="h-10 flex flex-col items-center justify-center mt-2">
+                {isRecording ? (
                   <div className="flex items-end gap-1.5 h-6">
                     {Array.from({ length: 16 }).map((_, i) => (
                       <div

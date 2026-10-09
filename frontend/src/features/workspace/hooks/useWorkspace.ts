@@ -23,7 +23,10 @@ import { useWebSocket } from './useWebSocket';
 const DEFAULT_LANGUAGE = SUPPORTED_LANGUAGES[0]; // JAVA
 
 // ─── Build "class Solution { <signature> }" wrapper ──────────────────────────
-function buildStarterCode(solutionSignature: string): string {
+function buildStarterCode(solutionSignature: string, languageId: string): string {
+  if (languageId.toLowerCase().includes('python')) {
+    return solutionSignature;
+  }
   const indented = solutionSignature
     .split('\n')
     .map((line) => '    ' + line)
@@ -127,7 +130,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
         dislikes: 0,
       };
 
-      const starterCode = buildStarterCode(data.solutionSignature);
+      const starterCode = buildStarterCode(data.solutionSignature, lang.id);
       const firstCaseId = testCases.length > 0 ? testCases[0].id : MOCK_TEST_CASES[0].id;
 
       setState((prev) => ({
@@ -252,7 +255,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
   // ── RUN — sequential sync request, completely separate from submission ─────
   // Sends current state of test cases (user may have edited/removed some).
   // Switches bottom-right panel to Result tab while running.
-  const runCode = useCallback(async () => {
+  const runCode = useCallback(async (codeOverride?: string) => {
     setState((prev) => ({
       ...prev,
       run: { phase: 'running' },
@@ -261,7 +264,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
     }));
 
     try {
-      const innerCode = extractInnerCode(state.code);
+      const innerCode = extractInnerCode(codeOverride ?? state.code, state.language.id);
 
       // Build stdin for each test case from current editor state
       const testCases = state.testCases.map((tc) => ({
@@ -297,7 +300,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
   }, [state.problem.id, state.language.id, state.code, state.testCases]);
 
   // ── SUBMIT — extract inner code, POST, wait for WS auto-push ─────────────
-  const submitCode = useCallback(async () => {
+  const submitCode = useCallback(async (codeOverride?: string) => {
     setState((prev) => ({
       ...prev,
       submission: { phase: 'submitting' },
@@ -305,7 +308,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
     }));
 
     try {
-      const innerCode = extractInnerCode(state.code);
+      const innerCode = extractInnerCode(codeOverride ?? state.code, state.language.id);
       const submissionId = await submitSolution({
         ProblemId: state.problem.id,
         language: state.language.id,

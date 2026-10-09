@@ -8,6 +8,7 @@ import {
   Play,
   Send,
   NotebookPen,
+  Wand2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AITeacherButton } from '@/features/ai-teacher/components/AITeacherButton';
@@ -45,6 +46,7 @@ interface EditorToolbarProps {
   onSubmit?: () => void;
   onAskTeacher?: () => void;
   onOpenNotes?: () => void;
+  onFormat?: () => void;
 }
 
 export function EditorToolbar({
@@ -59,6 +61,7 @@ export function EditorToolbar({
   onSubmit,
   onAskTeacher,
   onOpenNotes,
+  onFormat,
 }: EditorToolbarProps) {
   const [langOpen, setLangOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -150,6 +153,15 @@ export function EditorToolbar({
                 )}
               >
                 <NotebookPen size={13} />
+              </button>
+            )}
+            {onFormat && (
+              <button
+                onClick={onFormat}
+                title="Format Code"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer border bg-transparent border-[#252525] text-[#666] hover:text-amber-400 hover:bg-white/5 hover:border-[#333]"
+              >
+                <Wand2 size={13} />
               </button>
             )}
           </div>

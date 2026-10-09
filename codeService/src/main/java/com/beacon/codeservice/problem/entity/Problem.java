@@ -43,6 +43,9 @@ public class Problem extends BaseEntity {
     @Column(name = "constraint_text", nullable = false)
     private List<String> constraints;
 
+    @Column(name = "companies",nullable = false)
+    List<String> companies;
+
     // Time limit in milliseconds
     @Column(name = "time_limit", nullable = false)
     private Long timeLimit;

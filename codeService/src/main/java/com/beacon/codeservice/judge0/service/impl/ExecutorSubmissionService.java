@@ -29,6 +29,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.sound.midi.Soundbank;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Service
@@ -147,10 +148,63 @@ public class ExecutorSubmissionService implements IExecutorService {
             RunRequestMeta runRequestMeta = tokenMap.get(runJudgeTokenResDto.token());
             PairUserAndReference pair = finalResult.computeIfAbsent(
                     runRequestMeta.testCaseIndex(),key->new PairUserAndReference());
-            if(runRequestMeta.executionType()==ExecutionType.USER) pair.setUser_result(runJudgeTokenResDto);
-            if(runRequestMeta.executionType()==ExecutionType.REFERENCE) pair.setReference_result(runJudgeTokenResDto);
+            if (runRequestMeta.executionType() == ExecutionType.USER) {
+                String stderrUs = null;
+                String stdoutUs = null;
+                String rawStderr = runJudgeTokenResDto.stderr();
+                if (rawStderr != null) {
+                    String cleanStderr = rawStderr.replaceAll("\\s", "");
+                    if (!cleanStderr.isEmpty()) {
+                        stderrUs = new String(Base64.getMimeDecoder().decode(cleanStderr), StandardCharsets.UTF_8);
+                    }
+                }
+                String rawStdout = runJudgeTokenResDto.stdout();
+                if (rawStdout != null) {
+                    String cleanStdout = rawStdout.replaceAll("\\s", "");
+                    if (!cleanStdout.isEmpty()) {
+                        stdoutUs = new String(Base64.getMimeDecoder().decode(cleanStdout), StandardCharsets.UTF_8);
+                    }
+                }
+                RunJudgeTokenResDto updated = new RunJudgeTokenResDto(
+                        stdoutUs,
+                        runJudgeTokenResDto.time(),
+                        runJudgeTokenResDto.memory(),
+                        runJudgeTokenResDto.token(),
+                        stderrUs,
+                        runJudgeTokenResDto.status()
+                );
+                pair.setUser_result(updated);
+            }
+
+            if (runRequestMeta.executionType() == ExecutionType.REFERENCE) {
+                String stderrRef = null;
+                String stdoutRef = null;
+                String rawStderr = runJudgeTokenResDto.stderr();
+                if (rawStderr != null) {
+                    String cleanStderr = rawStderr.replaceAll("\\s", "");
+                    if (!cleanStderr.isEmpty()) {
+                        stderrRef = new String(Base64.getMimeDecoder().decode(cleanStderr), StandardCharsets.UTF_8);
+                    }
+                }
+                String rawStdout = runJudgeTokenResDto.stdout();
+                if (rawStdout != null) {
+                    String cleanStdout = rawStdout.replaceAll("\\s", "");
+                    if (!cleanStdout.isEmpty()) {
+                        stdoutRef = new String(Base64.getMimeDecoder().decode(cleanStdout), StandardCharsets.UTF_8);
+                    }
+                }
+                RunJudgeTokenResDto updated = new RunJudgeTokenResDto(
+                        stdoutRef,
+                        runJudgeTokenResDto.time(),
+                        runJudgeTokenResDto.memory(),
+                        runJudgeTokenResDto.token(),
+                        stderrRef,
+                        runJudgeTokenResDto.status()
+                );
+                pair.setReference_result(updated);
+            }
+
         }
-        System.out.println(finalResult.entrySet());
         return finalResult;
     }
 
@@ -173,14 +227,12 @@ public class ExecutorSubmissionService implements IExecutorService {
 
     private List<RunJudgeTokenResDto> getBatchResults(Set<String> tokens) {
         String tokenString = String.join(",", tokens);
-        System.out.println("come for call"+tokenString);
         RunFormatResDto runFormatResDto = restClient.get()
-                .uri(baseUrl + "?tokens=" + tokenString + "&base64_encoded=false")
+                .uri(baseUrl + "?tokens=" + tokenString + "&base64_encoded=true")
                 .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
                 .retrieve()
                 .body(new ParameterizedTypeReference<RunFormatResDto>() {});
         if(runFormatResDto==null) throw new RuntimeException("Token Result Never be Null");
-        runFormatResDto.submissions().forEach(System.out::println);
         return runFormatResDto.submissions();
     }
 

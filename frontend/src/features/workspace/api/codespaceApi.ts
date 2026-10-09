@@ -59,11 +59,37 @@ export async function fetchCodespace(
 
 // ─── Extract the method body from "class Solution { <body> }" ─────────────────
 // The editor shows the full class; the backend only wants the method inside it.
-export function extractInnerCode(fullCode: string): string {
+export function extractInnerCode(fullCode: string, languageId: string): string {
+  if (languageId.toLowerCase().includes('python')) {
+    let cleanCode = fullCode.trim();
+    // Legacy fallback: if the user's editor still has the old Java wrapper, strip it out.
+    if (cleanCode.startsWith('class Solution {') && cleanCode.endsWith('}')) {
+      const openBrace = cleanCode.indexOf('{');
+      const closeBrace = cleanCode.lastIndexOf('}');
+      const inner = cleanCode.slice(openBrace + 1, closeBrace);
+      
+      const lines = inner.split('\n');
+      const nonEmpty = lines.filter(l => l.trim().length > 0);
+      if (nonEmpty.length > 0) {
+        const minIndent = Math.min(...nonEmpty.map(l => l.match(/^\s*/)?.[0].length || 0));
+        return lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n').trim();
+      }
+    }
+    return cleanCode;
+  }
   const openBrace = fullCode.indexOf('{');
   const closeBrace = fullCode.lastIndexOf('}');
   if (openBrace === -1 || closeBrace === -1) return fullCode.trim();
-  return fullCode.slice(openBrace + 1, closeBrace).trim();
+  
+  const inner = fullCode.slice(openBrace + 1, closeBrace);
+  
+  // Dedent the inner code by finding the minimum indentation of non-empty lines
+  const lines = inner.split('\n');
+  const nonEmpty = lines.filter(l => l.trim().length > 0);
+  if (nonEmpty.length === 0) return inner.trim();
+  
+  const minIndent = Math.min(...nonEmpty.map(l => l.match(/^\s*/)?.[0].length || 0));
+  return lines.map(l => l.startsWith(' '.repeat(minIndent)) ? l.slice(minIndent) : l).join('\n').trim();
 }
 
 // ─── Submission ───────────────────────────────────────────────────────────────

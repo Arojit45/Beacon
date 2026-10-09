@@ -24,7 +24,7 @@ spring:
       use:
         header: API-VERSION
   config:
-    import: "optional:configserver:http://localhost:8088/api/config/"
+    import: "optional:configserver:http://beaconbro:wewesfdgturm53qikdod-jjjaoak35463@localhost:8088/api/config/"
   security:
     oauth2:
       resourceserver:
@@ -55,12 +55,20 @@ eureka:
     fetch-registry: true
     serviceUrl:
       defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
 logging:
   level:
-    org.springframework.transaction: DEBUG
-    org.springframework.orm.jpa: DEBUG
-    org.hibernate.engine.transaction.internal.TransactionImpl: DEBUG
-    com.beacon.beacontai.controller: DEBUG
+    com.beacon.beacontai: DEBUG
 app:
   config:
     baseUrl: "http://localhost:8080/beacon/api/v1/code/problem/"

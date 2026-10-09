@@ -79,7 +79,6 @@ public class implRunCodeService implements IRunCodeService {
             metadata.add(new RunRequestMeta(i,ExecutionType.REFERENCE));
         }
         Map<Integer, PairUserAndReference> finalResult = iExecutorService.runCode(judgeRequests,metadata);
-        System.out.println("Come Back..................");
         RunFinalResponseDto runFinalResponseDto = runDecisionMaker.finalDecision(finalResult,stdInput,userReq.sourceCode());
         return new RunFinalResponseDto(reqDto.sourceCode(),runFinalResponseDto.runFinalResponseTestcasesDtos());
     }

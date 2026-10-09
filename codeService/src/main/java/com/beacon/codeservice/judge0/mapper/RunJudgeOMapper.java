@@ -2,6 +2,7 @@ package com.beacon.codeservice.judge0.mapper;
 
 import com.beacon.codeservice.judge0.constant.ApplicationConstant;
 import com.beacon.codeservice.judge0.dto.*;
+import com.beacon.codeservice.judge0.service.utils.PairUserAndReference;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Component
@@ -44,5 +46,4 @@ public class RunJudgeOMapper {
         }
         return LANG_ID;
     }
-
 }

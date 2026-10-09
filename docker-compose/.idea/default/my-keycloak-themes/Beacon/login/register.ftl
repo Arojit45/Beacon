@@ -12,6 +12,7 @@ displayMessage=!messagesPerField.existsError(
 section
 >
 
+
     <#if section = "header">
 
     <#elseif section = "form">
@@ -1204,6 +1205,19 @@ section
 
                             </div>
 
+                            <#if recaptchaRequired??>
+                                <div class="form-group">
+                                    <div class="col-md-15 col-md-offset-2">
+                                        <!-- This div is used by reCAPTCHA v2 / v3 -->
+                                        <div class="g-recaptcha"
+                                             data-sitekey="${recaptchaSiteKey}"
+                                             data-size="normal"
+                                             data-theme="dark">
+                                        </div>
+                                    </div>
+                                </div>
+                            </#if>
+
 
                             <!-- Submit -->
 
@@ -1236,5 +1250,6 @@ section
         </div>
 
     </#if>
+
 
 </@layout.registrationLayout>

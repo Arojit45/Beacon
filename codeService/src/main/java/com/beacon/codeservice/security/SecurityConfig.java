@@ -5,19 +5,19 @@
     import lombok.RequiredArgsConstructor;
     import org.springframework.context.annotation.Bean;
     import org.springframework.context.annotation.Configuration;
-    import org.springframework.core.annotation.Order;
-    import org.springframework.core.convert.converter.Converter;
-    import org.springframework.security.authentication.AbstractAuthenticationToken;
     import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
     import org.springframework.security.config.annotation.web.builders.HttpSecurity;
     import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
     import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
     import org.springframework.security.config.http.SessionCreationPolicy;
-    import org.springframework.security.oauth2.jwt.Jwt;
     import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-    import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
     import org.springframework.security.web.SecurityFilterChain;
+    import org.springframework.web.cors.CorsConfiguration;
+    import org.springframework.web.cors.CorsConfigurationSource;
+    import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
     import reactor.core.publisher.Mono;
+
+    import java.util.List;
 
     @Configuration
     @EnableWebSecurity
@@ -33,9 +33,9 @@
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{
-                        auth.requestMatchers("/beacon/api/v1/code/judge0/callback").permitAll();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
+                        auth.anyRequest().denyAll();
                     })
                     .sessionManagement(session->session
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -45,5 +45,22 @@
                     .formLogin(AbstractHttpConfigurer::disable)
                     .cors(AbstractHttpConfigurer::disable)
                     .build();
+        }
+
+        public CorsConfigurationSource configurationSource(){
+            CorsConfiguration corsConfiguration = new CorsConfiguration();
+            corsConfiguration.setAllowedOrigins(pathConfig.allowOrigin());
+            corsConfiguration.setAllowCredentials(true);
+            corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+            corsConfiguration.setAllowedHeaders(List.of(
+                    "Authorization",
+                    "Content-Type",
+                    "Accept",
+                    "Origin",
+                    "API-VERSION"));
+            corsConfiguration.setMaxAge(3600L);
+            UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
+            urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
+            return urlBasedCorsConfigurationSource;
         }
     }

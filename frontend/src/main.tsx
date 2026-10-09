@@ -15,8 +15,8 @@ import App from './App.tsx'
 //
 // IMPORTANT: update this token whenever your backend session expires.
 const DEV_SESSION = '771017ea-90e7-4967-ba1a-24965587c0bc'
-document.cookie = `SESSION=${DEV_SESSION}; path=/; SameSite=Lax`
-console.info('[Dev] SESSION cookie set for Vite proxy origin.')
+// document.cookie = `SESSION=${DEV_SESSION}; path=/; SameSite=Lax`
+console.info('[Dev] Manual SESSION cookie injection is currently disabled.')
 
 // ── Unregister stale service workers ─────────────────────────────────────────
 if ('serviceWorker' in navigator) {

@@ -197,7 +197,7 @@ const VERDICTS = [
 // ─── Main Component ───────────────────────────────────────────────────
 export function LandingPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [transState, setTransState] = useState<'idle' | 'dawn' | 'dusk'>('idle');
@@ -296,7 +296,9 @@ export function LandingPage() {
           >
             {theme === 'dark' ? <Sun size={15} strokeWidth={2} /> : <Moon size={15} strokeWidth={2} />}
           </button>
-          <button className="lp-nav-signin" onClick={login}>Sign in</button>
+          <button className="lp-nav-signin" onClick={() => isAuthenticated ? navigate('/dashboard') : login()}>
+            {isAuthenticated ? 'Dashboard' : 'Sign in'}
+          </button>
           <button className="lp-nav-cta" onClick={go}>
             Get Started <ArrowRight size={14} />
           </button>

@@ -118,7 +118,7 @@ public class iProblemService implements ProblemService {
                 .orElseThrow(()->new ResourceNotFoundException("Problem Not Found"));
         List<TestCase> testCases = testCaseRepo.findAllTestCaseByTestVisibility(problemId, TestCaseVisibility.EXAMPLE);
         List<TestCaseResDto> ans = testCases.stream().map(testCaseMapper::mapTestEntityToTestCaseResDto).toList();
-        return problemMapper.EntityToCodeSpaceView(problemMapper.EntityToDtoMapper(problem),lang,ans);
+        return problemMapper.EntityToCodeSpaceView(problemMapper.EntityToDtoMapper(problem),problem.getCompanies(),lang,ans);
     }
     //N+1 at the database level Problem present
     @Override

@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { fetchDashProfile } from '@/features/problems/api/dashboardApi';
 import type { DashProfile } from '@/features/problems/api/dashboardApi';
+import { useAuth } from '@/context/AuthContext';
 
 interface AppHeaderProps {
   /** Optional left-slot content (e.g. workspace problem-list nav) */
@@ -43,11 +44,11 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
   const initial    = firstName.charAt(0).toUpperCase();
   const streak     = profile?.currentSteak ?? 0;
 
-  // TODO: wire to real logout endpoint when ready
+  const { logout } = useAuth();
+
   const handleLogout = () => {
     setDropdownOpen(false);
-    // Placeholder — replace with actual logout call + redirect
-    console.log('[AppHeader] Logout clicked — integrate backend logout here');
+    logout();
   };
 
   return (

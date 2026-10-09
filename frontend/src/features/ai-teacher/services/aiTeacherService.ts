@@ -72,11 +72,16 @@ export function buildTeacherRequest(params: {
   isAudio: boolean;
   voiceArtist: 'MALE' | 'FEMALE';
 }): TeacherApiReqDto {
+  // Instruct the AI to be conversational if it's voice mode
+  const prompt = params.isAudio
+    ? `${params.userMessage}\n\n[Respond as a real human DSA teacher speaking out loud. Be conversational, concise, and empathetic. Do NOT use markdown, code blocks, or special formatting.]`
+    : params.userMessage;
+
   return {
     problemId: params.problemId,
     sourceCode: extractSolutionBody(params.fullCode),
     lang: params.language.toUpperCase(),
-    userMessage: params.userMessage,
+    userMessage: prompt,
     isAudio: params.isAudio,
     voiceArtist: params.voiceArtist,
   };

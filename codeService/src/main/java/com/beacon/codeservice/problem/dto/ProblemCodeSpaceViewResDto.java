@@ -12,6 +12,7 @@ public record ProblemCodeSpaceViewResDto(
         String topic,
         Difficulty difficulty,
         List<String> constrain,
+        List<String> companies,
         String solutionSignature,
         List<TestCaseResDto> testCaseResDtoList
 ) {

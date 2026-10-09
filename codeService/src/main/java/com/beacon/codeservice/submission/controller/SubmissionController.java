@@ -4,6 +4,8 @@ import com.beacon.codeservice.security.CurrentUserProvider;
 import com.beacon.codeservice.submission.dto.*;
 import com.beacon.codeservice.submission.service.IRunCodeService;
 import com.beacon.codeservice.submission.service.ISubmissionService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -59,7 +61,7 @@ public class SubmissionController {
 
     //User can see his own Submission for particular problem but Only own
     @GetMapping(value = "/problem/{problemId}")
-    public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @NotNull(message = "problemId Never be empty") Long problemId,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> getAllSubmissionOfProblem(@PathVariable @Min(0) @Max(1000) @NotNull(message = "problemId Never be empty") Long problemId, @AuthenticationPrincipal Jwt jwt){
         String email = jwt.getClaims().get("email").toString();
         List<GetSubmissionByProblemView> view = iSubmissionService.getAllSubmissionOfProblem(problemId,email);
         return ResponseEntity.status(HttpStatus.OK).body(view);
@@ -67,7 +69,7 @@ public class SubmissionController {
 
     //When user click On Submission
     @GetMapping(value = "/{submissionId}",version = "1.0")
-    public ResponseEntity<?> getSubmission(@PathVariable @NotNull(message = "submissionId Never be Null") Long submissionId,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> getSubmission(@PathVariable @Min(0) @Max(999999) @NotNull(message = "submissionId Never be Null") Long submissionId,@AuthenticationPrincipal Jwt jwt){
         String email = jwt.getClaims().get("email").toString();
         SubmissionCodeSpaceViewDto submissionCodeSpaceViewDto = iSubmissionService.getSubmission(submissionId,email);
         return ResponseEntity.status(HttpStatus.OK).body(submissionCodeSpaceViewDto);
@@ -80,10 +82,5 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(runResultResDto);
     }
 
-    @PostMapping("/check")
-    public void checkResult(@AuthenticationPrincipal Jwt jwt){
-        simpMessagingTemplate.convertAndSendToUser(jwt.getClaims().get("email").toString()
-                ,"/queue/submissions","Hello User"+jwt.getClaims().get("email"));
-    }
 
 }

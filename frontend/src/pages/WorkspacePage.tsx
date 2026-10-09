@@ -3,7 +3,7 @@ import { useRef, useState, useCallback } from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { WorkspaceHeader } from '@/features/workspace/components/WorkspaceHeader';
 import { ProblemPanel } from '@/features/workspace/components/ProblemPanel/ProblemPanel';
-import { EditorPanel } from '@/features/workspace/components/EditorPanel/EditorPanel';
+import { EditorPanel, type EditorPanelHandle } from '@/features/workspace/components/EditorPanel/EditorPanel';
 import { TestPanel } from '@/features/workspace/components/TestPanel/TestPanel';
 import { useWorkspace } from '@/features/workspace/hooks/useWorkspace';
 import { useAITeacher } from '@/features/ai-teacher/hooks/useAITeacher';
@@ -15,6 +15,7 @@ export function WorkspacePage() {
   const navigate = useNavigate();
 
   const numericProblemId = Number(problemId) || 1;
+  const editorPanelRef = useRef<EditorPanelHandle>(null);
 
   // ── Workspace state + API + WebSocket ────────────────────────────────────────
   const { state, isLoading, loadError, actions, languages } = useWorkspace({
@@ -144,6 +145,7 @@ export function WorkspacePage() {
             style={{ height: `${editorHeight}%`, flexShrink: 0, overflow: 'hidden', borderBottom: '1px solid #1f1f1f' }}
           >
             <EditorPanel
+              ref={editorPanelRef}
               code={state.code}
               language={state.language}
               languages={languages}
@@ -154,8 +156,14 @@ export function WorkspacePage() {
               isNotesOpen={state.activeProblemTab === 'notes'}
               onCodeChange={actions.setCode}
               onLanguageChange={actions.setLanguage}
-              onRun={actions.runCode}
-              onSubmit={actions.submitCode}
+              onRun={async () => {
+                const formatted = await editorPanelRef.current?.formatAndGetCode();
+                actions.runCode(formatted);
+              }}
+              onSubmit={async () => {
+                const formatted = await editorPanelRef.current?.formatAndGetCode();
+                actions.submitCode(formatted);
+              }}
               onAskTeacher={handleAskTeacher}
               onOpenNotes={handleOpenNotes}
             />
