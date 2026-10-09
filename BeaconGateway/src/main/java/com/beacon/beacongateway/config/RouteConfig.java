@@ -1,14 +1,24 @@
 package com.beacon.beacongateway.config;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import io.github.bucket4j.Bucket;
+import io.github.bucket4j.caffeine.CaffeineProxyManager;
+import io.github.bucket4j.distributed.proxy.AsyncProxyManager;
+import io.github.bucket4j.distributed.remote.RemoteBucketState;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Configuration
+@RequiredArgsConstructor
 public class RouteConfig {
+    private final KeyResolverForRateLimiter keyResolverForRateLimiter;
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
        return   routeLocatorBuilder.routes()
@@ -67,4 +77,14 @@ public class RouteConfig {
                )
                .build();
     }
+
+    @Bean
+    public Cache<String, Bucket> rateLimitCache() {
+
+        return Caffeine.newBuilder()
+                .maximumSize(10_000)
+                .expireAfterAccess(Duration.ofMinutes(10))
+                .build();
+    }
+
 }

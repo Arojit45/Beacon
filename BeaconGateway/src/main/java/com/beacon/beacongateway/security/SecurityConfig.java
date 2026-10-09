@@ -1,15 +1,17 @@
 package com.beacon.beacongateway.security;
 
-import com.beacon.beacongateway.security.filter.ReqFilter;
 import com.beacon.beacongateway.security.utils.PathConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.header.ReferrerPolicyServerHttpHeadersWriter;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
+import org.springframework.security.web.server.header.XFrameOptionsServerHttpHeadersWriter;
 import org.springframework.security.web.server.savedrequest.NoOpServerRequestCache;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.web.cors.CorsConfiguration;
@@ -26,10 +28,37 @@ public class SecurityConfig {
     @Value("${app.frontend-url}")
     private String url;
     private final PathConfig pathConfig;
-    private final ReqFilter reqFilter;
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll() )
+                .headers(headers -> headers
+                        .referrerPolicy(referrer ->
+                                referrer.policy(
+                                        ReferrerPolicyServerHttpHeadersWriter.ReferrerPolicy
+                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+                                )
+                        )
+                        .frameOptions(frame ->
+                                frame.mode(
+                                        XFrameOptionsServerHttpHeadersWriter.Mode.DENY
+                                )
+                        )
+                        .contentSecurityPolicy(csp ->
+                                csp.policyDirectives(
+                                        "default-src 'self'; " +
+                                                "base-uri 'self'; " +
+                                                "object-src 'none'; " +
+                                                "frame-ancestors 'none'; " +
+                                                "form-action 'self'; " +
+                                                "script-src 'self'; " +
+                                                "style-src 'self' 'unsafe-inline'; " +
+                                                "img-src 'self' data: https:; " +
+                                                "font-src 'self' data: https:; " +
+                                                "connect-src 'self' https: wss:;"
+                                )
+                        )
+                )
                 .authorizeExchange(authorizeExchangeSpec ->{
                     pathConfig.publicPath().forEach(res->{
                         authorizeExchangeSpec.pathMatchers(res).permitAll();
@@ -37,12 +66,12 @@ public class SecurityConfig {
                     pathConfig.privatePath().forEach(res->{
                         authorizeExchangeSpec.
                             pathMatchers(res).authenticated();});
+                    authorizeExchangeSpec.anyExchange().denyAll();
                 })
                 .requestCache(requestCacheSpec -> requestCacheSpec.requestCache(serverRequestCache()))
                 .oauth2Login(oauth-> oauth.authenticationSuccessHandler(
                         new RedirectServerAuthenticationSuccessHandler(url)
                 ))
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(corsSpec -> corsSpec.configurationSource(configurationSource()))
                 .build();
     }
@@ -52,10 +81,15 @@ public class SecurityConfig {
         corsConfiguration.setAllowedOrigins(pathConfig.allowOrigin());
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        corsConfiguration.setAllowedHeaders(List.of("*"));
+        corsConfiguration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "X-API-VERSION",
+                "api-version",
+                "X-XSRF-TOKEN")
+        );
         corsConfiguration.setMaxAge(3600L);
-
-        org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource
+        UrlBasedCorsConfigurationSource
                 urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
         urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
         return urlBasedCorsConfigurationSource;

@@ -10,19 +10,21 @@ public class PathConfig {
 
     @Bean(name = "AllowOriginsPath")
     public List<String> allowOrigin(){
-       return   List.of("http://localhost:5173");
+       return   List.of("http://localhost:5173/");
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
         return List.of("/oauth2/**",
                 "/login/**",
-                "/beacon/api/v1/auth/me",
-                "/beacon/api/v1/code/ws/**"
+                "/beacon/api/v1/auth/me"
+
         );
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
-        return List.of("/beacon/api/v1/code/**",
+        return List.of(
+                "/beacon/api/v1/code/ws/**",
+                "/beacon/api/v1/code/**",
                 "/beacon/api/v1/ai/**",
                 "/beacon/api/v1/user/**"
         );
