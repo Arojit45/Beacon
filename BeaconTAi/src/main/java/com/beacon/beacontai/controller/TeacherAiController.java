@@ -7,6 +7,8 @@ import com.beacon.beacontai.service.ITeacherService;
 import com.google.genai.Chat;
 import com.google.genai.Client;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.http.HttpStatus;
@@ -31,7 +33,7 @@ public class TeacherAiController {
     }
 
     @GetMapping(value = "/past/{problemId}",version = "1.0")
-    public ResponseEntity<?> teacherPast(@PathVariable Long problemId ,@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<?> teacherPast(@PathVariable @Min(0) @Max(1000) Long problemId , @AuthenticationPrincipal Jwt jwt){
         String userId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iTeacherService.pastMessages(problemId,userId));
     }
