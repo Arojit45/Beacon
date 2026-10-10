@@ -1,4 +1,5 @@
-const BASE = 'http://localhost:8071/beacon/api/v1/user/bookmark';
+import { API_BASE_URL } from "@/config";
+const BASE = `${API_BASE_URL}/beacon/api/v1/user/bookmark`;
 
 const HEADERS = {
   'Content-Type': 'application/json',

@@ -1,4 +1,5 @@
-const BASE_URL = 'http://localhost:8071/beacon/api/v1/code/problem';
+import { API_BASE_URL } from "@/config";
+const BASE_URL = `${API_BASE_URL}/beacon/api/v1/code/problem`;
 
 // ─── Types matching backend response ──────────────────────────────────────────
 export interface ProblemApiItem {

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/config";
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface UserProfile {
@@ -18,7 +19,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // The Gateway login URL
-const LOGIN_URL = 'http://localhost:8071/beacon/api/v1/login';
+const LOGIN_URL = `${API_BASE_URL}/beacon/api/v1/login`;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch('http://localhost:8071/beacon/api/v1/auth/me', {
+        const res = await fetch(`${API_BASE_URL}/beacon/api/v1/auth/me`, {
           credentials: 'include',
         });
 
@@ -75,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       // 1. Tell backend to invalidate the session and clear the HttpOnly cookie
-      await fetch('http://localhost:8071/beacon/api/v1/logout', {
+      await fetch(`${API_BASE_URL}/beacon/api/v1/logout`, {
         method: 'POST',
         credentials: 'include',
       });

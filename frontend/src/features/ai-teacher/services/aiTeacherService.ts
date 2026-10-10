@@ -1,15 +1,16 @@
+import { API_BASE_URL } from "@/config";
 import type { TeacherApiReqDto, TeacherApiResponse } from '../types/aiTeacher.types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AI Teacher Service
 //
-// Sends messages to: POST http://localhost:8071/beacon/api/v1/ai/teacher/chat
+// Sends messages to: POST ${API_BASE_URL}/beacon/api/v1/ai/teacher/chat
 //
 // Request  → TeacherAiReqDto  (matches backend Java record)
 // Response → TeacherAiResponse
 // ─────────────────────────────────────────────────────────────────────────────
 
-const AI_TEACHER_API = 'http://localhost:8071/beacon/api/v1/ai/teacher/chat';
+const AI_TEACHER_API = `${API_BASE_URL}/beacon/api/v1/ai/teacher/chat`;
 
 // ─── Source code extraction ────────────────────────────────────────────────────
 /**

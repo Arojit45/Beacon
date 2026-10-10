@@ -1,4 +1,5 @@
-﻿const DASH_URL = 'http://localhost:8071/beacon/api/v1/user/profile/dash';
+import { API_BASE_URL } from "@/config";
+﻿const DASH_URL = `${API_BASE_URL}/beacon/api/v1/user/profile/dash`;
 
 export interface DashProfile {
   userId: number;

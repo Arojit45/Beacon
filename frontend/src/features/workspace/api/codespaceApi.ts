@@ -1,9 +1,11 @@
 import type { SubmissionWsResult, RunReq, RunResponse, PastSubmission, SubmissionDetail } from '../types/workspace.types';
 
-// ─── All URLs are relative — proxied via Vite to localhost:8071 ───────────────
-const BASE_URL = '/beacon/api/v1/code/problem';
-const SUBMIT_URL = '/beacon/api/v1/code/submission/';
-const RUN_URL = '/beacon/api/v1/code/submission/run';
+import { API_BASE_URL } from '@/config';
+
+// ─── All URLs use API_BASE_URL ───────────────
+const BASE_URL = `${API_BASE_URL}/beacon/api/v1/code/problem`;
+const SUBMIT_URL = `${API_BASE_URL}/beacon/api/v1/code/submission/`;
+const RUN_URL = `${API_BASE_URL}/beacon/api/v1/code/submission/run`;
 
 // ─── Test case shape from backend ─────────────────────────────────────────────
 export interface TestCaseResDto {
@@ -136,8 +138,8 @@ export async function runSolution(req: RunReq): Promise<RunResponse> {
 export type { SubmissionWsResult };
 
 // ─── Past submissions list for a problem ──────────────────────────────────────────
-const PAST_SUBMISSIONS_URL = '/beacon/api/v1/code/submission/problem';
-const SUBMISSION_DETAIL_URL = '/beacon/api/v1/code/submission';
+const PAST_SUBMISSIONS_URL = `${API_BASE_URL}/beacon/api/v1/code/submission/problem`;
+const SUBMISSION_DETAIL_URL = `${API_BASE_URL}/beacon/api/v1/code/submission`;
 
 export async function fetchPastSubmissions(problemId: number): Promise<PastSubmission[]> {
   const response = await fetch(`${PAST_SUBMISSIONS_URL}/${problemId}`, {

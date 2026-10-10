@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ComingSoonModal } from '@/components/ui/ComingSoonModal';
 
-const COMING_SOON_IDS = ['playground', 'contests', 'discuss', 'leaderboard'];
+const COMING_SOON_IDS = ['contests', 'discuss', 'leaderboard'];
 
 interface NavItem {
   id: string;
@@ -28,7 +28,6 @@ interface NavItem {
 
 const TOP_NAV_ITEMS: NavItem[] = [
   { id: 'problems',    label: 'Problems',      icon: <Code2        size={18} />, path: '/dashboard' },
-  { id: 'playground',  label: 'Playground',    icon: <Gamepad2     size={18} />, path: '/playground' },
   { id: 'contests',    label: 'Contests',      icon: <Trophy       size={18} />, path: '/contests' },
   { id: 'discuss',     label: 'Discuss',       icon: <MessageSquare size={18}/>, path: '/discuss' },
   { id: 'leaderboard', label: 'Leaderboard',   icon: <Users        size={18} />, path: '/leaderboard' },

@@ -14,8 +14,10 @@ import type { SubmissionWsResult } from '../types/workspace.types';
  * Backend auto-pushes results to /user/queue/submissions. No polling needed.
  */
 
-// Use the current window origin so the proxy rewrites to the backend
-const WS_URL = `ws://${window.location.host}/beacon/api/v1/code/ws`;
+import { WS_BASE_URL } from '@/config';
+
+// Use the WS_BASE_URL from configuration
+const WS_URL = `${WS_BASE_URL}/beacon/api/v1/code/ws`;
 const NULL_CHAR = '\u0000';
 
 interface UseWebSocketOptions {

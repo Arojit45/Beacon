@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from '@/pages/LandingPage';
+import { AboutPage } from '@/pages/AboutPage';
 import { ProblemsPage } from '@/pages/ProblemsPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { TeacherFullPage } from '@/pages/TeacherFullPage';
@@ -15,8 +16,9 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Landing page (Public) */}
+          {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
+          <Route path="/about" element={<AboutPage />} />
 
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><ProblemsPage /></ProtectedRoute>} />

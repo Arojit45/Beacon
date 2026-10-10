@@ -1,4 +1,5 @@
-const BASE = 'http://localhost:8071/beacon/api/v1/user/profile';
+import { API_BASE_URL } from "@/config";
+const BASE = `${API_BASE_URL}/beacon/api/v1/user/profile`;
 
 // ─── Response types ────────────────────────────────────────────────────────────
 export interface TopSkillDto {
@@ -69,7 +70,7 @@ export async function fetchProfileInfo(): Promise<ProfileInfo> {
  *  avatarUrl must be a Base64-encoded data URL string.
  *  Response is void; caller should re-fetch profile after success. */
 export async function updateProfileInfo(dto: ProfileUpdateDto): Promise<void> {
-  const res = await fetch(`http://localhost:8071/beacon/api/v1/user/profile/impro`, {
+  const res = await fetch(`${API_BASE_URL}/beacon/api/v1/user/profile/impro`, {
     method: 'PUT',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'API-VERSION': '1.0' },

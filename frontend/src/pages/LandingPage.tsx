@@ -59,47 +59,12 @@ function useScrollReveal() {
   }, []);
 }
 
-// ─── Animated stat counter ────────────────────────────────────────────
-function Counter({ target, suffix }: { target: number; suffix: string }) {
-  const [n, setN] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const fired = useRef(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting || fired.current) return;
-      fired.current = true;
-      const dur = 1800;
-      const start = performance.now();
-      const tick = (now: number) => {
-        const t = Math.min((now - start) / dur, 1);
-        const ease = 1 - Math.pow(1 - t, 3);
-        setN(Math.floor(ease * target));
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.5 });
-    if (ref.current) io.observe(ref.current);
-    return () => io.disconnect();
-  }, [target]);
-  return (
-    <span ref={ref} className="lp-stat-value">
-      {n.toLocaleString()}<span style={{ fontSize: '0.7em' }}>{suffix}</span>
-    </span>
-  );
-}
+
 
 // ─── Data ─────────────────────────────────────────────────────────────
-const STATS = [
-  { value: 10000, suffix: '+', label: 'Active Students' },
-  { value: 500, suffix: '+', label: 'Problems' },
-  { value: 1000, suffix: '+', label: 'Playgroups' },
-  { value: 50, suffix: '+', label: 'Contests' },
-  { value: 98, suffix: '%', label: 'Would Recommend' },
-];
-
 const NAV_LINKS = [
   { label: 'Problems', path: '/dashboard' },
-  { label: 'Playground', path: '/codespace' },
+  { label: 'About', path: '/about' },
   { label: 'Contest', id: 'features' },
   { label: 'Community', id: 'features' },
 ];
@@ -360,8 +325,8 @@ export function LandingPage() {
             </h1>
 
             {/* Description */}
-            <p className="lp-hero-desc font-[Caveat,cursive] text-3xl md:text-4xl text-slate-700 dark:text-slate-300 tracking-wide mt-2 mb-8 drop-shadow-sm">
-              Illuminate your path from learner to master software engineer.
+            <p className={`text-lg md:text-xl mt-6 mb-10 max-w-lg leading-relaxed ${theme === 'light' ? 'text-slate-700' : 'text-slate-300'}`}>
+              Master algorithms, ace your interviews, and build real intuition with our Socratic AI tutors. Stop memorizing, start understanding.
             </p>
 
             {/* CTAs */}
@@ -374,19 +339,11 @@ export function LandingPage() {
               </button>
             </div>
 
-            {/* Inline stats row */}
-            <div className="lp-hero-stats">
-              {[
-                { val: '10K+', label: 'Active Students' },
-                { val: '1K+', label: 'Problems' },
-                { val: '500+', label: 'Playgroups' },
-                { val: '98%', label: 'Would Recommend' },
-              ].map((s) => (
-                <div key={s.label} className="lp-hero-stat">
-                  <span className="lp-hero-stat-val">{s.val}</span>
-                  <span className="lp-hero-stat-label">{s.label}</span>
-                </div>
-              ))}
+            {/* Features checkmarks instead of inline stats */}
+            <div className={`flex flex-col gap-3 mt-8 text-sm font-medium ${theme === 'light' ? 'text-slate-700' : 'text-slate-300'}`}>
+              <div className="flex items-center gap-2"><CheckCircle2 size={16} className={`${theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'}`}/> Socratic AI Mentors (Myra & Jit)</div>
+              <div className="flex items-center gap-2"><CheckCircle2 size={16} className={`${theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'}`}/> Real-time multiplayer coding rooms</div>
+              <div className="flex items-center gap-2"><CheckCircle2 size={16} className={`${theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'}`}/> Advanced Java & Python execution engine</div>
             </div>
           </div>
 
@@ -481,15 +438,15 @@ export function LandingPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-            STATS STRIP
+            CONCEPTUAL STRIP
            ═══════════════════════════════════════════════════════ */}
-        <div className="lp-stats-strip">
-          {STATS.map((s) => (
-            <div key={s.label} className="lp-stat-item">
-              <Counter target={s.value} suffix={s.suffix} />
-              <span className="lp-stat-label">{s.label}</span>
-            </div>
-          ))}
+        <div className={`w-full border-y py-8 backdrop-blur-md ${theme === 'light' ? 'border-slate-200/50 bg-slate-50/50' : 'border-white/10 bg-white/5'}`}>
+          <div className="max-w-[1200px] mx-auto px-6 flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+             <span className={`font-bold tracking-widest text-sm uppercase flex items-center gap-2 ${theme === 'light' ? 'text-slate-800' : 'text-slate-200'}`}><Brain size={18} className={`${theme === 'light' ? 'text-purple-600' : 'text-purple-400'}`}/> Socratic Mentorship</span>
+             <span className={`font-bold tracking-widest text-sm uppercase flex items-center gap-2 ${theme === 'light' ? 'text-slate-800' : 'text-slate-200'}`}><Zap size={18} className={`${theme === 'light' ? 'text-sky-600' : 'text-sky-400'}`}/> Lightning Execution</span>
+             <span className={`font-bold tracking-widest text-sm uppercase flex items-center gap-2 ${theme === 'light' ? 'text-slate-800' : 'text-slate-200'}`}><Users size={18} className={`${theme === 'light' ? 'text-amber-600' : 'text-amber-400'}`}/> Multiplayer Rooms</span>
+             <span className={`font-bold tracking-widest text-sm uppercase flex items-center gap-2 ${theme === 'light' ? 'text-slate-800' : 'text-slate-200'}`}><LineChart size={18} className={`${theme === 'light' ? 'text-emerald-600' : 'text-emerald-400'}`}/> Deep Analytics</span>
+          </div>
         </div>
 
         {/* ═══════════════════════════════════════════════════════
@@ -930,7 +887,7 @@ export function LandingPage() {
             {[
               {
                 title: 'Platform',
-                links: ['Problems', 'Playground', 'Contests', 'Leaderboard'],
+                links: ['Problems', 'Contests', 'Leaderboard'],
               },
               {
                 title: 'Resources',
@@ -945,7 +902,7 @@ export function LandingPage() {
                 <h4 className="lp-footer-col-title">{col.title}</h4>
                 <ul className="lp-footer-links">
                   {col.links.map((l) => (
-                    <li key={l}><a href="#">{l}</a></li>
+                    <li key={l}><a href={l === 'About' ? '/about' : '#'}>{l}</a></li>
                   ))}
                 </ul>
               </div>
