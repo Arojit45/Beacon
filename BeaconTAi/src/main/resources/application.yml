@@ -1,5 +1,5 @@
 server:
-  port: 8082
+  port: ${PORT:8082}
   servlet:
     context-path: "/beacon/api/v1/ai"
   tomcat:
@@ -10,7 +10,8 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
     username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
-    password: ${SPRING_DATSOURCE_PASSWORD:5vdeTh6NkCq9u5zo}
+    # FIXED SPELLING MISMATCH FROM ORIGINAL YML
+    password: ${SPRING_DATASOURCE_PASSWORD:5vdeTh6NkCq9u5zo}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -24,17 +25,17 @@ spring:
       use:
         header: API-VERSION
   config:
-    import: "optional:configserver:http://beaconbro:wewesfdgturm53qikdod-jjjaoak35463@localhost:8088/api/config/"
+    import: ${CONFIG_SERVER:optional:configserver:http://beaconbro:wewesfdgturm53qikdod-jjjaoak35463@localhost:8088/api/config/}
   security:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
-          issuer-uri: "http://localhost:9090/realms/Beacon"
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:9090/realms/Beacon/protocol/openid-connect/certs}
+          issuer-uri: ${ISSUER_URL:http://localhost:9090/realms/Beacon}
   ai:
     google:
       genai:
-        api-key: ${SPRING_LLM_API_KEY:djjduklalajj235sgbbauiaydhnciwoww@rtcbatwpcks}
+        api-key: ${SPRING_LLM_API_KEY}
         chat:
           model: "gemini-3.6-flash"
           temperature: "0.5"
@@ -46,15 +47,15 @@ spring:
             initialize-schema: always
 eureka:
   instance:
-    hostname: localhost
-    prefer-ip-address: true
+    hostname: ${AI_SERVICE_HOSTNAME:localhost}
+    prefer-ip-address: false # MUST BE FALSE FOR PUBLIC RENDER DEPLOYMENTS
   client:
     register-with-eureka: true
     refresh:
       enable: true
     fetch-registry: true
     serviceUrl:
-      defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
+      defaultZone: ${DEFAULT:http://localhost:8070/beacon/api/v1/}
 management:
   endpoints:
     web:
@@ -71,16 +72,14 @@ logging:
     com.beacon.beacontai: DEBUG
 app:
   config:
-    baseUrl: "http://localhost:8080/beacon/api/v1/code/problem/"
+    baseUrl: ${PROBLEM_BASE_URL:http://localhost:8080/beacon/api/v1/code/problem/}
 
 keycloak:
-  token_Url: "http://localhost:9090/realms/Beacon/protocol/openid-connect/token"
-  client_ID: ${KEYCLOAK_SERVER_CLCIENT_ID}
+  token_Url: ${KEYCLOAK_TOKEN_URL:http://localhost:9090/realms/Beacon/protocol/openid-connect/token}
+  client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
   client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
   grant_Type: "client_credentials"
 codeSpace:
-  base_url: "http://localhost:8080/beacon/api/v1/"
-#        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
+  base_url: ${CODESPACE_BASE_URL:http://localhost:8080/beacon/api/v1/}
 cache:
   cache_code_accessToken: "user-service-token"
-
