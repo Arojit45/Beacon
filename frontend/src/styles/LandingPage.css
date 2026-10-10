@@ -2422,9 +2422,3 @@
     transition: none !important;
   }
 }
-
-transform: none !important;
-
-.lp-theme-toggle {
-  transition: none !important;
-}

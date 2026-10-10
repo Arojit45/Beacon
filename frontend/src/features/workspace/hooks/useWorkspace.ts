@@ -11,7 +11,7 @@ import type {
   SubmissionWsResult,
   RunState,
 } from '../types/workspace.types';
-import { MOCK_TEST_CASES, SUPPORTED_LANGUAGES } from '../data/mockProblem';
+import { SUPPORTED_LANGUAGES } from '../types/workspace.constants';
 import {
   fetchCodespace,
   submitSolution,
@@ -21,6 +21,10 @@ import {
 import { useWebSocket } from './useWebSocket';
 
 const DEFAULT_LANGUAGE = SUPPORTED_LANGUAGES[0]; // JAVA
+
+const DEFAULT_TEST_CASES: TestCase[] = [
+  { id: 'case-1', label: 'Case 1', inputs: { input: '' } }
+];
 
 // ─── Build "class Solution { <signature> }" wrapper ──────────────────────────
 function buildStarterCode(solutionSignature: string, languageId: string): string {
@@ -71,8 +75,8 @@ const initialState: WorkspaceState = {
   problem: EMPTY_PROBLEM,
   language: DEFAULT_LANGUAGE,
   code: '',
-  testCases: MOCK_TEST_CASES,
-  activeTestCaseId: MOCK_TEST_CASES[0].id,
+  testCases: DEFAULT_TEST_CASES,
+  activeTestCaseId: DEFAULT_TEST_CASES[0].id,
   activeProblemTab: 'description',
   activeEditorTab: 'console',
   activeRunTab: 'testcase',
@@ -131,14 +135,14 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
       };
 
       const starterCode = buildStarterCode(data.solutionSignature, lang.id);
-      const firstCaseId = testCases.length > 0 ? testCases[0].id : MOCK_TEST_CASES[0].id;
+      const firstCaseId = testCases.length > 0 ? testCases[0].id : DEFAULT_TEST_CASES[0].id;
 
       setState((prev) => ({
         ...prev,
         problem,
         language: lang,
         code: starterCode,
-        testCases: testCases.length > 0 ? testCases : MOCK_TEST_CASES,
+        testCases: testCases.length > 0 ? testCases : DEFAULT_TEST_CASES,
         activeTestCaseId: firstCaseId,
         activeProblemTab: 'description',
         submission: { phase: 'idle' },
