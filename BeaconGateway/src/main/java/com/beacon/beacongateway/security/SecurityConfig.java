@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.client.web.server.ServerOAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.header.ReferrerPolicyServerHttpHeadersWriter;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
@@ -28,6 +29,7 @@ public class SecurityConfig {
     @Value("${app.frontend-url}")
     private String url;
     private final PathConfig pathConfig;
+    private final ServerOAuth2AuthorizationRequestResolver authorizationRequestResolver;
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -72,7 +74,9 @@ public class SecurityConfig {
                     authorizeExchangeSpec.anyExchange().denyAll();
                 })
                 .requestCache(requestCacheSpec -> requestCacheSpec.requestCache(serverRequestCache()))
-                .oauth2Login(oauth-> oauth.authenticationSuccessHandler(
+                .oauth2Login(oauth-> oauth
+                        .authorizationRequestResolver(authorizationRequestResolver)
+                        .authenticationSuccessHandler(
                         new RedirectServerAuthenticationSuccessHandler(url)
                 ))
                 .cors(corsSpec -> corsSpec.configurationSource(configurationSource()))

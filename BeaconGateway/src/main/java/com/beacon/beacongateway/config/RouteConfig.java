@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 @Configuration
 @RequiredArgsConstructor
 public class RouteConfig {
-    private final KeyResolverForRateLimiter keyResolverForRateLimiter;
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
        return   routeLocatorBuilder.routes()

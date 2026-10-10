@@ -1,6 +1,7 @@
 package com.beacon.beacongateway.RateLimiter;
 
 import com.beacon.beacongateway.config.KeyResolverForRateLimiter;
+import com.beacon.beacongateway.config.OAuth2AuthorizationConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;

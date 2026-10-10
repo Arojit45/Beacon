@@ -30,21 +30,20 @@
       oauth2:
         client:
           registration:
-            keycloak:
-              provider: keycloak
-              client-id: ${KEYCLOAK_CLIENT_ID:Beacon-Auth-Flow}
-              client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+            auth0:
+              provider: auth0
+              client-id: ${AUTH0_CLIENT_ID}
+              client-secret: ${AUTH0_CLIENT_SECRET}
               authorization-grant-type: authorization_code
-              redirect-uri: "${REDIRECT_URL:http://localhost:8071/login/oauth2/code/keycloak}"
+              redirect-uri: "${REDIRECT_URL:https://beacon-gateway.onrender.com/login/oauth2/code/auth0}"
               scope:
                 - openid
                 - email
                 - profile
-                - offline_access
 
           provider:
-            keycloak:
-              issuer-uri: ${ISSUER_URL:http://localhost:9090/realms/Beacon}
+            auth0:
+              issuer-uri: ${AUTH0_ISSUER_URI:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 
   eureka:
     instance:
