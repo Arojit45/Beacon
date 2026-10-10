@@ -30,7 +30,7 @@ public class ProblemController {
     private final ProblemService problemService;
     private final ProblemMapper problemMapper;
     private final ProblemSolutionMapper problemSolutionMapper;
-    @Value("${build.version}")
+    @Value("${build.version:1.0.0}")
     private String buildVersion;
 
     @PostMapping(value = "/",version = "1.0")
