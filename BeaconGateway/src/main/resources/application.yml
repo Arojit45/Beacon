@@ -3,6 +3,10 @@
     reactive:
       session:
         timeout: 1h
+        cookie:
+          http-only: true
+          same-site: none
+          secure: true
 
   spring:
     config:
