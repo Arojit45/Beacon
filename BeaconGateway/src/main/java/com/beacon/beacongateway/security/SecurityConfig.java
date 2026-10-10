@@ -31,8 +31,6 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
-                .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll() )
-                .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec.pathMatchers(HttpMethod.POST,"/api/v1/cron/**").permitAll())
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(
@@ -61,6 +59,10 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeExchange(authorizeExchangeSpec ->{
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+
+                    // 2. CRUCIAL: Allow public access to the automated cron endpoint
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/api/v1/cron/**").permitAll();
                     pathConfig.publicPath().forEach(res->{
                         authorizeExchangeSpec.pathMatchers(res).permitAll();
                     });
