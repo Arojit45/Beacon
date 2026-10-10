@@ -75,6 +75,9 @@
   logging:
     level:
       com.beacon.codeservice: DEBUG
+      org.springframework.security: DEBUG
+      org.springframework.security.oauth2: DEBUG
+      org.springframework.web.reactive: INFO
 
   rate-limit:
     default-limit: 100
