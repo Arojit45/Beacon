@@ -1,78 +1,94 @@
+  server:
+    port: ${PORT:8080}
+    servlet:
+      context-path: "/beacon/api/v1/code"
+    tomcat:
+      max-swallow-size: 1MB
 
-server:
-  port: 8080
-  servlet:
-    context-path: "/beacon/api/v1/code"
-  tomcat:
-    max-swallow-size: 1MB
+  spring:
+    application:
+      name: CODESERVICE
 
+    config:
+      import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
 
-spring:
-  application:
-    name: "CODESERVICE"
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
-    username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
-    password: ${SPRING_DATSOURCE_PASSWORD:5vdeTh6NkCq9u5zo}
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
+    cloud:
+      config:
+        username: ${CONFIG_SERVER_USERNAME:}
+        password: ${CONFIG_SERVER_PASSWORD:}
+
+    datasource:
+      url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
+      username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
+      password: ${SPRING_DATASOURCE_PASSWORD:}
+      driver-class-name: org.postgresql.Driver
+
+    jpa:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-  mvc:
-    apiversion:
-      use:
-        header: API-VERSION
-      default: "1.0"
-  config:
-    import: "optional:configserver:http://beaconbro:wewesfdgturm53qikdod-jjjaoak35463@localhost:8088/api/config/"
-  security:
-    oauth2:
-     resourceserver:
-       jwt:
-         jwk-set-uri: "http://localhost:9090/realms/Beacon/protocol/openid-connect/certs"
-         issuer-uri: "http://localhost:9090/realms/Beacon"
+        ddl-auto: update
+      show-sql: false
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.PostgreSQLDialect
 
-judge0:
-  api:
-    url: "http://localhost:2358/submissions/batch"
-    callbackUrl: "http://host.docker.internal:8080/beacon/api/v1/code/judge0/callback"
-eureka:
-  instance:
-    hostname: localhost
-    prefer-ip-address: true
-  client:
-    register-with-eureka: true
-    refresh:
-      enable: true
-    fetch-registry: true
-    serviceUrl:
-      defaultZone: "http://localhost:8070/beacon/api/v1/eureka/"
-application:
-  run_code_maxPolling_time: 20000
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,prometheus
+    mvc:
+      apiversion:
+        use:
+          header: API-VERSION
+        default: "1.0"
 
-  endpoint:
-    health:
-      show-details: never
-      probes:
-        enabled: true
-logging:
-  level:
-    com.beacon.codeservice: DEBUG
-keycloak:
-  token_Url: "http://localhost:9090/realms/Beacon/protocol/openid-connect/token"
-  client_ID: ${KEYCLOAK_SERVER_CLCIENT_ID}
-  client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
-  grant_Type: "client_credentials"
-codeSpace:
-  base_url: "http://localhost:8083/beacon/api/v1/"
-cache:
-  cache_code_accessToken: "codespace-service-token"
+    security:
+      oauth2:
+        resourceserver:
+          jwt:
+            issuer-uri: ${ISSUER_URL:https://beacon-keycloak-production.up.railway.app/realms/Beacon}
+            jwk-set-uri: ${JWK_SET_URI:https://beacon-keycloak-production.up.railway.app/realms/Beacon/protocol/openid-connect/certs}
+
+  judge0:
+    api:
+      url: ${JUDGE0_API_URL:http://localhost:2358/submissions/batch}
+      callbackUrl: ${JUDGE0_CALLBACK_URL:http://localhost:8080/beacon/api/v1/code/judge0/callback}
+
+  eureka:
+    instance:
+      hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
+      prefer-ip-address: false
+      secure-port-enabled: true
+      secure-port: 443
+
+    client:
+      register-with-eureka: true
+      fetch-registry: true
+      service-url:
+        defaultZone: ${DEFAULT:https://beacon-service-discovery.onrender.com/eureka/}
+
+  application:
+    run_code_maxPolling_time: 20000
+
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,prometheus
+
+    endpoint:
+      health:
+        show-details: never
+        probes:
+          enabled: true
+
+  logging:
+    level:
+      com.beacon.codeservice: INFO
+
+  keycloak:
+    token_Url: ${KEYCLOAK_TOKEN_URL:https://beacon-keycloak-production.up.railway.app/realms/Beacon/protocol/openid-connect/token}
+    client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
+    client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
+    grant_Type: client_credentials
+
+  codeSpace:
+    base_url: ${CODESPACE_BASE_URL:http://localhost:8083/beacon/api/v1/}
+
+  cache:
+    cache_code_accessToken: "codespace-service-token"
