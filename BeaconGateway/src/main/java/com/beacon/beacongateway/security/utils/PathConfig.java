@@ -10,7 +10,7 @@ public class PathConfig {
 
     @Bean(name = "AllowOriginsPath")
     public List<String> allowOrigin(){
-       return   List.of("http://localhost:5173/");
+       return   List.of("https://beaconui-git-main-paulajitchandra11111-gmailcoms-projects.vercel.app/");
     }
     @Bean(name = "PublicPath")
     public List<String> publicPath(){
