@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { SearchAndFilters } from '@/features/problems/components/SearchAndFilters';
@@ -60,7 +60,7 @@ export function ProblemsPage() {
       setError(null);
       try {
         console.log('[ProblemsPage] Fetching problems…', {
-          title: committedSearch.current || undefined,
+          title: committedSearch || undefined,
           difficulty,
           topic,
           page,
