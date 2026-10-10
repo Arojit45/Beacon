@@ -1,4 +1,4 @@
-import type { Problem, Language, TestCase, SubmissionResult, ConsoleOutput } from '../types/workspace.types';
+import type { Problem, Language, TestCase, ConsoleOutput } from '../types/workspace.types';
 
 // ─── Mock Problem ─────────────────────────────────────────────────────────────
 export const MOCK_PROBLEM: Problem = {
@@ -179,18 +179,6 @@ export const MOCK_TEST_CASES: TestCase[] = [
   },
 ];
 
-// ─── Mock Submission Result ───────────────────────────────────────────────────
-export const MOCK_SUBMISSION_RESULT: SubmissionResult = {
-  status: 'Accepted',
-  runtimeMs: 45,
-  memoryMb: 23.6,
-  timestamp: 'a few seconds ago',
-  caseResults: [
-    { caseId: 'case-1', label: 'Case 1', status: 'Passed', timeMs: 45 },
-    { caseId: 'case-2', label: 'Case 2', status: 'Passed', timeMs: 31 },
-    { caseId: 'case-3', label: 'Case 3', status: 'Passed', timeMs: 28 },
-  ],
-};
 
 // ─── Mock Console Output ──────────────────────────────────────────────────────
 export const MOCK_CONSOLE_OUTPUT: ConsoleOutput = {

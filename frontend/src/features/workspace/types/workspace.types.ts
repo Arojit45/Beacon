@@ -20,10 +20,17 @@ export interface Problem {
   apiTestCases?: { id: number; input: string; expectedOutput: string }[];
   slug?: string;
   topicTags?: { id: string; name: string; slug: string }[];
-  examples?: { id: number; input: string; output: string; explanation?: string }[];
+  examples?: Example[];
   likes?: number;
   dislikes?: number;
   isPremium?: boolean;
+}
+
+export interface Example {
+  id: number;
+  input: string;
+  output: string;
+  explanation?: string;
 }
 
 // ─── Language ─────────────────────────────────────────────────────────────────
