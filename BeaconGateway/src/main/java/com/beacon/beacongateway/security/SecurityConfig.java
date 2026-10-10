@@ -62,7 +62,7 @@ public class SecurityConfig {
                     authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
 
                     // 2. CRUCIAL: Allow public access to the automated cron endpoint
-                    authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/api/v1/cron/**").permitAll();
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/beacon/api/v1/auth/process-expired-tokens").permitAll();
                     pathConfig.publicPath().forEach(res->{
                         authorizeExchangeSpec.pathMatchers(res).permitAll();
                     });
