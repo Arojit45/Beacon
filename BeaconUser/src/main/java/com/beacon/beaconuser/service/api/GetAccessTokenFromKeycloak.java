@@ -6,6 +6,7 @@ import com.beacon.beaconuser.dto.KeycloakTokenResponseDto;
 import com.github.benmanes.caffeine.cache.Cache;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -19,7 +20,6 @@ import java.util.Objects;
 @Component
 @RequiredArgsConstructor
 public class GetAccessTokenFromKeycloak {
-
     @Value("${keycloak.client_ID}")
     private String clientId;
     @Value("${keycloak.client_Secret}")

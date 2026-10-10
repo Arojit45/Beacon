@@ -75,5 +75,4 @@ user:
   value:
     rank: 153
 cache:
-  cache_user_accessToken: "userspace-service-token"
-ache_code_accessToken: "user-service-token"
+  cache_code_accessToken: "userspace-service-token"
