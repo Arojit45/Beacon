@@ -32,6 +32,7 @@ public class SecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll() )
+                .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec.pathMatchers(HttpMethod.POST,"/api/v1/cron/**").permitAll())
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(

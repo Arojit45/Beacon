@@ -59,6 +59,7 @@
 
   app:
     frontend-url: ${UI_URL:http://localhost:5173/}
+    secur_key: ${CRON_SECRET_KEY}
 
   management:
     endpoints:
