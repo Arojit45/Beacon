@@ -8,19 +8,20 @@ server:
 spring:
   application:
     name: CODESERVICE
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
     username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
 
   config:
     import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
@@ -29,17 +30,18 @@ spring:
     config:
       username: ${CONFIG_SERVER_USERNAME:}
       password: ${CONFIG_SERVER_PASSWORD:}
-    mvc:
-      apiversion:
-        use:
-          header: API-VERSION
-        default: "1.0"
-    security:
-      oauth2:
-        resourceserver:
-          jwt:
-            issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 
+  mvc:
+    apiversion:
+      use:
+        header: API-VERSION
+      default: "1.0"
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 judge0:
   api:
     url: ${JUDGE0_API_URL:http://localhost:2358/submissions/batch}
