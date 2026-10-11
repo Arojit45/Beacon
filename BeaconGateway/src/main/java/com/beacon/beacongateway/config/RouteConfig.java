@@ -49,15 +49,6 @@ public class RouteConfig {
                .route(predicateSpec -> predicateSpec
                        .path("/beacon/api/v1/ai/**")
                        .filters(fn -> fn
-                               .addRequestHeader(
-                                       "X-API-REQUEST_TIME",
-                                       String.valueOf(LocalDateTime.now())
-                               )
-                       )
-                       .uri("https://beacon-ai-service.onrender.com")
-               ).route(predicateSpec -> predicateSpec
-                       .path("/beacon/api/v1/ai/**")
-                       .filters(fn -> fn
                                // CRUCIAL: Strip the prefix so the AI service receives "/teacher/wakeup"
                                .rewritePath("/beacon/api/v1/ai/(<?segment>.*)", "/${segment}")
                                .tokenRelay() // Ensure token details pass through safely if needed later
