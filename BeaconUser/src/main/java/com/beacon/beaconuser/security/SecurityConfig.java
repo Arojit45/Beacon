@@ -35,7 +35,7 @@
                     .sessionManagement(session->session
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth->{
-                        auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/user/profile/wakeup").permitAll();
+                        auth.requestMatchers(HttpMethod.POST,"/profile/wakeup").permitAll();
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                         auth.anyRequest().denyAll();
                     })
