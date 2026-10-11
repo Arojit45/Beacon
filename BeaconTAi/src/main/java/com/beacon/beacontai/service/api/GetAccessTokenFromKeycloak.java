@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -26,6 +27,8 @@ public class GetAccessTokenFromKeycloak {
     private String token_url;
     @Value("${cache.cache_code_accessToken}")
     private String cache_key;
+    @Value("${keycloak.audience}")
+    private String audience;
     private final Cache<String, CachedToken> keycloakTokenCache;
     private final RestClient restClient;
     public synchronized  String getAccessToken(){
@@ -35,18 +38,38 @@ public class GetAccessTokenFromKeycloak {
             return res.accessToken();
         }
         //We implement cache because it Save Calling Keycloak for each and Expire in 270 ms
+        Map<String, String> requestBody = Map.of(
+                "client_id", clientId,
+                "client_secret", clientSecret,
+                "audience", audience,
+                "grant_type", grantType
+        );
+        //We implement cache because it Save Calling Keycloak for each and Expire in 270 ms
         KeycloakTokenResponseDto response = restClient
                 .post()
                 .uri(token_url)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .headers(headers -> headers.setBasicAuth(clientId,clientSecret))
-                .body("grant_type=" +grantType)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
                 .retrieve()
                 .body(KeycloakTokenResponseDto.class);
-        if(response==null) throw new RuntimeException("Token entity Never be Null");
-        Instant expireAt = Instant.now().plusSeconds(response.expiresIn()-30);
-        CachedToken cachedToken = new CachedToken(response.accessToken(), expireAt);
-        keycloakTokenCache.put(cache_key,cachedToken);
+        if (response == null
+                || response.accessToken() == null
+                || response.accessToken().isBlank()
+                || response.expiresIn() == null
+                || response.expiresIn() <= 30) {
+            throw new IllegalStateException(
+                    "Auth0 returned an invalid access token response"
+            );
+        }
+
+        Instant expiresAt = Instant.now()
+                .plusSeconds(response.expiresIn() - 30);
+
+        CachedToken cachedToken =
+                new CachedToken(response.accessToken(), expiresAt);
+
+        keycloakTokenCache.put(cache_key, cachedToken);
+
         return cachedToken.accessToken();
     }
 }

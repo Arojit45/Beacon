@@ -35,8 +35,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: ${JWK_SET_URI:http://localhost:9090/realms/Beacon/protocol/openid-connect/certs}
-          issuer-uri: ${ISSUER_URL:http://localhost:9090/realms/Beacon}
+          issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
   ai:
     google:
       genai:
@@ -53,14 +52,13 @@ spring:
 eureka:
   instance:
     hostname: ${AI_SERVICE_HOSTNAME:localhost}
-    prefer-ip-address: false # MUST BE FALSE FOR PUBLIC RENDER DEPLOYMENTS
+    prefer-ip-address: false
+
   client:
     register-with-eureka: true
-    refresh:
-      enable: true
     fetch-registry: true
-    serviceUrl:
-      defaultZone: ${DEFAULT:http://localhost:8070/beacon/api/v1/}
+    service-url:
+      defaultZone: ${DEFAULT:https://beacon-service-discovery.onrender.com/eureka/}
 management:
   endpoints:
     web:
@@ -80,10 +78,11 @@ app:
     baseUrl: ${PROBLEM_BASE_URL:http://localhost:8080/beacon/api/v1/code/problem/}
 
 keycloak:
-  token_Url: ${KEYCLOAK_TOKEN_URL:http://localhost:9090/realms/Beacon/protocol/openid-connect/token}
+  token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}
   client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
   client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
   grant_Type: "client_credentials"
+  audience: "https://api.beacon.com"
 codeSpace:
   base_url: ${CODESPACE_BASE_URL:http://localhost:8080/beacon/api/v1/}
 cache:

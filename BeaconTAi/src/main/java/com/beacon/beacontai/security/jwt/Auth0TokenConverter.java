@@ -10,7 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 @RequiredArgsConstructor
-public class Auth0JwtConfig implements Converter<Jwt, Collection<GrantedAuthority>> {
+public class Auth0TokenConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
         List<String> roles = jwt.getClaimAsStringList(
@@ -21,4 +21,5 @@ public class Auth0JwtConfig implements Converter<Jwt, Collection<GrantedAuthorit
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                 .collect(Collectors.toList());
     }
+
 }

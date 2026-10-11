@@ -19,7 +19,7 @@ public class CodeSpaceClient {
     public ProblemResDto getAllProblemsInfo(Long problemsId,String accessToken){
         StringBuilder url = new StringBuilder();
         url.append(codeSpaceBaseUrl);
-        url.append("code/problem//ai-flow-probleminfo" + "?problemIds=").append(problemsId);
+        url.append("code/problem/ai-flow-probleminfo" + "?problemIds=").append(problemsId);
         return restClient
                 .get()
                 .uri(url.toString())
