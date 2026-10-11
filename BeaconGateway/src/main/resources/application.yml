@@ -1,90 +1,95 @@
-  server:
-    port: ${PORT:8071}
-    reactive:
-      session:
-        timeout: 1h
-        cookie:
-          http-only: true
-          same-site: none
-          secure: true
+server:
+  port: ${PORT:8071}
+  reactive:
+    session:
+      timeout: 1h
+      cookie:
+        http-only: true
+        same-site: none
+        secure: true
 
-  spring:
+spring:
+  config:
+    import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
+
+  application:
+    name: ${APPLICATION_NAME:BeaconGateway}
+
+  cloud:
     config:
-      import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
+      username: ${CONFIG_SERVER_USERNAME:}
+      password: ${CONFIG_SERVER_PASSWORD:}
 
-    application:
-      name: ${APPLICATION_NAME:BeaconGateway}
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          globalcors:
+            add-to-simple-url-handler-mapping: true
 
-    cloud:
-      config:
-        username: ${CONFIG_SERVER_USERNAME:}
-        password: ${CONFIG_SERVER_PASSWORD:}
+  security:
+    oauth2:
+      client:
+        registration:
+          auth0:
+            provider: auth0
+            client-id: ${AUTH0_CLIENT_ID}
+            client-secret: ${AUTH0_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: "${REDIRECT_URL:https://beacon-gateway.onrender.com/login/oauth2/code/auth0}"
+            scope:
+              - openid
+              - email
+              - profile
 
-      gateway:
-        server:
-          webflux:
-            discovery:
-              locator:
-                enabled: true
-                lower-case-service-id: true
-            globalcors:
-              add-to-simple-url-handler-mapping: true
+        provider:
+          auth0:
+            issuer-uri: ${AUTH0_ISSUER_URI:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 
-    security:
-      oauth2:
-        client:
-          registration:
-            auth0:
-              provider: auth0
-              client-id: ${AUTH0_CLIENT_ID}
-              client-secret: ${AUTH0_CLIENT_SECRET}
-              authorization-grant-type: authorization_code
-              redirect-uri: "${REDIRECT_URL:https://beacon-gateway.onrender.com/login/oauth2/code/auth0}"
-              scope:
-                - openid
-                - email
-                - profile
+eureka:
+  instance:
+    # 1. Strip out everything dynamic. Use a hardcoded static string value.
+    instance-id: beacongateway-production-static-id
+    hostname: BEACON_GATEWAY
+    prefer-ip-address: false
+    lease-renewal-interval-in-seconds: 15
+    lease-expiration-duration-in-seconds: 30
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${DEFAULT:http://localhost:8070/beacon/api/v1/eureka/}
 
-          provider:
-            auth0:
-              issuer-uri: ${AUTH0_ISSUER_URI:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 
-  eureka:
-    instance:
-      hostname: ${EUREKA_HOSTNAME:localhost}
-      prefer-ip-address: true
-    client:
-      register-with-eureka: true
-      fetch-registry: true
-      service-url:
-        defaultZone: ${DEFAULT:http://localhost:8070/beacon/api/v1/eureka/}
+app:
+  frontend-url: ${UI_URL:http://localhost:5173/}
+  secur_key: ${CRON_SECRET_KEY}
 
-  app:
-    frontend-url: ${UI_URL:http://localhost:5173/}
-    secur_key: ${CRON_SECRET_KEY}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
 
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
 
-    endpoint:
-      health:
-        show-details: never
-        probes:
-          enabled: true
+logging:
+  level:
+    com.beacon.codeservice: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    org.springframework.web.reactive: INFO
 
-  logging:
-    level:
-      com.beacon.codeservice: DEBUG
-      org.springframework.security: DEBUG
-      org.springframework.security.oauth2: DEBUG
-      org.springframework.web.reactive: INFO
-
-  rate-limit:
-    default-limit: 100
-    code-limit: 20
-    ai-limit: 5
-    user-limit: 60
-    auth-limit: 10
+rate-limit:
+  default-limit: 100
+  code-limit: 20
+  ai-limit: 5
+  user-limit: 60
+  auth-limit: 10
