@@ -1,7 +1,7 @@
     package com.beacon.codeservice.security;
 
     import com.beacon.codeservice.security.config.PathConfig;
-    import com.beacon.codeservice.security.jwt.KeyCloakTokenConverter;
+    import com.beacon.codeservice.security.jwt.Auth0TokenConverter;
     import lombok.RequiredArgsConstructor;
     import org.springframework.context.annotation.Bean;
     import org.springframework.context.annotation.Configuration;
@@ -28,7 +28,7 @@
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity Http){
             JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-            jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new KeyCloakTokenConverter());
+            jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new Auth0TokenConverter());
             jwtAuthenticationConverter.setPrincipalClaimName("email");
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
@@ -47,20 +47,4 @@
                     .build();
         }
 
-        public CorsConfigurationSource configurationSource(){
-            CorsConfiguration corsConfiguration = new CorsConfiguration();
-            corsConfiguration.setAllowedOrigins(pathConfig.allowOrigin());
-            corsConfiguration.setAllowCredentials(true);
-            corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-            corsConfiguration.setAllowedHeaders(List.of(
-                    "Authorization",
-                    "Content-Type",
-                    "Accept",
-                    "Origin",
-                    "API-VERSION"));
-            corsConfiguration.setMaxAge(3600L);
-            UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
-            urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
-            return urlBasedCorsConfigurationSource;
-        }
     }

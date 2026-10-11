@@ -41,8 +41,10 @@
       oauth2:
         resourceserver:
           jwt:
-            issuer-uri: ${ISSUER_URL:https://beacon-keycloak-production.up.railway.app/realms/Beacon}
-            jwk-set-uri: ${JWK_SET_URI:https://beacon-keycloak-production.up.railway.app/realms/Beacon/protocol/openid-connect/certs}
+            issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
+        internal-clients:
+          userservice: ${USERSERVICE_M2M_CLIENT_ID:sfaghakkDemo}
+          aiservice: ${AISERVICE_M2M_CLIENT_ID:sjdklalaaDemo}
 
   judge0:
     api:
@@ -82,13 +84,16 @@
       com.beacon.codeservice: INFO
 
   keycloak:
-    token_Url: ${KEYCLOAK_TOKEN_URL:https://beacon-keycloak-production.up.railway.app/realms/Beacon/protocol/openid-connect/token}
+    token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}
     client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
     client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
     grant_Type: client_credentials
+    audience: "https://api.beacon.com"
 
   codeSpace:
-    base_url: ${CODESPACE_BASE_URL:http://localhost:8083/beacon/api/v1/}
+    base_url: ${BEACON_USER_BASE_URL:http://localhost:8083/beacon/api/v1/}
 
   cache:
     cache_code_accessToken: "codespace-service-token"
+app:
+  secur_key: ${CRON_SECRET_KEY}

@@ -16,7 +16,8 @@ public class PathConfig {
     public List<String> publicPath(){
         return List.of(
                 "/judge0/callback/**",
-                "/user/queue/**");
+                "/user/queue/**",
+                "/problem/wakeup");
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){

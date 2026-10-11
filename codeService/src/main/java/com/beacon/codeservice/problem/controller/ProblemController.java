@@ -32,6 +32,8 @@ public class ProblemController {
     private final ProblemSolutionMapper problemSolutionMapper;
     @Value("${build.version:1.0.0}")
     private String buildVersion;
+    @Value("${app.secur_key}")
+    String secretKey;
 
     @PostMapping(value = "/",version = "1.0")
     public ResponseEntity<?> problemCreate(@RequestBody @Valid ProblemReqDto problemReqDto){
@@ -103,5 +105,14 @@ public class ProblemController {
     @GetMapping("/ai-flow-probleminfo")
     public ResponseEntity<?> ai_based_problem_Info(@RequestParam Long problemIds){
         return ResponseEntity.status(HttpStatus.OK).body(problemService.getProblemViewForAiFlow(problemIds));
+    }
+
+    @PostMapping("/wakeup")
+    public ResponseEntity<String> runTask(@RequestHeader("X-API-KEY") String incomingKey) {
+        if (!secretKey.equals(incomingKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Secret Token");
+        }
+        // Execute your heavy cron logic here securely
+        return ResponseEntity.ok("Cron execution successful");
     }
 }
