@@ -13,7 +13,7 @@ public class PathConfig {
        return   List.of(
                 "https://beaconui-git-main-paulajitchandra11111-gmailcoms-projects.vercel.app",
                 "https://beacon-1e0w8r86t-paulajitchandra11111-gmailcoms-projects.vercel.app",
-               "https://beaconui.vercel.app/"
+               "https://beaconui.vercel.app"
         );
     }
     @Bean(name = "PublicPath")
