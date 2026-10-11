@@ -47,6 +47,8 @@ public class ExecutorSubmissionService implements IExecutorService {
     private String baseUrl;
     @Value("${application.run_code_maxPolling_time}")
     private Long max_polling_time;
+    @Value("${judge0.api.base}")
+    private String JUDGE_BASE_URL;
     private SubmissionTestResult_Status status;
     private final SubmissionFinalResult submissionFinalResult;
     private final SubmissionTestResultDBServeice submissionTestResultDBServeice;
@@ -71,12 +73,11 @@ public class ExecutorSubmissionService implements IExecutorService {
         List<JudgeReqDto> judgeReqDtos = judgeOMapper.mapToJudgeReqDtos(executorReqDtoList,results);
         String judgeReqList = objectMapper.writeValueAsString(new SubmissionFormatReqDto(judgeReqDtos));
         List<JudgeResDto> submissionsResDtoList = restClient.post()
-                .uri("http://localhost:2358/submissions/batch?base64_encoded=true")
+                .uri(JUDGE_BASE_URL+"/submissions/batch?base64_encoded=true")
                 .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
-
         return results;
     }
 
@@ -111,7 +112,7 @@ public class ExecutorSubmissionService implements IExecutorService {
         //Execute Run Flow
         String judgeReqList = objectMapper.writeValueAsString(new RunFormatReqDto(judgeRequests));
         List<JudgeResDto> results = restClient.post()
-                .uri("http://localhost:2358/submissions/batch?base64_encoded=true")
+                .uri(JUDGE_BASE_URL+"/submissions/batch?base64_encoded=true")
                 .headers(httpHeaders -> httpHeaders.add("Content-Type","application/json"))
                 .body(judgeReqList)
                 .retrieve()

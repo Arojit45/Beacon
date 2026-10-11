@@ -45,6 +45,7 @@ spring:
 judge0:
   api:
     url: ${JUDGE0_API_URL:http://localhost:2358/submissions/batch}
+    base: ${JUDGE0_BASE_URL:http://localhost:2358}
     callbackUrl: ${JUDGE0_CALLBACK_URL:http://localhost:8080/beacon/api/v1/code/judge0/callback}
 
 eureka:
