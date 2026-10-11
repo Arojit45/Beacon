@@ -30,8 +30,9 @@ public class SecurityConfig {
                 .sessionManagement(session->session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->{
-                    auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/ai/teacher/wakeup").permitAll();
-                    pathConfig.privatePath().forEach(res-> auth.requestMatchers(res).hasRole("USER"));
+                    auth.requestMatchers(HttpMethod.POST, "/teacher/wakeup").permitAll();
+
+                    pathConfig.privatePath().forEach(res -> auth.requestMatchers(res).hasRole("USER"));
                     auth.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(config->config
