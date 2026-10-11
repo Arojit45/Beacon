@@ -42,7 +42,7 @@ public class NotesController {
     public List<NotesView> getAllMyNote(@AuthenticationPrincipal Jwt jwt,
                                         @RequestParam(value = "pageNo",defaultValue = "0") int pageNo,
                                         @RequestParam(value = "pageLimit",defaultValue = "10") int pageLimit){
-        log.debug("MY_NOTES....:",jwt.getClaims());
+        log.info("MY_NOTES claims: {}", jwt.getClaims());
         return iUserService.getAllMyNotes(jwt.getClaims().get("sub").toString(),pageNo,pageLimit);
     }
 

@@ -14,11 +14,25 @@ public class UserDBServices {
     private final UserRepo userRepo;
     @Transactional
     public UserEntity saveUserentity(Map<String,String> userinfo){
+        String keycloakId = userinfo.get("keycloak_id");
+        String email = userinfo.get("email");
+        String username = userinfo.get("User_name");
+        String phoneNumber = userinfo.get("phone_number");
+
+        if (keycloakId == null || keycloakId.isBlank()
+                || email == null || email.isBlank()
+                || username == null || username.isBlank()
+                || phoneNumber == null || phoneNumber.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Required Auth0 user information is missing"
+            );
+        }
+
         UserEntity userEntity = new UserEntity();
-        userEntity.setKeycloakUserId(userinfo.get("keycloak_id"));
-        userEntity.setEmail(userinfo.get("email"));
-        userEntity.setPhoneNumber(userinfo.get("phone_number"));
-        userEntity.setUsername(userinfo.get("User_name"));
+        userEntity.setKeycloakUserId(keycloakId);
+        userEntity.setEmail(email);
+        userEntity.setPhoneNumber(phoneNumber);
+        userEntity.setUsername(username);
         userEntity.setProfileCompleted(false);
         return userRepo.save(userEntity);
     }

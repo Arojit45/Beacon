@@ -13,12 +13,15 @@ import java.util.Map;
 
 @Component
 public class UserInfoMapper {
-    public Map<String,String> mapUserinfo(Jwt jwt){
-        Map<String,String> map = new HashMap<>();
-        map.put("email",jwt.getClaimAsString("email"));
-        map.put("User_name", jwt.getClaimAsString("name"));
-        map.put("phone_number", jwt.getClaimAsString("phone_number"));
-        map.put("keycloak_id", jwt.getClaimAsString("sub"));
+    public Map<String, String> mapUserinfo(Jwt jwt) {
+        Map<String, String> map = new HashMap<>();
+        map.put("email", jwt.getClaimAsString("email"));
+        // Actual username from Auth0
+        map.put("User_name",jwt.getClaimAsString("https://beacon.com/username"));
+        // Phone number from Auth0
+        map.put("phone_number",jwt.getClaimAsString("https://beacon.com/phone_number"));
+        // Auth0 user ID
+        map.put("keycloak_id", jwt.getSubject());
         map.put("role", jwt.getClaimAsString("roles"));
         return map;
     }
