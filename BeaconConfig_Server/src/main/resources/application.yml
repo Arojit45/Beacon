@@ -36,3 +36,5 @@ management:
       show-details: never
       probes:
         enabled: true
+app:
+  secur_key: ${CRON_SECRET_KEY}
