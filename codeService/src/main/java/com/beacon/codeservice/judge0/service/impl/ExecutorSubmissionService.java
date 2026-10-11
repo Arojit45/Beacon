@@ -78,7 +78,6 @@ public class ExecutorSubmissionService implements IExecutorService {
                 .body(judgeReqList)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<JudgeResDto>>() {});
-        results.forEach(result -> log.debug("Token: {}",result.getToken()));
         return results;
     }
 

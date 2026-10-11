@@ -5,6 +5,7 @@ import com.beacon.codeservice.judge0.dto.*;
 import com.beacon.codeservice.judge0.exception.ExecutionException;
 import com.beacon.codeservice.submission.entity.SubmissionTestResult;
 import com.beacon.codeservice.testCase.entity.TestCase;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,11 +13,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class JudgeOMapper {
     @Value("${judge0.api.callbackUrl}")
     private String callbackUrl;
     public List<JudgeReqDto> mapToJudgeReqDtos(List<ExecutorReqDto> executorReqDtoList, List<SubmissionTestResult> submit){
+        log.debug("CALLBACK URL: {}:",callbackUrl);
         List<JudgeReqDto> request = executorReqDtoList.stream().map(executorReqDto->{
             int LANG_ID = getLangId(executorReqDto);
             String ExpectedOutput=executorReqDto.testCase().getExpectedOutput();
