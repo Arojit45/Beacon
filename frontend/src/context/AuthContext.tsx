@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           credentials: 'include',
         });
 
-        if (res.status === 202) {
+        if (res.ok) {
           const userData: UserProfile = await res.json();
           setUser(userData);
           setIsAuthenticated(true);
