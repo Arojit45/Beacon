@@ -15,16 +15,20 @@ public class GatewayController {
     @Value("${app.secur_key}")
     String secretKey;
 
+
     @GetMapping("/me")
     public ResponseEntity<?> me(@AuthenticationPrincipal OAuth2User user) {
-        if(user==null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(new UserInfoDto(
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(new UserInfoDto(
                 user.getAttribute("sub"),
                 user.getAttribute("preferred_username"),
                 user.getAttribute("email"),
                 user.getAttribute("name")
         ));
     }
+
 
     @PostMapping("/process-expired-tokens")
     public ResponseEntity<String> runTask(@RequestHeader("X-API-KEY") String incomingKey) {

@@ -18,6 +18,8 @@ import org.springframework.security.web.server.savedrequest.ServerRequestCache;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+import org.springframework.web.server.session.CookieWebSessionIdResolver;
+import org.springframework.web.server.session.WebSessionIdResolver;
 
 import java.util.List;
 
@@ -105,5 +107,19 @@ public class SecurityConfig {
     @Bean
     public ServerRequestCache serverRequestCache(){
         return NoOpServerRequestCache.getInstance();
+    }
+    @Bean
+    public WebSessionIdResolver webSessionIdResolver() {
+        CookieWebSessionIdResolver resolver =
+                new CookieWebSessionIdResolver();
+
+        resolver.setCookieName("SESSION");
+        resolver.addCookieInitializer(cookie -> cookie
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("None")
+                .path("/"));
+
+        return resolver;
     }
 }
