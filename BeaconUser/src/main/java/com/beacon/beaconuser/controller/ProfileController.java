@@ -7,6 +7,7 @@ import com.beacon.beaconuser.mapper.UserInfoMapper;
 import com.beacon.beaconuser.service.IUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -52,6 +53,17 @@ public class ProfileController {
     public void updateUserCodingActivity(@RequestBody UserCodingActivityReqDto userCodingActivityReqDto){
         System.out.println("Come for coding");
         iUserService.updateCodingActivity(userCodingActivityReqDto);
+    }
+
+    @Value("${app.secur_key}")
+    String secretKey;
+    @PostMapping("/wakeup")
+    public ResponseEntity<String> runTask(@RequestHeader("X-API-KEY") String incomingKey) {
+        if (!secretKey.equals(incomingKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Secret Token");
+        }
+        // Execute your heavy cron logic here securely
+        return ResponseEntity.ok("Cron execution successful");
     }
 
 }

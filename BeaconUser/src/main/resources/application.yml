@@ -15,7 +15,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -36,19 +36,17 @@ spring:
       resourceserver:
         jwt:
           # UPDATED JWT CERTIFICATE ENDPOINT:
-          jwk-set-uri: ${JWK_SET_URI:http://localhost:9090/realms/Beacon/protocol/openid-connect/certs}
+          issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 eureka:
   instance:
     hostname: ${USER_SERVICE_HOSTNAME:localhost}
-    prefer-ip-address: false # MUST BE FALSE FOR PUBLIC RENDER DEPLOYMENTS
+    prefer-ip-address: false
+
   client:
     register-with-eureka: true
-    refresh:
-      enable: true
     fetch-registry: true
-    serviceUrl:
-      # UPDATED EUREKA ALIGNMENT PARAMETER WITHOUT EXTRA 'eureka/' EXTENSION STRING:
-      defaultZone: ${DEFAULT:http://localhost:8070/beacon/api/v1/}
+    service-url:
+      defaultZone: ${DEFAULT:https://YOUR-EUREKA-SERVICE.onrender.com/eureka/}
 management:
   endpoints:
     web:
@@ -61,13 +59,14 @@ management:
         enabled: true
 logging:
   level:
-    com.beacon.beaconuser: DEBUG
+    com.beacon.beaconuser: INFO
 keycloak:
   # UPDATED AUTH KEYCLOAK TOKEN RETRIEVAL PATH:
-  token_Url: ${KEYCLOAK_TOKEN_URL:http://localhost:9090/realms/Beacon/protocol/openid-connect/token}
+  token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}
   client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
   client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
   grant_Type: "client_credentials"
+  audience: "https://api.beacon.com"
 codeSpace:
   # UPDATED CODESERVICE INTEGRATION PATH:
   base_url: ${CODESPACE_BASE_URL:http://localhost:8080/beacon/api/v1/}
@@ -76,3 +75,5 @@ user:
     rank: 153
 cache:
   cache_code_accessToken: "userspace-service-token"
+app:
+  secur_key: ${CRON_SECRET_KEY}

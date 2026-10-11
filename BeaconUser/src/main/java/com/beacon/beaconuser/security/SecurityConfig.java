@@ -1,10 +1,11 @@
     package com.beacon.beaconuser.security;
 
     import com.beacon.beaconuser.security.config.PathConfig;
-    import com.beacon.beaconuser.security.jwt.KeyCloakTokenConverter;
+    import com.beacon.beaconuser.security.jwt.Auth0TokenConverter;
     import lombok.RequiredArgsConstructor;
     import org.springframework.context.annotation.Bean;
     import org.springframework.context.annotation.Configuration;
+    import org.springframework.http.HttpMethod;
     import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
     import org.springframework.security.config.annotation.web.builders.HttpSecurity;
     import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -27,13 +28,14 @@
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity Http){
             JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-            jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new KeyCloakTokenConverter());
+            jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new Auth0TokenConverter());
             jwtAuthenticationConverter.setPrincipalClaimName("email");
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .sessionManagement(session->session
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth->{
+                        auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/user/profile/wakeup").permitAll();
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                         auth.anyRequest().denyAll();
                     })
@@ -45,21 +47,4 @@
                     .build();
         }
 
-        public CorsConfigurationSource configurationSource(){
-            CorsConfiguration corsConfiguration = new CorsConfiguration();
-            corsConfiguration.setAllowedOrigins(pathConfig.allowOrigin());
-            corsConfiguration.setAllowCredentials(true);
-            corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-            corsConfiguration.setAllowedHeaders(List.of(
-                    "Authorization",
-                    "Content-Type",
-                    "Accept",
-                    "Origin","API-VERSION",
-                    "X-API-REQUEST_TIME"
-            ));
-            corsConfiguration.setMaxAge(3600L);
-            UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
-            urlBasedCorsConfigurationSource.registerCorsConfiguration("/**",corsConfiguration);
-            return urlBasedCorsConfigurationSource;
-        }
     }
