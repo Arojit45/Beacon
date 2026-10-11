@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/note")
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class NotesController {
     public List<NotesView> getAllMyNote(@AuthenticationPrincipal Jwt jwt,
                                         @RequestParam(value = "pageNo",defaultValue = "0") int pageNo,
                                         @RequestParam(value = "pageLimit",defaultValue = "10") int pageLimit){
+        log.debug("MY_NOTES....:",jwt.getClaims());
         return iUserService.getAllMyNotes(jwt.getClaims().get("sub").toString(),pageNo,pageLimit);
     }
 
