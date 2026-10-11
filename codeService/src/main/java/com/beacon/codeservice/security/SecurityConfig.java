@@ -34,7 +34,7 @@
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{
-                        auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/code/problem/wakeup").permitAll();
+                        auth.requestMatchers(HttpMethod.POST, "/problem/wakeup").permitAll();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                         auth.anyRequest().denyAll();
