@@ -5,6 +5,7 @@
     import lombok.RequiredArgsConstructor;
     import org.springframework.context.annotation.Bean;
     import org.springframework.context.annotation.Configuration;
+    import org.springframework.http.HttpMethod;
     import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
     import org.springframework.security.config.annotation.web.builders.HttpSecurity;
     import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -33,6 +34,7 @@
             return Http.
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{
+                        auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/code/problem/wakeup").permitAll();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                         auth.anyRequest().denyAll();

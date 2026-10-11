@@ -5,6 +5,7 @@ import com.beacon.beacontai.security.jwt.Auth0TokenConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,6 +30,7 @@ public class SecurityConfig {
                 .sessionManagement(session->session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->{
+                    auth.requestMatchers(HttpMethod.POST,"/beacon/api/v1/ai/teacher/wakeup").permitAll();
                     pathConfig.privatePath().forEach(res-> auth.requestMatchers(res).hasRole("USER"));
                     auth.anyRequest().denyAll();
                 })

@@ -76,6 +76,7 @@ logging:
 app:
   config:
     baseUrl: ${PROBLEM_BASE_URL:http://localhost:8080/beacon/api/v1/code/problem/}
+  secur_key: ${CRON_SECRET_KEY}
 
 keycloak:
   token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}

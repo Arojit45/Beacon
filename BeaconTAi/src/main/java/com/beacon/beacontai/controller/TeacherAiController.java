@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,5 +37,16 @@ public class TeacherAiController {
     public ResponseEntity<?> teacherPast(@PathVariable @Min(0) @Max(1000) Long problemId , @AuthenticationPrincipal Jwt jwt){
         String userId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iTeacherService.pastMessages(problemId,userId));
+    }
+
+    @Value("${app.secur_key}")
+    String secretKey;
+    @PostMapping("/wakeup")
+    public ResponseEntity<String> runTask(@RequestHeader("X-API-KEY") String incomingKey) {
+        if (!secretKey.equals(incomingKey)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Secret Token");
+        }
+        // Execute your heavy cron logic here securely
+        return ResponseEntity.ok("Cron execution successful");
     }
 }
