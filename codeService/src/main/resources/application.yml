@@ -1,99 +1,92 @@
-  server:
-    port: ${PORT:8080}
-    servlet:
-      context-path: "/beacon/api/v1/code"
-    tomcat:
-      max-swallow-size: 1MB
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: "/beacon/api/v1/code"
+  tomcat:
+    max-swallow-size: 1MB
 
-  spring:
-    application:
-      name: CODESERVICE
-
-    config:
-      import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
-
-    cloud:
-      config:
-        username: ${CONFIG_SERVER_USERNAME:}
-        password: ${CONFIG_SERVER_PASSWORD:}
-
-    datasource:
-      url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
-      username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
-      password: ${SPRING_DATASOURCE_PASSWORD:}
-      driver-class-name: org.postgresql.Driver
-
-    jpa:
+spring:
+  application:
+    name: CODESERVICE
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SPRING_DATASOURCE_HOST:localhost}:5432/${SPRING_DATASOURCE_DATABASE:beaconDb}}
+    username: ${SPRING_DATASOURCE_USERNAME:beacon_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
       hibernate:
-        ddl-auto: update
-      show-sql: false
-      properties:
-        hibernate:
-          dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
+
+  config:
+    import: "${CONFIG_SERVER:optional:configserver:http://localhost:8088/api/config/}"
+
+  cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME:}
+      password: ${CONFIG_SERVER_PASSWORD:}
     mvc:
       apiversion:
         use:
           header: API-VERSION
         default: "1.0"
-
     security:
       oauth2:
         resourceserver:
           jwt:
             issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
-        internal-clients:
-          userservice: ${USERSERVICE_M2M_CLIENT_ID:sfaghakkDemo}
-          aiservice: ${AISERVICE_M2M_CLIENT_ID:sjdklalaaDemo}
 
-  judge0:
-    api:
-      url: ${JUDGE0_API_URL:http://localhost:2358/submissions/batch}
-      callbackUrl: ${JUDGE0_CALLBACK_URL:http://localhost:8080/beacon/api/v1/code/judge0/callback}
+judge0:
+  api:
+    url: ${JUDGE0_API_URL:http://localhost:2358/submissions/batch}
+    callbackUrl: ${JUDGE0_CALLBACK_URL:http://localhost:8080/beacon/api/v1/code/judge0/callback}
 
-  eureka:
-    instance:
-      hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
-      prefer-ip-address: false
-      secure-port-enabled: true
-      secure-port: 443
+eureka:
+  instance:
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
+    prefer-ip-address: false
+    secure-port-enabled: true
+    secure-port: 443
 
-    client:
-      register-with-eureka: true
-      fetch-registry: true
-      service-url:
-        defaultZone: ${DEFAULT:https://beacon-service-discovery.onrender.com/eureka/}
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${DEFAULT:https://beacon-service-discovery.onrender.com/eureka/}
 
-  application:
-    run_code_maxPolling_time: 20000
+application:
+  run_code_maxPolling_time: 20000
 
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: health,info,prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
 
-    endpoint:
-      health:
+  endpoint:
+     health:
         show-details: never
         probes:
           enabled: true
+logging:
+  level:
+    com.beacon.codeservice: INFO
 
-  logging:
-    level:
-      com.beacon.codeservice: INFO
+keycloak:
+  token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}
+  client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
+  client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
+  grant_Type: client_credentials
+  audience: "https://api.beacon.com"
 
-  keycloak:
-    token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}
-    client_ID: ${KEYCLOAK_SERVER_CLIENT_ID}
-    client_Secret: ${KEYCLOAK_SERVER_CLIENT_SECRET}
-    grant_Type: client_credentials
-    audience: "https://api.beacon.com"
-
-  codeSpace:
+codeSpace:
     base_url: ${BEACON_USER_BASE_URL:http://localhost:8083/beacon/api/v1/}
 
-  cache:
+cache:
     cache_code_accessToken: "codespace-service-token"
 app:
   secur_key: ${CRON_SECRET_KEY}

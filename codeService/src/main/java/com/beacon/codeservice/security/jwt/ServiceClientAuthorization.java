@@ -5,7 +5,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
-@Component("serviceClientAuthorization")
 public class ServiceClientAuthorization {
 
     @Value("${spring.security.oauth2.internal-clients.userservice}")
