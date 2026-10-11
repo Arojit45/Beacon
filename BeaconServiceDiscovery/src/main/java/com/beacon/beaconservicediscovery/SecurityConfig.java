@@ -20,7 +20,6 @@ public class SecurityConfig {
                         .requestMatchers("/beacon/api/v1/discovery/wakeup").permitAll()
                         .anyRequest().authenticated()
                 )
-                .httpBasic(Customizer.withDefaults())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .build();
