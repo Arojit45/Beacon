@@ -58,7 +58,7 @@ public class RouteConfig {
 
                                        String.valueOf(LocalDateTime.now()))
                        )
-                       .uri("lb://AISERVICE")
+                       .uri("https://beacon-ai-service.onrender.com")
                )
                .route(predicateSpec -> predicateSpec.
                        path("/beacon/api/v1/user/**").
