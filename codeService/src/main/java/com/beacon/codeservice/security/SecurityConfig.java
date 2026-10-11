@@ -35,6 +35,7 @@
                     csrf(AbstractHttpConfigurer::disable)
                     .authorizeHttpRequests(auth->{
                         auth.requestMatchers(HttpMethod.POST, "/problem/wakeup").permitAll();
+                        auth.requestMatchers(HttpMethod.PUT,"/judge0/callback").permitAll();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
                         auth.anyRequest().denyAll();
