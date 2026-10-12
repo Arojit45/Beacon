@@ -28,7 +28,7 @@ public class RouteConfig {
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                                 .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
                         )
-                        .uri("lb:ws://CODESERVICE") // FIX: Clean WebSocket direct secure URL
+                        .uri("ws://beacon-coadspace.onrender.com") // FIX: Clean WebSocket direct secure URL
                 )
                 // 2. CODE SERVICE REST APIs
                 .route(predicateSpec -> predicateSpec
