@@ -23,8 +23,8 @@ import type { SubmissionWsResult } from '../types/workspace.types';
 import { WS_BASE_URL } from '@/config';
 
 const cleanWsBase = WS_BASE_URL.replace(/\/ws\/?$/, '').replace(/\/+$/, '');
-const WS_URL      = `${cleanWsBase}/beacon/api/v1/code/ws`;
-const NULL_CHAR   = '\u0000';
+const WS_URL = `${cleanWsBase}/beacon/api/v1/code/ws`;
+const NULL_CHAR = '\u0000';
 
 let STOMP_HOST = 'beacon-gateway.onrender.com';
 try { STOMP_HOST = new URL(WS_URL.replace(/^ws/, 'http')).host; } catch { /* keep default */ }
