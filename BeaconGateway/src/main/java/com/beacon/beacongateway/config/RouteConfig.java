@@ -20,22 +20,20 @@ public class RouteConfig {
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder){
         return routeLocatorBuilder.routes()
                 // 1. CODE SERVICE WEBSOCKETS
-                .route(predicateSpec -> predicateSpec
+                .route("code-websocket", r -> r
+                        .order(0)
                         .path("/beacon/api/v1/code/ws")
-                        .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/code/ws", "/ws") // Rewrites path to match /ws controller
+                        .filters(f -> f
+                                .rewritePath("/beacon/api/v1/code/ws", "/ws")
                                 .tokenRelay()
-                                .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
-                                .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
                         )
-                        .uri("lb:ws://CODESERVICE") // FIX: Clean WebSocket direct secure URL
+                        .uri("lb:ws://CODESERVICE")
                 )
                 // 2. CODE SERVICE REST APIs
                 .route(predicateSpec -> predicateSpec
                         .path("/beacon/api/v1/code/**")
                         .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/code/(<?segment>.*)", "/${segment}")
-                                .tokenRelay()
+                                .rewritePath("/beacon/api/v1/code/(?<segment>.*)", "/${segment}")                                .tokenRelay()
                                 .addRequestHeader("API-VERSION", "1.0")
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                                 .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
@@ -47,8 +45,7 @@ public class RouteConfig {
                 .route(predicateSpec -> predicateSpec
                         .path("/beacon/api/v1/ai/**")
                         .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/ai/(<?segment>.*)", "/${segment}")
-                                .tokenRelay()
+                                .rewritePath("/beacon/api/v1/ai/(?<segment>.*)", "/${segment}")                                .tokenRelay()
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                         )
                         .uri("https://beacon-ai-service.onrender.com")
@@ -58,8 +55,7 @@ public class RouteConfig {
                 .route(predicateSpec -> predicateSpec
                         .path("/beacon/api/v1/user/**")
                         .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/user/(<?segment>.*)", "/${segment}")
-                                .tokenRelay()
+                                .rewritePath("/beacon/api/v1/user/(?<segment>.*)", "/${segment}")                                .tokenRelay()
                                 .addRequestHeader("API-VERSION", "1.0")
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                                 .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
