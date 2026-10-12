@@ -19,7 +19,7 @@ public class JudgeOMapper {
     @Value("${judge0.api.callbackUrl}")
     private String callbackUrl;
     public List<JudgeReqDto> mapToJudgeReqDtos(List<ExecutorReqDto> executorReqDtoList, List<SubmissionTestResult> submit){
-        log.debug("CALLBACK URL: {}:",callbackUrl);
+        System.out.println("CALLBACK URL:"+callbackUrl);
         List<JudgeReqDto> request = executorReqDtoList.stream().map(executorReqDto->{
             int LANG_ID = getLangId(executorReqDto);
             String ExpectedOutput=executorReqDto.testCase().getExpectedOutput();
@@ -39,6 +39,7 @@ public class JudgeOMapper {
         if(request.size()!=submit.size()) throw new RuntimeException("JudgeReqDto is not same size as submit(Testcases)");
         for(int i=0;i<submit.size();i++){
             String updated_callback = callbackUrl+"/"+submit.get(i).getId();
+            System.out.println("Updated: "+updated_callback);
             request.get(i).setCallback_url(updated_callback);
         }
         return request;
