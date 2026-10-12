@@ -16,8 +16,9 @@ import type { SubmissionWsResult } from '../types/workspace.types';
 
 import { WS_BASE_URL } from '@/config';
 
-// Use the WS_BASE_URL from configuration
-const WS_URL = `${WS_BASE_URL}/beacon/api/v1/code/ws`;
+// Use the WS_BASE_URL from configuration, stripping any duplicate /ws suffix
+const cleanWsBase = WS_BASE_URL.replace(/\/ws\/?$/, '').replace(/\/+$/, '');
+const WS_URL = `${cleanWsBase}/beacon/api/v1/code/ws`;
 const NULL_CHAR = '\u0000';
 
 interface UseWebSocketOptions {
@@ -39,9 +40,30 @@ export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
     const ws = new WebSocket(WS_URL);
     wsRef.current = ws;
 
+    let subscribed = false;
+    const sendSubscribe = () => {
+      if (subscribed || ws.readyState !== WebSocket.OPEN) return;
+      subscribed = true;
+      console.log('[WS] Sending SUBSCRIBE to /user/queue/submissions');
+      ws.send(
+        'SUBSCRIBE\nid:sub-1\ndestination:/user/queue/submissions\n\n' + NULL_CHAR,
+      );
+    };
+
     ws.onopen = () => {
       console.log('[WS] Connected — sending STOMP CONNECT…');
-      ws.send('CONNECT\naccept-version:1.1,1.2\n\n' + NULL_CHAR);
+      let host = 'beacon-gateway.onrender.com';
+      try {
+        host = new URL(WS_URL.replace(/^ws/, 'http')).host;
+      } catch {}
+
+      // 1. Send CONNECT with required STOMP 1.1/1.2 headers (host is mandatory in STOMP 1.2)
+      ws.send(
+        `CONNECT\naccept-version:1.2,1.1,1.0\nhost:${host}\nheart-beat:10000,10000\n\n` + NULL_CHAR
+      );
+
+      // 2. Send SUBSCRIBE immediately so subscription is established
+      sendSubscribe();
     };
 
     ws.onmessage = (event) => {
@@ -49,10 +71,8 @@ export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
       console.log('[WS] Frame received:', raw.slice(0, 80).replace(/\n/g, '\\n'));
 
       if (raw.startsWith('CONNECTED')) {
-        console.log('[WS] STOMP CONNECTED — subscribing to /user/queue/submissions');
-        ws.send(
-          'SUBSCRIBE\nid:sub-1\ndestination:/user/queue/submissions\n\n' + NULL_CHAR,
-        );
+        console.log('[WS] STOMP CONNECTED from server');
+        sendSubscribe();
         return;
       }
 
