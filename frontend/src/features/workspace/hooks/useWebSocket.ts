@@ -40,39 +40,32 @@ export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
     const ws = new WebSocket(WS_URL);
     wsRef.current = ws;
 
-    let subscribed = false;
-    const sendSubscribe = () => {
-      if (subscribed || ws.readyState !== WebSocket.OPEN) return;
-      subscribed = true;
-      console.log('[WS] Sending SUBSCRIBE to /user/queue/submissions');
-      ws.send(
-        'SUBSCRIBE\nid:sub-1\ndestination:/user/queue/submissions\n\n' + NULL_CHAR,
-      );
-    };
-
     ws.onopen = () => {
-      console.log('[WS] Connected — sending STOMP CONNECT…');
+      console.log('[WS] Connected — sending STOMP CONNECT then SUBSCRIBE…');
       let host = 'beacon-gateway.onrender.com';
       try {
         host = new URL(WS_URL.replace(/^ws/, 'http')).host;
       } catch {}
 
-      // 1. Send CONNECT with required STOMP 1.1/1.2 headers (host is mandatory in STOMP 1.2)
+      // Step 1: CONNECT frame
       ws.send(
-        `CONNECT\naccept-version:1.2,1.1,1.0\nhost:${host}\nheart-beat:10000,10000\n\n` + NULL_CHAR
+        `CONNECT\naccept-version:1.2,1.1,1.0\nhost:${host}\nheart-beat:0,0\n\n` + NULL_CHAR
       );
 
-      // 2. Send SUBSCRIBE immediately so subscription is established
-      sendSubscribe();
+      // Step 2: SUBSCRIBE immediately (server does not send CONNECTED back)
+      console.log('[WS] Sending SUBSCRIBE to /user/queue/submissions');
+      ws.send(
+        'SUBSCRIBE\nid:sub-1\ndestination:/user/queue/submissions\n\n' + NULL_CHAR
+      );
     };
 
     ws.onmessage = (event) => {
       const raw: string = event.data;
       console.log('[WS] Frame received:', raw.slice(0, 80).replace(/\n/g, '\\n'));
 
+      // Handle CONNECTED frame if server ever sends one (safe fallback)
       if (raw.startsWith('CONNECTED')) {
-        console.log('[WS] STOMP CONNECTED from server');
-        sendSubscribe();
+        console.log('[WS] STOMP CONNECTED ack received (unexpected but fine)');
         return;
       }
 
