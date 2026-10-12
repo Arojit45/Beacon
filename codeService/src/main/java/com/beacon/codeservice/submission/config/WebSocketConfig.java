@@ -15,6 +15,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import java.security.Principal;
+
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
@@ -30,28 +32,37 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.setUserDestinationPrefix("/user");
     }
     @Override
-    public void configureClientInboundChannel(ChannelRegistration registration) {
+    public void configureClientInboundChannel(
+            ChannelRegistration registration) {
 
         registration.interceptors(new ChannelInterceptor() {
-
             @Override
-            public Message<?> preSend(Message<?> message, MessageChannel channel) {
-
-                System.out.println("🔥 INBOUND MESSAGE RECEIVED");
+            public Message<?> preSend(
+                    Message<?> message,
+                    MessageChannel channel) {
 
                 StompHeaderAccessor accessor =
                         MessageHeaderAccessor.getAccessor(
                                 message,
                                 StompHeaderAccessor.class
                         );
-                if (accessor != null) {
-                    System.out.println("COMMAND = " + accessor.getCommand());
-                    System.out.println("DESTINATION = " + accessor.getDestination());
-                    System.out.println(accessor);
-                    System.out.println("USER = " + accessor.getUser().getName());
-                } else {
-                    System.out.println("NOT A STOMP MESSAGE");
+
+                if (accessor == null) {
+                    System.out.println("Not a STOMP message");
+                    return message;
                 }
+
+                System.out.println("STOMP COMMAND: " + accessor.getCommand());
+                System.out.println("DESTINATION: " + accessor.getDestination());
+
+                Principal principal = accessor.getUser();
+
+                System.out.println(
+                        "USER: " +
+                                (principal != null
+                                        ? principal.getName()
+                                        : "NULL")
+                );
 
                 return message;
             }
