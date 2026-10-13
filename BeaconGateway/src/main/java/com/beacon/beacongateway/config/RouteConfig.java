@@ -82,7 +82,7 @@ public class RouteConfig {
                                 .tokenRelay()
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                         )
-                        .uri("https://beacon-ai-service.onrender.com")
+                        .uri("lb://USERSERVICE")
                 )
 
                 // 4. USER SERVICE REST APIs (Keep your rewrite pattern here if User service has no context path)
@@ -95,7 +95,7 @@ public class RouteConfig {
                                 .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
                                 .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
                         )
-                        .uri("https://beacon-h915.onrender.com")
+                        .uri("lb:AISERVICE")
                 )
                 .build();
     }
