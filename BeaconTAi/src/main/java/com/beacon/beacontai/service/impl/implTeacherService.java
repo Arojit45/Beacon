@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.MessageType;
-import org.springframework.core.retry.RetryOperations;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,7 +21,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class implTeacherService implements ITeacherService {
-    private final RetryOperations retryOperations;
     private final TeacherConversationRepo teacherConversationRepo;
     private final GetAccessTokenFromKeycloak getAccessTokenFromKeycloak;
     private final CodeSpaceClient client;
@@ -59,8 +57,7 @@ public class implTeacherService implements ITeacherService {
                             }
                             else return new TeacherAiResDto(
                                     "me",
-                                    new Extractor().Extract(message.getText())
-                            );
+                                    new Extractor().Extract(message.getText()));
                         }
                 )
                 .toList();
