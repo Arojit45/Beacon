@@ -78,6 +78,7 @@ management:
 logging:
   level:
     com.beacon.codeservice: INFO
+    com.beacon.codeservice.submission: TRACE
 
 keycloak:
   token_Url: ${KEYCLOAK_TOKEN_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/oauth/token}

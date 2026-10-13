@@ -23,7 +23,7 @@ public class WebSocketConfig
         implements WebSocketMessageBrokerConfigurer {
 
     private static final String WS_ENDPOINT =
-            "/beacon/api/v1/code/ws";
+            "/ws";
 
     @Override
     public void registerStompEndpoints(
