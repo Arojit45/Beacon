@@ -8,14 +8,21 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.ReactiveOAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Configuration
 @RequiredArgsConstructor
 public class RouteConfig {
-
+    private final ReactiveOAuth2AuthorizedClientService authorizedClientService;
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder) {
         return routeLocatorBuilder.routes()
@@ -24,10 +31,11 @@ public class RouteConfig {
                         .order(-1)
                         .path("/beacon/api/v1/code/ws")
                         .filters(fn -> fn
-                                // REMOVED rewritePath! Let the full path pass down to Tomcat cleanly
                                 .tokenRelay()
-                                .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
-                                .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
+                                .addRequestHeader(
+                                        "X-API-REQUEST_TIME",
+                                        String.valueOf(java.time.Instant.now())
+                                )
                         )
                         .uri("lb:ws://CODESERVICE")
                 )

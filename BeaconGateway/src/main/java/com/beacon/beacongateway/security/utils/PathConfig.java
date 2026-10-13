@@ -20,13 +20,13 @@ public class PathConfig {
     public List<String> publicPath(){
         return List.of("/oauth2/**",
                 "/login/**",
-                "/beacon/api/v1/auth/me",
-                "/beacon/api/v1/code/ws/**"
+                "/beacon/api/v1/auth/me"
         );
     }
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
         return List.of(
+                "/beacon/api/v1/code/ws/**",
                 "/beacon/api/v1/code/problem/**",
                 "/beacon/api/v1/code/submission/**",
                 "/beacon/api/v1/ai/**",
