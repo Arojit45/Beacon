@@ -1,9 +1,5 @@
 package com.beacon.beacontai.service.impl;
 
-import com.beacon.beacontai.dto.ProblemResDto;
-import com.beacon.beacontai.dto.TeacherAiResDto;
-import com.beacon.beacontai.entity.TeacherMessages;
-import com.google.genai.Client;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -18,17 +14,17 @@ import java.util.List;
 @Component
 @Slf4j
 public class TeacherAiService {
-    private ChatClient GeminiChatClient;
+    private final ChatClient client;
     @Value("classpath:/PromptTemplate/Beacon_Ai_Teacher")
     Resource systemPrompt;
-    private TeacherAiService(@Qualifier("googleClient") ChatClient geminiChatClient) {
-        GeminiChatClient = geminiChatClient;
+    private TeacherAiService(@Qualifier("aiClient") ChatClient chatClient) {
+        this.client = chatClient;
     }
     public String connect(Long conversationId,String userPrompt){
         System.out.println("SystemMessages"+systemPrompt);
         String message = "";
         try {
-            message = GeminiChatClient.prompt()
+            message = client.prompt()
                     .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID,conversationId))
                     .system(systemPrompt)
                     .user(userPrompt)

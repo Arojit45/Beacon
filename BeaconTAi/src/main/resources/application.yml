@@ -37,13 +37,13 @@ spring:
         jwt:
           issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
   ai:
-    google:
-      genai:
-        api-key: ${SPRING_LLM_API_KEY}
-        chat:
-          model: "gemini-3.6-flash"
-          temperature: "0.5"
-          candidate-count: 1
+    openai:
+      base-url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+      api-key: ${LLM_API_KEY}
+      chat:
+        model: ${MODEL_NAME:@cf/meta/llama-3-8b-instruct}
+        temperature: 0.3
+        max-tokens: 350
     chat:
       memory:
         repository:
