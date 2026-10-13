@@ -1,6 +1,8 @@
 // ─── My Submissions API ───────────────────────────────────────────────────────
 
-const BASE = '/beacon/api/v1/code/submission';
+import { API_BASE_URL } from '@/config';
+
+const BASE = `${API_BASE_URL}/beacon/api/v1/code/submission`;
 const COMMON_HEADERS = {
   'Content-Type': 'application/json',
   'API-VERSION': '1.0',
