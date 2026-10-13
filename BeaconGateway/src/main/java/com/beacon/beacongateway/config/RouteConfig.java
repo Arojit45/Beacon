@@ -74,29 +74,46 @@ public class RouteConfig {
                         .uri("lb://CODESERVICE") // Dynamic lookup using Eureka Service Discovery
                 )
 
-                // 3. AI SERVICE REST APIs (Keep your rewrite pattern here if AI service has no context path)
-                .route(predicateSpec -> predicateSpec
+
+                // 3. AI SERVICE REST APIs
+                .route("ai-service", r -> r
                         .path("/beacon/api/v1/ai/**")
-                        .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/ai/(?<segment>.*)", "/${segment}")
+                        .filters(f -> f
+                                .rewritePath(
+                                        "/beacon/api/v1/ai/(?<segment>.*)",
+                                        "/${segment}"
+                                )
                                 .tokenRelay()
-                                .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
+                                .addRequestHeader(
+                                        "X-API-REQUEST_TIME",
+                                        String.valueOf(LocalDateTime.now())
+                                )
+                        )
+                        .uri("lb://AISERVICE")
+                )
+
+                // 4. USER SERVICE REST APIs
+                .route("user-service", r -> r
+                        .path("/beacon/api/v1/user/**")
+                        .filters(f -> f
+                                .rewritePath(
+                                        "/beacon/api/v1/user/(?<segment>.*)",
+                                        "/${segment}"
+                                )
+                                .tokenRelay()
+                                .addRequestHeader("API-VERSION", "1.0")
+                                .addRequestHeader(
+                                        "X-API-REQUEST_TIME",
+                                        String.valueOf(LocalDateTime.now())
+                                )
+                                .addResponseHeader(
+                                        "X-API-RESPONSE_TIME",
+                                        String.valueOf(LocalDateTime.now())
+                                )
                         )
                         .uri("lb://USERSERVICE")
                 )
 
-                // 4. USER SERVICE REST APIs (Keep your rewrite pattern here if User service has no context path)
-                .route(predicateSpec -> predicateSpec
-                        .path("/beacon/api/v1/user/**")
-                        .filters(fn -> fn
-                                .rewritePath("/beacon/api/v1/user/(?<segment>.*)", "/${segment}")
-                                .tokenRelay()
-                                .addRequestHeader("API-VERSION", "1.0")
-                                .addRequestHeader("X-API-REQUEST_TIME", String.valueOf(LocalDateTime.now()))
-                                .addResponseHeader("X-API-RESPONSE_TIME", String.valueOf(LocalDateTime.now()))
-                        )
-                        .uri("lb:AISERVICE")
-                )
                 .build();
     }
 
