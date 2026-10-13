@@ -25,7 +25,7 @@ import { WS_BASE_URL } from '@/config';
 const cleanWsBase = WS_BASE_URL.replace(/\/ws\/?$/, '').replace(/\/+$/, '');
 const NULL_CHAR = '\u0000';
 
-let STOMP_HOST = 'beacon-gateway.onrender.com';
+let STOMP_HOST = 'beacon-0ay9.onrender.com';
 try {
   STOMP_HOST = new URL(
     `${cleanWsBase}/beacon/api/v1/code/ws`.replace(/^ws/, 'http')
