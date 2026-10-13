@@ -79,10 +79,6 @@ public class RouteConfig {
                 .route("ai-service", r -> r
                         .path("/beacon/api/v1/ai/**")
                         .filters(f -> f
-                                .rewritePath(
-                                        "/beacon/api/v1/ai/(?<segment>.*)",
-                                        "/${segment}"
-                                )
                                 .tokenRelay()
                                 .addRequestHeader(
                                         "X-API-REQUEST_TIME",
