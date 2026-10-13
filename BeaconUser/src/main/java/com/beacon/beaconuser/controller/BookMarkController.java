@@ -40,7 +40,7 @@ public class BookMarkController {
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.removeBookmark(problemId,keycloakId));
     }
-    @GetMapping(value = "/view/",version = "1.0")
+    @GetMapping(value = "/view",version = "1.0")
     public ResponseEntity<?> getBookmarkPageView(@AuthenticationPrincipal Jwt jwt,
                                                  @RequestParam(required = false,defaultValue = "0") int pageNo,
                                                  @RequestParam(required = false,defaultValue = "10") int pageLimit){
