@@ -2,7 +2,6 @@ package com.beacon.beacontai.service.impl;
 
 import com.beacon.beacontai.dto.ProblemResDto;
 import com.beacon.beacontai.dto.TeacherAiReqDto;
-import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.stereotype.Component;
 
 @Component

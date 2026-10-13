@@ -2,7 +2,6 @@ package com.beacon.beacontai.service.impl;
 
 import com.beacon.beacontai.Enum.MessageRole;
 import com.beacon.beacontai.dto.ProblemResDto;
-import com.beacon.beacontai.dto.TeacherAiReqDto;
 import com.beacon.beacontai.entity.TeacherConversation;
 import com.beacon.beacontai.entity.TeacherMessages;
 import com.beacon.beacontai.repo.TeacherConversationRepo;

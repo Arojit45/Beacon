@@ -1,11 +1,7 @@
 package com.beacon.beacontai.controller;
 
-import com.beacon.beacontai.config.AiConfig;
 import com.beacon.beacontai.dto.TeacherAiReqDto;
-import com.beacon.beacontai.dto.TeacherAiResDto;
 import com.beacon.beacontai.service.ITeacherService;
-import com.google.genai.Chat;
-import com.google.genai.Client;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
