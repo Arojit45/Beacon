@@ -31,11 +31,32 @@ public class RouteConfig {
                         .order(-1)
                         .path("/beacon/api/v1/code/ws")
                         .filters(fn -> fn
+                                .filter((exchange, chain) -> {
+                                    System.out.println(
+                                            "WS ROUTE MATCHED: " +
+                                                    exchange.getRequest().getURI()
+                                    );
+
+                                    System.out.println(
+                                            "WS UPGRADE: " +
+                                                    exchange.getRequest()
+                                                            .getHeaders().getUpgrade()
+                                    );
+
+                                    System.out.println(
+                                            "WS PROBLEM ID: " +
+                                                    exchange.getRequest()
+                                                            .getQueryParams().getFirst("problemId")
+                                    );
+
+                                    return chain.filter(exchange)
+                                            .doOnError(error ->
+                                                    System.err.println(
+                                                            "WS ROUTE ERROR: " + error.getMessage()
+                                                    )
+                                            );
+                                })
                                 .tokenRelay()
-                                .addRequestHeader(
-                                        "X-API-REQUEST_TIME",
-                                        String.valueOf(java.time.Instant.now())
-                                )
                         )
                         .uri("lb:ws://CODESERVICE")
                 )
