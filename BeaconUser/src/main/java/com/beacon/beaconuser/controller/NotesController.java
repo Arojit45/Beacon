@@ -32,7 +32,7 @@ public class NotesController {
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.modifyNotes(keycloakId,notesReqDto));
     }
 
-    @DeleteMapping(value = "/{problemId}",version = "1.0")
+    @DeleteMapping(value = "/{problemId:\\d+}",version = "1.0")
     public void clearNote(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         iUserService.removeNote(problemId,jwt.getClaims().get("sub").toString());
         return;
@@ -45,7 +45,7 @@ public class NotesController {
         return iUserService.getAllMyNotes(jwt.getClaims().get("sub").toString(),pageNo,pageLimit);
     }
 
-    @GetMapping(value = "/{problemId}",version = "1.0")
+    @GetMapping(value = "/{problemId:\\d+}",version = "1.0")
     public NoteResDto getNoteofProblem(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         return iUserService.getNoteForProblem(problemId,jwt.getClaims().get("sub").toString());
     }

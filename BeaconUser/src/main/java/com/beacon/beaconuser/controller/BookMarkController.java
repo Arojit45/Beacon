@@ -20,7 +20,7 @@ import java.util.Map;
 public class BookMarkController {
     private final IUserService iUserService;
 
-    @PostMapping(value = "/{problemId:\\d}",version = "1.0")
+    @PostMapping(value = "/{problemId:\\d+}",version = "1.0")
     public ResponseEntity<?> createBookmarkForThisProblem(@PathVariable @Min(0) @Max(1000) Long problemId, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.CREATED).body(iUserService.addBookmark(problemId,keycloakId));
@@ -30,7 +30,7 @@ public class BookMarkController {
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkProblem(problemId,keycloakId));
     }
-    @GetMapping(value = "/all/{problemIds:\\d+}",version = "1.0")
+    @GetMapping(value = "/all/{problemIds}",version = "1.0")
     public ResponseEntity<?> getBookmarkOfAllProblem(@PathVariable List<Long> problemIds, @AuthenticationPrincipal Jwt jwt){
         String keycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.all_problem_booking_status(problemIds,keycloakId));
