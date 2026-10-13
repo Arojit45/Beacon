@@ -41,12 +41,16 @@ eureka:
   instance:
     hostname: ${USER_SERVICE_HOSTNAME:https://beacon-h915.onrender.com}
     prefer-ip-address: false
+    non-secure-port: 443
+    secure-port: 443
+    secure-port-enabled: true
+    non-secure-port-enabled: false
 
   client:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: ${DEFAULT:https://YOUR-EUREKA-SERVICE.onrender.com/eureka/}
+      defaultZone: ${DEFAULT:https://beacon-service-discovery.onrender.com/eureka/}
 management:
   endpoints:
     web:
