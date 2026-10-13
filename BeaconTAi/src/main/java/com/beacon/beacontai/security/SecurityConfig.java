@@ -24,6 +24,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity Http){
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(new Auth0TokenConverter());
+        jwtAuthenticationConverter.setPrincipalClaimName("email");
         return Http.
                 csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
@@ -31,8 +32,7 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->{
                     auth.requestMatchers(HttpMethod.POST, "/teacher/wakeup").permitAll();
-
-                    pathConfig.privatePath().forEach(res -> auth.requestMatchers(res).hasRole("USER"));
+                    pathConfig.privatePath().forEach(res -> auth.requestMatchers(res).authenticated());
                     auth.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(config->config
@@ -41,5 +41,4 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .build();
     }
-
 }
