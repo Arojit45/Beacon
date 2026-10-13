@@ -39,7 +39,7 @@ spring:
           issuer-uri: ${ISSUER_URL:https://dev-trd04y7od7vcu4h3.us.auth0.com/}
 eureka:
   instance:
-    hostname: ${USER_SERVICE_HOSTNAME:localhost}
+    hostname: ${USER_SERVICE_HOSTNAME:https://beacon-h915.onrender.com}
     prefer-ip-address: false
 
   client:
