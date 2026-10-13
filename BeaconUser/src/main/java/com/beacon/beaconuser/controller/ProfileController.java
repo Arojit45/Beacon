@@ -36,6 +36,13 @@ public class ProfileController {
         String KeycloakId = jwt.getClaims().get("sub").toString();
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.getProfileInfo(KeycloakId));
     }
+
+    @GetMapping(value = "/leaderboard",version = "1.0")
+    public ResponseEntity<?> leaderBoard_Info(@AuthenticationPrincipal Jwt jwt){
+        String KeycloakId = jwt.getClaims().get("sub").toString();
+        return ResponseEntity.status(HttpStatus.OK).body(iUserService.leaderBoardInfo(KeycloakId));
+    }
+
     @PutMapping(value = "/impro",version = "1.0")
     public void updateProfile_info(@RequestBody @Valid ProfileDto profileDto, @AuthenticationPrincipal Jwt jwt){
         String KeycloakId = jwt.getClaims().get("sub").toString();

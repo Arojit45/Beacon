@@ -248,4 +248,21 @@ public class implUserService implements IUserService {
         userEntity.setLinkedin(profileDto.linkedin());
         userEntity.setProfileCompleted(true);
     }
+
+    @Override
+    public LeaderBoardViewDto leaderBoardInfo(String userKeycloakId) {
+        UserEntity userEntity = userRepo.findUserEntitiesByKeycloakUserId(userKeycloakId);
+        if(userEntity==null) throw new ResourceNotFoundException("User Not Found");
+        String name =(userEntity.getDisplayName()!=null)?userEntity.getDisplayName():userEntity.getUsername();
+        UserStatisticsEntity curUserStats = userStatisticsEntityRepo.findUserStatisticsEntitiesByUserId(userEntity.getId());
+        if (curUserStats == null) {
+            throw new ResourceNotFoundException(
+                    "User statistics not found");
+        }
+        return new LeaderBoardViewDto(userStatisticsEntityRepo.getAllUsersInfo(),
+                name,
+                curUserStats.getRank(),
+                curUserStats.getTotalProblemsSolved(),
+                curUserStats.getLongestStreak());
+    }
 }

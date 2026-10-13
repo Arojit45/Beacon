@@ -76,7 +76,7 @@ codeSpace:
   base_url: ${CODESPACE_BASE_URL:http://localhost:8080/beacon/api/v1/}
 user:
   value:
-    rank: 153
+    rank: 9999
 cache:
   cache_code_accessToken: "userspace-service-token"
 app:
