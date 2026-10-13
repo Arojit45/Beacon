@@ -21,7 +21,6 @@ public class PathConfig {
     @Bean(name = "PrivatePath")
     public List<String> privatePath(){
         return List.of(
-                "/ws/**",
                 "/problem/**",
                 "/submission/**",
                 "/testcase/**",
