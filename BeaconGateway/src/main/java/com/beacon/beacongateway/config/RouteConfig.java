@@ -92,10 +92,6 @@ public class RouteConfig {
                 .route("user-service", r -> r
                         .path("/beacon/api/v1/user/**")
                         .filters(f -> f
-                                .rewritePath(
-                                        "/beacon/api/v1/user/(?<segment>.*)",
-                                        "/${segment}"
-                                )
                                 .tokenRelay()
                                 .addRequestHeader("API-VERSION", "1.0")
                                 .addRequestHeader(
