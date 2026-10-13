@@ -172,7 +172,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
     }));
   }, []);
 
-  useWebSocket({ onSubmissionResult: handleSubmissionResult });
+  useWebSocket({ onSubmissionResult: handleSubmissionResult, problemId });
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const setLanguage = useCallback(
@@ -215,7 +215,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
   const addTestCase = useCallback(() => {
     setState((prev) => {
       if (prev.testCases.length >= 5) return prev; // max 5 test cases
-      
+
       const newId = `custom-${Date.now()}`;
       // Copy inputs template from the first test case, or use a default if empty
       const templateInputs = prev.testCases[0]?.inputs ?? { input: '' };
@@ -241,7 +241,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
   const removeTestCase = useCallback((id: string) => {
     setState((prev) => {
       if (prev.testCases.length <= 1) return prev; // must have at least 1
-      
+
       const newTestCases = prev.testCases.filter((tc) => tc.id !== id);
       // Re-label them sequentially
       newTestCases.forEach((tc, idx) => {
@@ -300,7 +300,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
         activeRunTab: 'testcase',  // go back if error
       }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.problem.id, state.language.id, state.code, state.testCases]);
 
   // ── SUBMIT — extract inner code, POST, wait for WS auto-push ─────────────
@@ -323,7 +323,7 @@ export function useWorkspace({ problemId }: UseWorkspaceOptions) {
       console.error('[Workspace] Submit error:', err);
       setState((prev) => ({ ...prev, submission: { phase: 'idle' } }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.problem.id, state.language.id, state.code]);
 
   const resetCode = useCallback(() => {

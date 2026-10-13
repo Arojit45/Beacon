@@ -14,7 +14,7 @@ import type { SubmissionWsResult } from '../types/workspace.types';
  *    idle background tabs do not hold server sockets open.
  *
  * STOMP handshake (server does NOT reply with a CONNECTED frame):
- *   1. WS upgrade  ->  /beacon/api/v1/code/ws
+ *   1. WS upgrade  ->  /beacon/api/v1/code/ws?problemId=X
  *   2. Client  ->  CONNECT frame
  *   3. Client  ->  SUBSCRIBE /user/queue/submissions  (sent right after CONNECT)
  *   4. On submit: server pushes MESSAGE -> same channel
@@ -23,17 +23,21 @@ import type { SubmissionWsResult } from '../types/workspace.types';
 import { WS_BASE_URL } from '@/config';
 
 const cleanWsBase = WS_BASE_URL.replace(/\/ws\/?$/, '').replace(/\/+$/, '');
-const WS_URL = `${cleanWsBase}/beacon/api/v1/code/ws`;
 const NULL_CHAR = '\u0000';
 
 let STOMP_HOST = 'beacon-gateway.onrender.com';
-try { STOMP_HOST = new URL(WS_URL.replace(/^ws/, 'http')).host; } catch { /* keep default */ }
+try {
+  STOMP_HOST = new URL(
+    `${cleanWsBase}/beacon/api/v1/code/ws`.replace(/^ws/, 'http')
+  ).host;
+} catch { /* keep default */ }
 
 interface UseWebSocketOptions {
   onSubmissionResult: (data: SubmissionWsResult) => void;
+  problemId?: number | string;
 }
 
-export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
+export function useWebSocket({ onSubmissionResult, problemId }: UseWebSocketOptions) {
   const onResultRef = useRef(onSubmissionResult);
   useEffect(() => { onResultRef.current = onSubmissionResult; }, [onSubmissionResult]);
 
@@ -42,13 +46,19 @@ export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
   useEffect(() => {
     let mounted = true;
 
+    // Build URL — append ?problemId= when provided
+    const wsUrl =
+      problemId != null && problemId !== ''
+        ? `${cleanWsBase}/beacon/api/v1/code/ws?problemId=${problemId}`
+        : `${cleanWsBase}/beacon/api/v1/code/ws`;
+
     function openWs() {
       if (wsRef.current && wsRef.current.readyState < WebSocket.CLOSING) {
         console.log('[WS] Already open - skip');
         return;
       }
-      console.log('[WS] Opening ->', WS_URL);
-      const ws = new WebSocket(WS_URL);
+      console.log('[WS] Opening ->', wsUrl);
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -115,7 +125,7 @@ export function useWebSocket({ onSubmissionResult }: UseWebSocketOptions) {
     return () => {
       mounted = false;
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      closeWs('page unmount');
+      closeWs('page unmount / problem change');
     };
-  }, []); // one socket per WorkspacePage mount
+  }, [problemId]); // re-opens automatically when user navigates to a different problem
 }
