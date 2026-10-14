@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Clock, Zap, HardDrive, RefreshCw, Loader2,
-  CheckCircle2, XCircle, AlertTriangle, Cpu, ChevronRight, History,
+  CheckCircle2, XCircle, AlertTriangle, Cpu, ChevronRight, History, AlertCircle,
 } from 'lucide-react';
 import type { PastSubmission, SubmissionStatus, SubmissionDetail } from '@/features/workspace/types/workspace.types';
 import { fetchPastSubmissions, fetchSubmissionDetail } from '@/features/workspace/api/codespaceApi';
@@ -198,14 +198,20 @@ export function PastSubmissionsPanel({ problemId }: PastSubmissionsPanelProps) {
   // ── Error ──
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-5">
-        <p className="text-xs text-red-400">{error}</p>
+      <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-6">
+        <div className="w-10 h-10 rounded-full bg-[#1e1515] border border-red-500/20 flex items-center justify-center mb-1 text-red-400/90 shadow-sm">
+          <AlertCircle size={18} />
+        </div>
+        <p className="text-sm text-[#ddd] font-medium">Unable to load submission history</p>
+        <p className="text-xs text-[#666] max-w-[260px] leading-relaxed">
+          Something went wrong while fetching your records. Please check your connection.
+        </p>
         <button
           onClick={load}
-          className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+          className="mt-1 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/30 rounded-lg transition-all cursor-pointer active:scale-95 shadow-sm"
         >
-          <RefreshCw size={11} />
-          Retry
+          <RefreshCw size={12} />
+          Try Again
         </button>
       </div>
     );

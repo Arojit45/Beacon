@@ -85,8 +85,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
 
         if (res.ok) {
-          const userData: UserProfile = await res.json();
-          setUser(userData);
+          let nameOrEmail = 'User';
+          const text = await res.text();
+          if (text) {
+            try {
+              const parsed = JSON.parse(text);
+              if (typeof parsed === 'string') {
+                nameOrEmail = parsed;
+              } else if (typeof parsed === 'object' && parsed !== null) {
+                nameOrEmail = parsed.name || parsed.username || parsed.email || 'User';
+              }
+            } catch {
+              // Plain string from Spring (e.g. user.getAttribute("name") or email)
+              nameOrEmail = text.trim();
+            }
+          }
+
+          // Clean display name if backend returns an email address
+          const isEmail = nameOrEmail.includes('@');
+          const cleanName = isEmail ? nameOrEmail.split('@')[0] : nameOrEmail;
+
+          const profile: UserProfile = {
+            id: nameOrEmail,
+            username: cleanName,
+            email: isEmail ? nameOrEmail : '',
+            name: cleanName,
+          };
+
+          setUser(profile);
           setIsAuthenticated(true);
         } else {
           setUser(null);

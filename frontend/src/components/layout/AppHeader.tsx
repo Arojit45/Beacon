@@ -40,11 +40,12 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [dropdownOpen]);
 
-  const firstName  = profile?.name ? profile.name.split(' ')[0] : 'User';
+  const { logout, user } = useAuth();
+
+  const displayName = profile?.name || user?.name || user?.username || 'User';
+  const firstName  = displayName ? displayName.split(' ')[0] : 'User';
   const initial    = firstName.charAt(0).toUpperCase();
   const streak     = profile?.currentSteak ?? 0;
-
-  const { logout } = useAuth();
 
   const handleLogout = () => {
     setDropdownOpen(false);
@@ -126,8 +127,8 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
             <div className="absolute right-0 top-[calc(100%+6px)] w-52 rounded-xl bg-[#161616] border border-[#2a2a2a] shadow-2xl shadow-black/60 overflow-hidden z-[100] animate-in fade-in slide-in-from-top-1 duration-150">
               {/* User info header */}
               <div className="px-4 py-3 border-b border-[#2a2a2a]">
-                <p className="text-sm font-semibold text-[#eee] truncate">{profile?.name ?? 'User'}</p>
-                <p className="text-[11px] text-[#555] truncate mt-0.5">{profile?.email ?? ''}</p>
+                <p className="text-sm font-semibold text-[#eee] truncate">{displayName}</p>
+                <p className="text-[11px] text-[#555] truncate mt-0.5">{profile?.email || user?.email || ''}</p>
               </div>
 
               {/* Menu items */}

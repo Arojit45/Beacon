@@ -142,17 +142,40 @@ const PAST_SUBMISSIONS_URL = `${API_BASE_URL}/beacon/api/v1/code/submission/prob
 const SUBMISSION_DETAIL_URL = `${API_BASE_URL}/beacon/api/v1/code/submission`;
 
 export async function fetchPastSubmissions(problemId: number): Promise<PastSubmission[]> {
-  const response = await fetch(`${PAST_SUBMISSIONS_URL}/${problemId}`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: COMMON_HEADERS,
-  });
+  try {
+    const response = await fetch(`${PAST_SUBMISSIONS_URL}/${problemId}`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: COMMON_HEADERS,
+    });
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch past submissions: ${response.status} ${response.statusText}`);
+    // When a user has no previous submissions for this problem, the backend returns 400, 404, or 204
+    if (response.status === 400 || response.status === 404 || response.status === 204) {
+      return [];
+    }
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch past submissions: ${response.status} ${response.statusText}`);
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return [];
+    }
+
+    const data = await response.json();
+    if (Array.isArray(data)) {
+      return data;
+    }
+
+    // Backend returned non-array (e.g. error message object or empty payload)
+    return [];
+  } catch (err: any) {
+    if (err?.message?.includes('400') || err?.message?.includes('404')) {
+      return [];
+    }
+    throw err;
   }
-
-  return response.json();
 }
 
 export async function fetchSubmissionDetail(submissionId: number): Promise<SubmissionDetail> {
