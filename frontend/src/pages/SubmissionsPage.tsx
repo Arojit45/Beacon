@@ -28,11 +28,29 @@ function daysAgoLabel(days: number): string {
 }
 
 function hexToRgba(hex: string, alpha: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
+  if (!hex) return `rgba(136, 136, 136, ${alpha})`;
+  let h = hex.trim();
+  if (h.startsWith('rgba') || h.startsWith('rgb')) {
+    return h;
+  }
+  if (h.startsWith('#')) {
+    h = h.slice(1);
+  }
+  // Expand 3-digit hex (e.g. "888" -> "888888")
+  if (h.length === 3) {
+    h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  }
+  if (h.length >= 6) {
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+  }
+  return `rgba(136, 136, 136, ${alpha})`;
 }
+
 
 // Normalise backend status → display config
 type DisplayStatus = 'Accepted' | 'Wrong Answer' | 'Time Limit Exceeded' | 'Runtime Error' | 'Compilation Error' | 'Pending' | 'Other';
@@ -82,27 +100,67 @@ const topicColors: Record<string, string> = {
   'Array':               '#22c55e',
   'String':              '#3b82f6',
   'Hash Table':          '#8b5cf6',
+  'Hashmap':             '#8b5cf6',
   'Dynamic Programming': '#f59e0b',
+  'DP':                  '#f59e0b',
   'Binary Search':       '#06b6d4',
   'Two Pointers':        '#ec4899',
+  'Two Pointer':         '#ec4899',
   'Linked List':         '#f97316',
   'Stack':               '#84cc16',
+  'Stacks':              '#84cc16',
   'Heap':                '#a855f7',
   'Backtracking':        '#14b8a6',
   'Math':                '#fb923c',
   'Graph':               '#6366f1',
+  'Graphs':              '#6366f1',
+  'Tree':                '#10b981',
+  'Trees':               '#10b981',
+  'Binary Tree':         '#10b981',
+  'Binary Trees':        '#10b981',
+  'Sliding Window':      '#f43f5e',
+  'Greedy':              '#eab308',
+  'Bit Manipulation':    '#8b5cf6',
+  'Recursion':           '#ec4899',
 };
 
 const topicEmojis: Record<string, string> = {
-  'Array': '⚡', 'String': '🔤', 'Hash Table': '#️⃣',
-  'Dynamic Programming': '🧬', 'Binary Search': '🔭', 'Two Pointers': '👆',
-  'Linked List': '🔗', 'Stack': '📚', 'Heap': '🏔',
-  'Backtracking': '🔄', 'Math': '∑', 'Graph': '🕸',
+  'Array': '⚡', 'String': '🔤', 'Hash Table': '#️⃣', 'Hashmap': '#️⃣',
+  'Dynamic Programming': '🧬', 'DP': '🧬', 'Binary Search': '🔭',
+  'Two Pointers': '👆', 'Two Pointer': '👆',
+  'Linked List': '🔗', 'Stack': '📚', 'Stacks': '📚', 'Heap': '🏔',
+  'Backtracking': '🔄', 'Math': '∑', 'Graph': '🕸', 'Graphs': '🕸',
+  'Tree': '🌲', 'Trees': '🌲', 'Binary Tree': '🌲', 'Binary Trees': '🌲',
+  'Sliding Window': '🪟', 'Greedy': '🪙', 'Bit Manipulation': '⚙️', 'Recursion': '🌀',
 };
+
+const TOPIC_PALETTE = ['#22c55e', '#3b82f6', '#8b5cf6', '#f59e0b', '#06b6d4', '#ec4899', '#f97316', '#84cc16', '#a855f7', '#14b8a6', '#6366f1', '#10b981'];
+
+function getTopicColor(topic: string): string {
+  if (!topic) return '#888888';
+  if (topicColors[topic]) return topicColors[topic];
+  const normalized = topic.trim().toLowerCase().replace(/s$/, '');
+  for (const [key, color] of Object.entries(topicColors)) {
+    if (key.toLowerCase().replace(/s$/, '') === normalized) return color;
+  }
+  let hash = 0;
+  for (let i = 0; i < topic.length; i++) hash = topic.charCodeAt(i) + ((hash << 5) - hash);
+  return TOPIC_PALETTE[Math.abs(hash) % TOPIC_PALETTE.length];
+}
+
+function getTopicEmoji(topic: string): string {
+  if (!topic) return '•';
+  if (topicEmojis[topic]) return topicEmojis[topic];
+  const normalized = topic.trim().toLowerCase().replace(/s$/, '');
+  for (const [key, emoji] of Object.entries(topicEmojis)) {
+    if (key.toLowerCase().replace(/s$/, '') === normalized) return emoji;
+  }
+  return '🪐';
+}
 
 const totalTopicMap: Record<string, number> = {
   'Array': 20, 'String': 18, 'Hash Table': 12, 'Dynamic Programming': 15,
-  'Binary Search': 10, 'Two Pointers': 8, 'Linked List': 10, 'Stack': 8,
+  'Binary Search': 10, 'Two Pointers': 8, 'Two Pointer': 8, 'Linked List': 10, 'Stack': 8,
   'Heap': 6, 'Backtracking': 7, 'Math': 12, 'Graph': 14,
 };
 
@@ -115,26 +173,29 @@ interface TopicStat {
 function buildTopicStats(subs: MySubmissionDto[]): TopicStat[] {
   const byTopic: Record<string, { solved: number; easy: number; medium: number; hard: number }> = {};
   subs.filter(s => s.status === 'ACCEPTED').forEach(s => {
-    if (!byTopic[s.problemTopic]) byTopic[s.problemTopic] = { solved: 0, easy: 0, medium: 0, hard: 0 };
-    byTopic[s.problemTopic].solved++;
+    const t = s.problemTopic || 'General';
+    if (!byTopic[t]) byTopic[t] = { solved: 0, easy: 0, medium: 0, hard: 0 };
+    byTopic[t].solved++;
     const d = toDisplayDifficulty(s.difficulty);
-    if (d === 'Easy')   byTopic[s.problemTopic].easy++;
-    if (d === 'Medium') byTopic[s.problemTopic].medium++;
-    if (d === 'Hard')   byTopic[s.problemTopic].hard++;
+    if (d === 'Easy')   byTopic[t].easy++;
+    if (d === 'Medium') byTopic[t].medium++;
+    if (d === 'Hard')   byTopic[t].hard++;
   });
   // Also include topics that appear but have 0 accepted (solved=0) so galaxy shows them dimly
   subs.forEach(s => {
-    if (!byTopic[s.problemTopic]) byTopic[s.problemTopic] = { solved: 0, easy: 0, medium: 0, hard: 0 };
+    const t = s.problemTopic || 'General';
+    if (!byTopic[t]) byTopic[t] = { solved: 0, easy: 0, medium: 0, hard: 0 };
   });
   return Object.entries(byTopic).map(([topic, v]) => ({
     topic,
     solved: v.solved,
     total: totalTopicMap[topic] ?? 10,
     easy: v.easy, medium: v.medium, hard: v.hard,
-    color: topicColors[topic] ?? '#888',
-    emoji: topicEmojis[topic] ?? '•',
+    color: getTopicColor(topic),
+    emoji: getTopicEmoji(topic),
   })).sort((a, b) => b.solved - a.solved);
 }
+
 
 /* ─────────────────────────────────────────────────────────────────────────────
    DSA GALAXY CANVAS
@@ -227,119 +288,123 @@ function DSAGalaxy({ focusTopic, onFocus, nodes }: GalaxyProps) {
     };
 
     const draw = () => {
-      frameRef.current++;
-      const f = frameRef.current;
-      const focus = focusRef.current;
-      const curNodes = nodesRef.current;
-      ctx.clearRect(0, 0, W, H);
+      try {
+        frameRef.current++;
+        const f = frameRef.current;
+        const focus = focusRef.current;
+        const curNodes = nodesRef.current;
+        ctx.clearRect(0, 0, W, H);
 
-      ctx.fillStyle = '#020208'; ctx.fillRect(0, 0, W, H);
-      [{ x: W * 0.18, y: H * 0.22, r: W * 0.38, c: '#0d2048' }, { x: W * 0.82, y: H * 0.70, r: W * 0.30, c: '#1e0d40' }, { x: W * 0.50, y: H * 0.88, r: W * 0.22, c: '#082828' }].forEach(n => {
-        const drift = Math.sin(f * 0.004 + n.x) * 6;
-        const g = ctx.createRadialGradient(n.x + drift, n.y, 0, n.x + drift, n.y, n.r);
-        g.addColorStop(0, n.c + '30'); g.addColorStop(0.6, n.c + '10'); g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x + drift, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-      });
+        ctx.fillStyle = '#020208'; ctx.fillRect(0, 0, W, H);
+        [{ x: W * 0.18, y: H * 0.22, r: W * 0.38, c: '#0d2048' }, { x: W * 0.82, y: H * 0.70, r: W * 0.30, c: '#1e0d40' }, { x: W * 0.50, y: H * 0.88, r: W * 0.22, c: '#082828' }].forEach(n => {
+          const drift = Math.sin(f * 0.004 + n.x) * 6;
+          const g = ctx.createRadialGradient(n.x + drift, n.y, 0, n.x + drift, n.y, n.r);
+          g.addColorStop(0, n.c + '30'); g.addColorStop(0.6, n.c + '10'); g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x + drift, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+        });
 
-      stars.forEach(s => {
-        const op = 0.15 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase + f * s.speed));
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${op.toFixed(3)})`; ctx.fill();
-      });
+        stars.forEach(s => {
+          const op = 0.15 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase + f * s.speed));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${op.toFixed(3)})`; ctx.fill();
+        });
 
-      if (!shoot && Math.random() < 0.0025) shoot = { x: Math.random() * W, y: 0, dx: (Math.random() - 0.5) * 3, dy: 2.5 + Math.random() * 3, life: 0, max: 45 + Math.random() * 25 };
-      if (shoot) {
-        const p = shoot.life / shoot.max;
-        const op = p < 0.4 ? p / 0.4 : (1 - p) / 0.6;
-        const tail = 14;
-        const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.dx * tail, shoot.y - shoot.dy * tail);
-        g.addColorStop(0, `rgba(255,255,220,${(op * 0.9).toFixed(2)})`); g.addColorStop(1, 'transparent');
-        ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.dx * tail, shoot.y - shoot.dy * tail);
-        ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke();
-        shoot.x += shoot.dx; shoot.y += shoot.dy; shoot.life++;
-        if (shoot.life >= shoot.max || shoot.y > H) shoot = null;
-      }
-
-      ORBIT_RADII_PX.forEach((r, i) => {
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = focus ? 'rgba(255,255,255,0.04)' : `rgba(255,255,255,${0.04 + i * 0.01})`;
-        ctx.lineWidth = 0.8; ctx.setLineDash([3, 8]); ctx.stroke(); ctx.setLineDash([]);
-      });
-
-      const positions = curNodes.map(n => ({ ...getNodePos(n, f), node: n }));
-
-      DSA_EDGES.forEach(([from, to]) => {
-        const fp = positions.find(p => p.node.topic === from);
-        const tp = positions.find(p => p.node.topic === to);
-        if (!fp || !tp) return;
-        const active = focus && (focus === from || focus === to);
-        ctx.beginPath(); ctx.moveTo(fp.x, fp.y); ctx.lineTo(tp.x, tp.y);
-        ctx.strokeStyle = active ? 'rgba(251,191,36,0.30)' : 'rgba(255,255,255,0.045)';
-        ctx.lineWidth = active ? 1.2 : 0.6; ctx.setLineDash([2, 6]); ctx.stroke(); ctx.setLineDash([]);
-      });
-
-      particles.forEach(p => {
-        p.t = (p.t + p.speed) % 1;
-        const fp = positions[p.fi]; const tp = positions[p.ti];
-        if (!fp || !tp) return;
-        const px = fp.x + (tp.x - fp.x) * p.t; const py = fp.y + (tp.y - fp.y) * p.t;
-        const isFocused = focus && (focus === fp.node.topic || focus === tp.node.topic);
-        const g2 = ctx.createRadialGradient(px, py, 0, px, py, 3.5);
-        g2.addColorStop(0, isFocused ? 'rgba(251,191,36,0.95)' : 'rgba(140,220,255,0.80)'); g2.addColorStop(1, 'transparent');
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
-      });
-
-      for (let ring = 0; ring < 3; ring++) {
-        const rt = ((f * 0.012) + ring / 3) % 1; const rr = rt * 40; const ro = (1 - rt) * 0.35;
-        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(251,191,36,${ro.toFixed(3)})`; ctx.lineWidth = 1.2; ctx.stroke();
-      }
-
-      positions.forEach(({ x, y, node }) => {
-        const isFocused = focus === node.topic; const isHovered = hoverRef.current === node.topic;
-        const isDimmed = !!focus && !isFocused; const r = node.radius;
-        const pct = Math.min(1, node.total > 0 ? node.solved / node.total : 0);
-        const haloR = r + (isFocused ? 18 : isHovered ? 10 : 5);
-        const halo = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-        halo.addColorStop(0, hexToRgba(node.color, isDimmed ? 0.04 : isFocused ? 0.4 : 0.15)); halo.addColorStop(1, 'transparent');
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, haloR, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = isDimmed ? '#0a0a12' : '#10101e'; ctx.fill();
-        ctx.strokeStyle = hexToRgba(node.color, isDimmed ? 0.15 : 0.75); ctx.lineWidth = 1.5; ctx.stroke();
-        if (pct > 0 && !isDimmed) {
-          ctx.beginPath(); ctx.arc(x, y, r + 2.5, -Math.PI / 2, -Math.PI / 2 + pct * 2 * Math.PI);
-          ctx.strokeStyle = node.color; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+        if (!shoot && Math.random() < 0.0025) shoot = { x: Math.random() * W, y: 0, dx: (Math.random() - 0.5) * 3, dy: 2.5 + Math.random() * 3, life: 0, max: 45 + Math.random() * 25 };
+        if (shoot) {
+          const p = shoot.life / shoot.max;
+          const op = p < 0.4 ? p / 0.4 : (1 - p) / 0.6;
+          const tail = 14;
+          const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.dx * tail, shoot.y - shoot.dy * tail);
+          g.addColorStop(0, `rgba(255,255,220,${(op * 0.9).toFixed(2)})`); g.addColorStop(1, 'transparent');
+          ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.dx * tail, shoot.y - shoot.dy * tail);
+          ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke();
+          shoot.x += shoot.dx; shoot.y += shoot.dy; shoot.life++;
+          if (shoot.life >= shoot.max || shoot.y > H) shoot = null;
         }
-        ctx.globalAlpha = isDimmed ? 0.18 : 1;
-        ctx.font = `${r <= 12 ? 9 : 12}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-        ctx.fillText(node.emoji, x, y + 0.5); ctx.globalAlpha = 1;
-        if ((isHovered || isFocused) && !isDimmed) {
-          const label = node.topic; const solved = `${node.solved}/${node.total}`;
-          ctx.font = 'bold 8.5px system-ui, sans-serif';
-          const tw = ctx.measureText(label).width; const lx = x; const ly = y + r + 7;
-          ctx.fillStyle = 'rgba(8,8,18,0.88)'; ctx.beginPath();
-          (ctx as any).roundRect(lx - tw / 2 - 5, ly - 1.5, tw + 10, 24, 4); ctx.fill();
-          ctx.fillStyle = node.color; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(label, lx, ly + 1);
-          ctx.font = '7.5px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText(solved + ' solved', lx, ly + 13);
+
+        ORBIT_RADII_PX.forEach((r, i) => {
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = focus ? 'rgba(255,255,255,0.04)' : `rgba(255,255,255,${0.04 + i * 0.01})`;
+          ctx.lineWidth = 0.8; ctx.setLineDash([3, 8]); ctx.stroke(); ctx.setLineDash([]);
+        });
+
+        const positions = curNodes.map(n => ({ ...getNodePos(n, f), node: n }));
+
+        DSA_EDGES.forEach(([from, to]) => {
+          const fp = positions.find(p => p.node.topic === from);
+          const tp = positions.find(p => p.node.topic === to);
+          if (!fp || !tp) return;
+          const active = focus && (focus === from || focus === to);
+          ctx.beginPath(); ctx.moveTo(fp.x, fp.y); ctx.lineTo(tp.x, tp.y);
+          ctx.strokeStyle = active ? 'rgba(251,191,36,0.30)' : 'rgba(255,255,255,0.045)';
+          ctx.lineWidth = active ? 1.2 : 0.6; ctx.setLineDash([2, 6]); ctx.stroke(); ctx.setLineDash([]);
+        });
+
+        particles.forEach(p => {
+          p.t = (p.t + p.speed) % 1;
+          const fp = positions[p.fi]; const tp = positions[p.ti];
+          if (!fp || !tp) return;
+          const px = fp.x + (tp.x - fp.x) * p.t; const py = fp.y + (tp.y - fp.y) * p.t;
+          const isFocused = focus && (focus === fp.node.topic || focus === tp.node.topic);
+          const g2 = ctx.createRadialGradient(px, py, 0, px, py, 3.5);
+          g2.addColorStop(0, isFocused ? 'rgba(251,191,36,0.95)' : 'rgba(140,220,255,0.80)'); g2.addColorStop(1, 'transparent');
+          ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        for (let ring = 0; ring < 3; ring++) {
+          const rt = ((f * 0.012) + ring / 3) % 1; const rr = rt * 40; const ro = (1 - rt) * 0.35;
+          ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251,191,36,${ro.toFixed(3)})`; ctx.lineWidth = 1.2; ctx.stroke();
         }
-      });
 
-      const bgr = 20;
-      const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, bgr + 16);
-      bg.addColorStop(0, 'rgba(251,191,36,0.25)'); bg.addColorStop(1, 'transparent');
-      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, bgr + 16, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy, bgr, 0, Math.PI * 2);
-      ctx.fillStyle = '#0c0c1a'; ctx.fill();
-      ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 1.8; ctx.stroke();
+        positions.forEach(({ x, y, node }) => {
+          const isFocused = focus === node.topic; const isHovered = hoverRef.current === node.topic;
+          const isDimmed = !!focus && !isFocused; const r = node.radius;
+          const pct = Math.min(1, node.total > 0 ? node.solved / node.total : 0);
+          const haloR = r + (isFocused ? 18 : isHovered ? 10 : 5);
+          const halo = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+          halo.addColorStop(0, hexToRgba(node.color, isDimmed ? 0.04 : isFocused ? 0.4 : 0.15)); halo.addColorStop(1, 'transparent');
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, haloR, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = isDimmed ? '#0a0a12' : '#10101e'; ctx.fill();
+          ctx.strokeStyle = hexToRgba(node.color, isDimmed ? 0.15 : 0.75); ctx.lineWidth = 1.5; ctx.stroke();
+          if (pct > 0 && !isDimmed) {
+            ctx.beginPath(); ctx.arc(x, y, r + 2.5, -Math.PI / 2, -Math.PI / 2 + pct * 2 * Math.PI);
+            ctx.strokeStyle = node.color; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+          }
+          ctx.globalAlpha = isDimmed ? 0.18 : 1;
+          ctx.font = `${r <= 12 ? 9 : 12}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+          ctx.fillText(node.emoji, x, y + 0.5); ctx.globalAlpha = 1;
+          if ((isHovered || isFocused) && !isDimmed) {
+            const label = node.topic; const solved = `${node.solved}/${node.total}`;
+            ctx.font = 'bold 8.5px system-ui, sans-serif';
+            const tw = ctx.measureText(label).width; const lx = x; const ly = y + r + 7;
+            ctx.fillStyle = 'rgba(8,8,18,0.88)'; ctx.beginPath();
+            (ctx as any).roundRect(lx - tw / 2 - 5, ly - 1.5, tw + 10, 24, 4); ctx.fill();
+            ctx.fillStyle = node.color; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(label, lx, ly + 1);
+            ctx.font = '7.5px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText(solved + ' solved', lx, ly + 13);
+          }
+        });
 
-      if (burstAlpha > 0) {
-        ctx.beginPath(); ctx.arc(burstX, burstY, burstR, 0, Math.PI * 2);
-        ctx.strokeStyle = burstColor.replace(')', `,${burstAlpha.toFixed(2)})`).replace('rgb', 'rgba');
-        ctx.lineWidth = 2; ctx.stroke();
-        burstR += 3; burstAlpha = Math.max(0, burstAlpha - 0.04);
+        const bgr = 20;
+        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, bgr + 16);
+        bg.addColorStop(0, 'rgba(251,191,36,0.25)'); bg.addColorStop(1, 'transparent');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, bgr + 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, bgr, 0, Math.PI * 2);
+        ctx.fillStyle = '#0c0c1a'; ctx.fill();
+        ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 1.8; ctx.stroke();
+
+        if (burstAlpha > 0) {
+          ctx.beginPath(); ctx.arc(burstX, burstY, burstR, 0, Math.PI * 2);
+          ctx.strokeStyle = hexToRgba(burstColor, burstAlpha);
+          ctx.lineWidth = 2; ctx.stroke();
+          burstR += 3; burstAlpha = Math.max(0, burstAlpha - 0.04);
+        }
+      } catch (err) {
+        console.warn('[DSAGalaxy] Draw error:', err);
+      } finally {
+        animRef.current = requestAnimationFrame(draw);
       }
-
-      animRef.current = requestAnimationFrame(draw);
     };
 
     draw();
