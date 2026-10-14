@@ -19,6 +19,9 @@ import org.springframework.security.web.server.authentication.RedirectServerAuth
 import org.springframework.security.web.server.header.XFrameOptionsServerHttpHeadersWriter;
 import org.springframework.security.web.server.savedrequest.NoOpServerRequestCache;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
+import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
@@ -39,7 +42,8 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
         OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
-        return Http.csrf(csef->csef.csrfTokenRepository(serverCsrfTokenRepository()))
+        return Http.csrf(csef->csef.csrfTokenRepository(serverCsrfTokenRepository())
+                        .requireCsrfProtectionMatcher(new NegatedServerWebExchangeMatcher(ServerWebExchangeMatchers.pathMatchers("/beacon/api/auth/csrf"))))
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(
@@ -68,7 +72,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeExchange(authorizeExchangeSpec ->{
-                    authorizeExchangeSpec.pathMatchers(HttpMethod.GET,"/beacon/api/auth/csrf").permitAll();
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.GET, "/beacon/api/auth/csrf").permitAll();
                     authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     // 2. CRUCIAL: Allow public access to the automated cron endpoint
                     authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/beacon/api/v1/auth/process-expired-tokens",
