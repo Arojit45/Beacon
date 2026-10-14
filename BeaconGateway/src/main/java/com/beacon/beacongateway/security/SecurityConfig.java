@@ -12,6 +12,8 @@ import org.springframework.security.oauth2.client.oidc.web.server.logout.OidcCli
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.server.ServerOAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.csrf.ServerCsrfTokenRepository;
+import org.springframework.security.web.server.csrf.WebSessionServerCsrfTokenRepository;
 import org.springframework.security.web.server.header.ReferrerPolicyServerHttpHeadersWriter;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
 import org.springframework.security.web.server.header.XFrameOptionsServerHttpHeadersWriter;
@@ -37,7 +39,7 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
         OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
-        return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+        return Http.csrf(csef->csef.csrfTokenRepository(serverCsrfTokenRepository()))
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(
@@ -67,7 +69,7 @@ public class SecurityConfig {
                 )
                 .authorizeExchange(authorizeExchangeSpec ->{
                     authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.GET,"/csrf").permitAll();
                     // 2. CRUCIAL: Allow public access to the automated cron endpoint
                     authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/beacon/api/v1/auth/process-expired-tokens",
                             "/beacon/api/v1/ai/teacher/wakeup","/beacon/api/v1/user/profile/wakeup","/beacon/api/v1/code/problem/wakeup").permitAll();
@@ -125,6 +127,12 @@ public class SecurityConfig {
                 .path("/"));
 
         return resolver;
+    }
+    @Bean
+    public ServerCsrfTokenRepository serverCsrfTokenRepository(){
+        WebSessionServerCsrfTokenRepository repository = new WebSessionServerCsrfTokenRepository();
+        repository.setHeaderName("X-XSRF-TOKEN");
+        return repository;
     }
 
 }
