@@ -41,7 +41,7 @@ const MONACO_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   suggestOnTriggerCharacters: false,
   wordBasedSuggestions: 'off',
   parameterHints: { enabled: false },
-  hover: { enabled: false },          // no hover tooltip
+  hover: { enabled: 'off' },          // no hover tooltip
   contextmenu: false,                 // no right-click menu
   suggest: {
     showMethods: false,
