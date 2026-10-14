@@ -42,9 +42,12 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
 
   const { logout, user } = useAuth();
 
-  const displayName = profile?.name || user?.name || user?.username || 'User';
+  const rawName = profile?.name || user?.name || user?.username || user?.email || 'User';
+  const isEmail = rawName.includes('@');
+  const displayName = isEmail ? rawName.split('@')[0] : rawName;
   const firstName  = displayName ? displayName.split(' ')[0] : 'User';
-  const initial    = firstName.charAt(0).toUpperCase();
+  const initial    = firstName.charAt(0).toUpperCase() || 'U';
+  const displayEmail = profile?.email || user?.email || (isEmail ? rawName : '');
   const streak     = profile?.currentSteak ?? 0;
 
   const handleLogout = () => {
@@ -128,7 +131,7 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
               {/* User info header */}
               <div className="px-4 py-3 border-b border-[#2a2a2a]">
                 <p className="text-sm font-semibold text-[#eee] truncate">{displayName}</p>
-                <p className="text-[11px] text-[#555] truncate mt-0.5">{profile?.email || user?.email || ''}</p>
+                <p className="text-[11px] text-[#555] truncate mt-0.5">{displayEmail}</p>
               </div>
 
               {/* Menu items */}

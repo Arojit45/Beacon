@@ -16,6 +16,7 @@ import {
   Lightbulb, Play, Check, Sun, Moon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { fetchCsrfToken } from '@/services/csrfService';
 import { BeaconLogo } from '@/components/ui/BeaconLogo';
 import { MouseCodeTrail } from '@/components/ui/MouseCodeTrail';
 import { SkyCanvas } from '@/components/ui/SkyCanvas';
@@ -168,6 +169,11 @@ export function LandingPage() {
   const [transState, setTransState] = useState<'idle' | 'dawn' | 'dusk'>('idle');
   const stars = useMemo(() => makeStars(160), []);
   const transTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  // Bootstrap CSRF token immediately when landing page opens
+  useEffect(() => {
+    fetchCsrfToken();
+  }, []);
 
   // Clean up transition timers on unmount
   useEffect(() => { return () => { transTimers.current.forEach(clearTimeout); }; }, []);

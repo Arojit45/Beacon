@@ -2,6 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/styles/globals.css'
 import App from './App.tsx'
+import { setupFetchInterceptor, fetchCsrfToken } from '@/services/csrfService'
+
+// ── Initialize In-Memory CSRF Protection & Global Interceptor ───────────────
+setupFetchInterceptor();
+fetchCsrfToken().catch((err) => console.warn('[CSRF] Initial bootstrap token warning:', err));
 
 // ── Dev: inject SESSION cookie onto localhost:5173 so Vite proxy forwards it ──
 //

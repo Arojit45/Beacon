@@ -16,12 +16,14 @@ import type { ProblemListItem, DifficultyFilter, SortByOption } from '@/features
 import { DIFFICULTY_TO_API } from '@/features/problems/types/problem-list.types';
 import { ArrowRight, Trophy, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
 import { getFriendlyErrorMessage } from '@/utils/errorUtils';
 
 const PAGE_SIZE = 10;
 
 export function ProblemsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
   const [topic, setTopic] = useState('All');
@@ -164,7 +166,10 @@ export function ProblemsPage() {
               <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-amber-500/10 to-transparent z-0"></div>
               <div className="relative z-10 px-10 py-14 flex flex-col justify-center">
                 <span className="text-xs font-bold tracking-[0.2em] text-[#666] uppercase mb-4">
-                  {dashProfile?.name ? `Welcome back, ${dashProfile.name.split(' ')[0]}` : 'Problems'}
+                  {(() => {
+                    const welcomeName = dashProfile?.name || user?.name || user?.username;
+                    return welcomeName ? `Welcome back, ${welcomeName.split(' ')[0]}` : 'Problems';
+                  })()}
                 </span>
                 <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-3 leading-tight tracking-tight">
                   Sharpen Your <br/>

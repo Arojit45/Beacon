@@ -1,5 +1,6 @@
 import { API_BASE_URL, GATEWAY_URL, LOGIN_URL } from "@/config";
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { fetchCsrfToken, clearCsrfToken, setOnUnauthorized } from '@/services/csrfService';
 
 export interface UserProfile {
   id: string;
@@ -17,8 +18,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -39,47 +38,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // ── Global 401 interceptor ────────────────────────────────────────────────
-  // Wraps window.fetch so that *any* API call returning 401 (session expired)
-  // instantly resets auth state and bounces the user to the landing page.
+  // ── Session expiry listener via CSRF / fetch interceptor ──────────────────
   useEffect(() => {
-    const originalFetch = window.fetch;
-    let redirecting = false; // debounce: ignore further 401s once we're already redirecting
+    let redirecting = false;
 
-    window.fetch = async (...args) => {
-      const response = await originalFetch(...args);
-
-      if (response.status === 401 && !redirecting) {
-        // Avoid reacting to the /me call itself (AuthContext handles that path already)
-        const url = typeof args[0] === 'string' ? args[0] : (args[0] as Request).url;
-        const isAuthMe = url.includes('/auth/me');
-
-        if (!isAuthMe) {
-          redirecting = true;
-          // Clear local auth state
-          setUser(null);
-          setIsAuthenticated(false);
-          clearCookies();
-          localStorage.clear();
-          sessionStorage.clear();
-          // Hard-redirect to landing page
-          window.location.href = '/';
-        }
+    setOnUnauthorized(() => {
+      if (!redirecting) {
+        redirecting = true;
+        setUser(null);
+        setIsAuthenticated(false);
+        clearCsrfToken();
+        clearCookies();
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '/';
       }
+    });
 
-      return response;
-    };
-
-    // Restore the original fetch when AuthProvider unmounts
     return () => {
-      window.fetch = originalFetch;
+      setOnUnauthorized(null);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        // 1. First of all, fetch and store the CSRF token in memory
+        await fetchCsrfToken();
+
+        // 2. Then check auth with /me
         const res = await fetch(`${API_BASE_URL}/beacon/api/v1/auth/me`, {
           credentials: 'include',
         });
@@ -131,7 +118,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, []);
 
-
   const login = () => {
     // Redirect the entire browser to the Gateway's login endpoint.
     window.location.href = LOGIN_URL;
@@ -150,7 +136,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.warn('Gateway logout call failed', e);
     }
 
-    // 2. Clear UI state
+    // 2. Clear UI state and in-memory CSRF token
+    clearCsrfToken();
     setUser(null);
     setIsAuthenticated(false);
     
