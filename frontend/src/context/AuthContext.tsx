@@ -1,4 +1,4 @@
-import { API_BASE_URL, LOGIN_URL } from "@/config";
+import { API_BASE_URL, GATEWAY_URL, LOGIN_URL } from "@/config";
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface UserProfile {
@@ -39,6 +39,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // ── Global 401 interceptor ────────────────────────────────────────────────
+  // Wraps window.fetch so that *any* API call returning 401 (session expired)
+  // instantly resets auth state and bounces the user to the landing page.
+  useEffect(() => {
+    const originalFetch = window.fetch;
+    let redirecting = false; // debounce: ignore further 401s once we're already redirecting
+
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+
+      if (response.status === 401 && !redirecting) {
+        // Avoid reacting to the /me call itself (AuthContext handles that path already)
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] as Request).url;
+        const isAuthMe = url.includes('/auth/me');
+
+        if (!isAuthMe) {
+          redirecting = true;
+          // Clear local auth state
+          setUser(null);
+          setIsAuthenticated(false);
+          clearCookies();
+          localStorage.clear();
+          sessionStorage.clear();
+          // Hard-redirect to landing page
+          window.location.href = '/';
+        }
+      }
+
+      return response;
+    };
+
+    // Restore the original fetch when AuthProvider unmounts
+    return () => {
+      window.fetch = originalFetch;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -67,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, []);
 
+
   const login = () => {
     // Redirect the entire browser to the Gateway's login endpoint.
     window.location.href = LOGIN_URL;
@@ -74,13 +113,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      // 1. Tell backend to invalidate the session and clear the HttpOnly cookie
-      await fetch(`${API_BASE_URL}/beacon/api/v1/logout`, {
+      // 1. Hit the gateway logout endpoint — it invalidates the OAuth2 session
+      //    and clears the HttpOnly session cookie set by the gateway.
+      await fetch(`${GATEWAY_URL}/logout`, {
         method: 'POST',
         credentials: 'include',
       });
     } catch (e) {
-      console.warn('Backend logout call failed', e);
+      // Network failure or CORS preflight block — still clear local state below
+      console.warn('Gateway logout call failed', e);
     }
 
     // 2. Clear UI state

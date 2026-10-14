@@ -1,4 +1,5 @@
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8071';
+export const GATEWAY_URL = import.meta.env.VITE_GATEWAY_URL || 'https://beacon-gateway.onrender.com';
 const rawWsUrl = import.meta.env.VITE_WS_BASE_URL || (
   API_BASE_URL.startsWith('https')
     ? API_BASE_URL.replace(/^https/, 'wss')

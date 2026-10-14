@@ -14,7 +14,7 @@ interface CodeEditorProps {
   onChange: (value: string) => void;
 }
 
-const MONACO_OPTIONS = {
+const MONACO_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   fontSize: 13,
   fontFamily: '"JetBrains Mono", "Fira Code", "Cascadia Code", monospace',
   fontLigatures: true,
@@ -23,23 +23,26 @@ const MONACO_OPTIONS = {
   scrollBeyondLastLine: false,
   automaticLayout: true,
   tabSize: 4,
-  wordWrap: 'off' as const,
+  wordWrap: 'off',
   smoothScrolling: false,
-  cursorSmoothCaretAnimation: 'off' as const,
-  cursorBlinking: 'blink' as const,
-  renderLineHighlight: 'gutter' as const,
+  cursorSmoothCaretAnimation: 'off',
+  cursorBlinking: 'blink',
+  renderLineHighlight: 'gutter',
   lineNumbersMinChars: 3,
   padding: { top: 16, bottom: 16 },
   scrollbar: {
     verticalScrollbarSize: 6,
     horizontalScrollbarSize: 6,
-    vertical: 'auto' as const,
-    horizontal: 'auto' as const,
+    vertical: 'auto',
+    horizontal: 'auto',
   },
+  // ── No suggestions / hints ──────────────────────────────────────
   quickSuggestions: false,
   suggestOnTriggerCharacters: false,
-  wordBasedSuggestions: 'off' as const,
+  wordBasedSuggestions: 'off',
   parameterHints: { enabled: false },
+  hover: { enabled: false },          // no hover tooltip
+  contextmenu: false,                 // no right-click menu
   suggest: {
     showMethods: false,
     showFunctions: false,
@@ -48,6 +51,8 @@ const MONACO_OPTIONS = {
     showKeywords: false,
     showSnippets: false,
   },
+  // ── No error / warning squiggles ────────────────────────────────
+  // Markers are cleared programmatically in handleMount below.
   bracketPairColorization: { enabled: true },
   guides: {
     bracketPairs: true,
@@ -71,8 +76,18 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       },
     }));
 
-    const handleMount = (editorInstance: editor.IStandaloneCodeEditor) => {
+    const handleMount = (editorInstance: editor.IStandaloneCodeEditor, monacoInstance: Monaco) => {
       editorRef.current = editorInstance;
+
+      // Clear all markers (squiggles) immediately and whenever the model changes.
+      // This ensures no error/warning underlines are ever shown to the user.
+      const clearMarkers = () => {
+        const model = editorInstance.getModel();
+        if (model) monacoInstance.editor.setModelMarkers(model, 'owner', []);
+      };
+      clearMarkers();
+      editorInstance.onDidChangeModelContent(clearMarkers);
+      editorInstance.onDidChangeModel(clearMarkers);
     };
 
     return (
@@ -83,8 +98,23 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         theme="beacon-dark"
         options={MONACO_OPTIONS}
         onChange={(value) => onChange(value ?? '')}
+
         onMount={handleMount}
         beforeMount={(monaco: Monaco) => {
+          // ── Disable JS / TS language service diagnostics ───────────────
+          monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
+            noSemanticValidation: true,
+            noSyntaxValidation: true,
+            noSuggestionDiagnostics: true,
+          });
+          monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
+            noSemanticValidation: true,
+            noSyntaxValidation: true,
+            noSuggestionDiagnostics: true,
+          });
+          // Also disable inlay hints for TS/JS
+          monaco.languages.typescript.javascriptDefaults.setInlayHintsOptions({ includeInlayParameterNameHints: 'none', includeInlayFunctionParameterTypeHints: false });
+          monaco.languages.typescript.typescriptDefaults.setInlayHintsOptions({ includeInlayParameterNameHints: 'none', includeInlayFunctionParameterTypeHints: false });
           // Register custom Beacon dark theme
           monaco.editor.defineTheme('beacon-dark', {
             base: 'vs-dark',
