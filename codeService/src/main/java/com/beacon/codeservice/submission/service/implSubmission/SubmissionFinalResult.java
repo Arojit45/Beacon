@@ -35,7 +35,7 @@ public class SubmissionFinalResult {
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
         String executionTime = savedSubmission.getExecutionTime().toString();
-        if (executionTime == null||executionTime.isBlank()) {
+        if (executionTime.isBlank()) {
             throw new IllegalStateException("Submission time limit is null for submission " + submissionId);
         }
         //send the list to the decision so Final Verdict Come

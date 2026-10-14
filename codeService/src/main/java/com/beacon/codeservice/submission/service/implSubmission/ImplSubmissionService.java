@@ -104,7 +104,7 @@ public class ImplSubmissionService implements ISubmissionService {
     @Override
     public List<GetSubmissionByProblemView> getAllSubmissionOfProblem(Long problemId,String email) {
         List<Submission> submission = submissionRepo.findSubmissionByProblemIdAndUserEmail(problemId,email);
-        if(submission.isEmpty()) throw new ResourceNotFoundException("Submissions Not found");
+        if(submission.isEmpty()) return List.of();
         return submission.stream().map(submissionMapper::mapToGetSubmissionView).toList();
     }
 

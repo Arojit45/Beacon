@@ -36,6 +36,8 @@
                     .authorizeHttpRequests(auth->{
                         auth.requestMatchers(HttpMethod.POST, "/problem/wakeup").permitAll();
                         auth.requestMatchers(HttpMethod.PUT,"/judge0/callback/**").permitAll();
+                        auth.requestMatchers("/beacon/api/v1/code/problem/**").permitAll();
+                        auth.requestMatchers("/beacon/api/v1/code/testcase/**").permitAll();
                         auth.requestMatchers("/ws").authenticated();
                         pathConfig.publicPath().forEach(res-> auth.requestMatchers(res).permitAll());
                         pathConfig.privatePath().forEach(res->auth.requestMatchers(res).authenticated());
