@@ -56,7 +56,18 @@ public class SecurityConfig {
     @Bean @Order(2)
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
         OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
-        return Http.csrf(csrf->csrf.csrfTokenRepository(serverCsrfTokenRepository()))
+        return Http.csrf(csrf->csrf.csrfTokenRepository(serverCsrfTokenRepository())
+                        .requireCsrfProtectionMatcher(
+                                new NegatedServerWebExchangeMatcher(
+                                        ServerWebExchangeMatchers.pathMatchers(
+                                                HttpMethod.POST,
+                                                "/beacon/api/v1/auth/process-expired-tokens",
+                                                "/beacon/api/v1/ai/teacher/wakeup",
+                                                "/beacon/api/v1/user/profile/wakeup",
+                                                "/beacon/api/v1/code/problem/wakeup"
+                                        )
+                                )
+                        ))
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(
