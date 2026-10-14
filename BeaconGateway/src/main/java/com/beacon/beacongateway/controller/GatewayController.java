@@ -36,14 +36,4 @@ public class GatewayController {
         // Execute your heavy cron logic here securely
         return ResponseEntity.ok("Cron execution successful");
     }
-
-    @GetMapping("/csrf")
-    public Mono<Map<String, String>> csrf(ServerWebExchange exchange) {
-        Mono<CsrfToken> tokenMono =
-                exchange.getAttribute(CsrfToken.class.getName());
-        if (tokenMono == null) return Mono.error(new IllegalStateException("CSRF token unavailable"));
-        return tokenMono.map(token ->
-                Map.of("token", token.getToken())
-        );
-    }
 }

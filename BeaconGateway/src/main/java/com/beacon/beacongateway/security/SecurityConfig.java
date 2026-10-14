@@ -68,8 +68,8 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeExchange(authorizeExchangeSpec ->{
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.GET,"/beacon/api/auth/csrf").permitAll();
                     authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-                    authorizeExchangeSpec.pathMatchers(HttpMethod.GET,"/csrf").permitAll();
                     // 2. CRUCIAL: Allow public access to the automated cron endpoint
                     authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/beacon/api/v1/auth/process-expired-tokens",
                             "/beacon/api/v1/ai/teacher/wakeup","/beacon/api/v1/user/profile/wakeup","/beacon/api/v1/code/problem/wakeup").permitAll();
