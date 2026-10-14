@@ -8,6 +8,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.client.oidc.web.server.logout.OidcClientInitiatedServerLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.server.ServerOAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.header.ReferrerPolicyServerHttpHeadersWriter;
@@ -33,7 +35,8 @@ public class SecurityConfig {
     private final PathConfig pathConfig;
     private final ServerOAuth2AuthorizationRequestResolver authorizationRequestResolver;
     @Bean
-    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http){
+    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
+        OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
         return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
@@ -82,6 +85,7 @@ public class SecurityConfig {
                         .authenticationSuccessHandler(
                         new RedirectServerAuthenticationSuccessHandler(url)
                 ))
+                .logout(logoutSpec -> logoutSpec.logoutSuccessHandler(logoutSuccessHandler))
                 .cors(corsSpec -> corsSpec.configurationSource(configurationSource()))
                 .build();
     }
@@ -122,4 +126,5 @@ public class SecurityConfig {
 
         return resolver;
     }
+
 }

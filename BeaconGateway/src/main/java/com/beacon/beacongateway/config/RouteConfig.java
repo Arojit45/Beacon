@@ -101,11 +101,8 @@ public class RouteConfig {
                                 .addResponseHeader(
                                         "X-API-RESPONSE_TIME",
                                         String.valueOf(LocalDateTime.now())
-                                )
-                        )
-                        .uri("lb://USERSERVICE")
+                                )).uri("lb://USERSERVICE")
                 )
-
                 .build();
     }
 
