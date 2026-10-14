@@ -42,15 +42,12 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
         OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
-        return Http.csrf(csef->csef.csrfTokenRepository(serverCsrfTokenRepository())
-                        .requireCsrfProtectionMatcher(new NegatedServerWebExchangeMatcher(ServerWebExchangeMatchers.pathMatchers("/beacon/api/auth/csrf"))))
+        return Http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .headers(headers -> headers
                         .referrerPolicy(referrer ->
                                 referrer.policy(
                                         ReferrerPolicyServerHttpHeadersWriter.ReferrerPolicy
-                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN
-                                )
-                        )
+                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .frameOptions(frame ->
                                 frame.mode(
                                         XFrameOptionsServerHttpHeadersWriter.Mode.DENY
@@ -58,15 +55,15 @@ public class SecurityConfig {
                         )
                         .contentSecurityPolicy(csp ->
                                 csp.policyDirectives(
-                                        "default-src 'self'; " +
-                                                "base-uri 'self'; " +
-                                                "object-src 'none'; " +
-                                                "frame-ancestors 'none'; " +
-                                                "form-action 'self'; " +
-                                                "script-src 'self'; " +
-                                                "style-src 'self' 'unsafe-inline'; " +
-                                                "img-src 'self' data: https:; " +
-                                                "font-src 'self' data: https:; " +
+                                        "default-src 'self';"+
+                                                "base-uri 'self';"+
+                                                "object-src 'none';"+
+                                                "frame-ancestors 'none';"+
+                                                "form-action 'self';"+
+                                                "script-src 'self';"+
+                                                "style-src 'self' 'unsafe-inline';"+
+                                                "img-src 'self' data: https:;"+
+                                                "font-src 'self' data: https:;"+
                                                 "connect-src 'self' https: wss:;"
                                 )
                         )
