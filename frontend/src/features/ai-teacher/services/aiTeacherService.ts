@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/config";
+import { API_BASE_URL, API_VERSION } from "@/config";
 import type { TeacherApiReqDto, TeacherApiResponse } from '../types/aiTeacher.types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -41,11 +41,14 @@ export function extractSolutionBody(fullCode: string): string {
  * @returns Parsed TeacherApiResponse
  */
 export async function sendTeacherMessage(req: TeacherApiReqDto): Promise<TeacherApiResponse> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'API-VERSION': API_VERSION,
+  };
+
   const response = await fetch(AI_TEACHER_API, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers,
     credentials: 'include',  // send session cookies for auth
     body: JSON.stringify(req),
   });

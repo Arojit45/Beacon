@@ -20,7 +20,6 @@ export default function App() {
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/about" element={<AboutPage />} />
-
           {/* Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><ProblemsPage /></ProtectedRoute>} />
           <Route path="/codespace/:problemId" element={<ProtectedRoute><WorkspacePage /></ProtectedRoute>} />

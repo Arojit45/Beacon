@@ -12,4 +12,5 @@ const rawWsUrl = envWs
 
 export const WS_BASE_URL = rawWsUrl.replace(/\/ws\/?$/, '').replace(/\/+$/, '');
 export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || `${API_BASE_URL}/oauth2/authorization/auth0`;
+export const API_VERSION = import.meta.env.VITE_API_VERSION || '1.0';
 
