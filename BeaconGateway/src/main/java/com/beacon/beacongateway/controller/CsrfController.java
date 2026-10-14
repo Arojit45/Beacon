@@ -6,16 +6,24 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.util.Collections;
 import java.util.Map;
 
 @RestController
 public class CsrfController {
+
     @GetMapping("/beacon/api/auth/csrf")
     public Mono<Map<String, String>> csrf(ServerWebExchange exchange) {
-        return exchange.getAttributeOrDefault(CsrfToken.class.getName(), Mono.<CsrfToken>empty())
-                .doOnNext(token -> {
-                    exchange.getResponse().getHeaders().add("X-XSRF-TOKEN", token.getToken());
-                }).map(token -> Collections.singletonMap("token", token.getToken()));
+        // Fetch the existing CsrfToken Mono from the exchange attributes
+        Mono<CsrfToken> csrfTokenMono = exchange.getAttribute(CsrfToken.class.getName());
+
+        if (csrfTokenMono == null) {
+            return Mono.just(Map.of("error", "CSRF is not enabled or properly configured"));
+        }
+
+        // Defer to Spring Security's Mono to resolve the actual token string
+        return csrfTokenMono.map(token -> Map.of(
+                "token", token.getToken(),
+                "headerName", token.getHeaderName()
+        ));
     }
 }

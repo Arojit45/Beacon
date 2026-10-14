@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
+import org.springframework.security.web.server.util.matcher.OrServerWebExchangeMatcher;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
@@ -20,8 +20,8 @@ import org.springframework.security.web.server.authentication.RedirectServerAuth
 import org.springframework.security.web.server.header.XFrameOptionsServerHttpHeadersWriter;
 import org.springframework.security.web.server.savedrequest.NoOpServerRequestCache;
 import org.springframework.security.web.server.savedrequest.ServerRequestCache;
+import org.springframework.security.web.server.util.matcher.AndServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher;
-import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
@@ -41,30 +41,26 @@ public class SecurityConfig {
     private final PathConfig pathConfig;
     private final ServerOAuth2AuthorizationRequestResolver authorizationRequestResolver;
     @Bean
-    @Order(1) // Runs first to prevent Auth0 filters from trapping this endpoint
-    public SecurityWebFilterChain csrfTokenFilterChain(ServerHttpSecurity Http) {
-        return Http
-                .securityMatcher(ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET, "/beacon/api/auth/csrf"))
-                .csrf(ServerHttpSecurity.CsrfSpec::disable) // Safe to disable ONLY for this specific GET token route
-                .cors(corsSpec -> corsSpec.configurationSource(configurationSource()))
-                .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/beacon/api/auth/csrf").permitAll()
-                        .anyExchange().permitAll()
-                )
-                .build();
-    }
-    @Bean @Order(2)
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity Http, ReactiveClientRegistrationRepository reactiveClientRegistrationRepository){
         OidcClientInitiatedServerLogoutSuccessHandler logoutSuccessHandler = new OidcClientInitiatedServerLogoutSuccessHandler(reactiveClientRegistrationRepository);
-        return Http.csrf(csrf->csrf.csrfTokenRepository(serverCsrfTokenRepository())
+        return Http.csrf(csrf -> csrf
+                        .csrfTokenRepository(serverCsrfTokenRepository())
                         .requireCsrfProtectionMatcher(
-                                new NegatedServerWebExchangeMatcher(
-                                        ServerWebExchangeMatchers.pathMatchers(
-                                                HttpMethod.POST,
-                                                "/beacon/api/v1/auth/process-expired-tokens",
-                                                "/beacon/api/v1/ai/teacher/wakeup",
-                                                "/beacon/api/v1/user/profile/wakeup",
-                                                "/beacon/api/v1/code/problem/wakeup"
+                                new AndServerWebExchangeMatcher(
+                                        new OrServerWebExchangeMatcher(
+                                                ServerWebExchangeMatchers.pathMatchers(HttpMethod.POST, "/**"),
+                                                ServerWebExchangeMatchers.pathMatchers(HttpMethod.PUT, "/**"),
+                                                ServerWebExchangeMatchers.pathMatchers(HttpMethod.DELETE, "/**"),
+                                                ServerWebExchangeMatchers.pathMatchers(HttpMethod.PATCH, "/**")
+                                        ),
+                                        new NegatedServerWebExchangeMatcher(
+                                                ServerWebExchangeMatchers.pathMatchers(
+                                                        HttpMethod.POST,
+                                                        "/beacon/api/v1/auth/process-expired-tokens",
+                                                        "/beacon/api/v1/ai/teacher/wakeup",
+                                                        "/beacon/api/v1/user/profile/wakeup",
+                                                        "/beacon/api/v1/code/problem/wakeup"
+                                                )
                                         )
                                 )
                         ))
@@ -96,23 +92,27 @@ public class SecurityConfig {
                 .authorizeExchange(authorizeExchangeSpec ->{
                     authorizeExchangeSpec.pathMatchers(HttpMethod.GET, "/beacon/api/auth/csrf").permitAll();
                     authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-                    // 2. CRUCIAL: Allow public access to the automated cron endpoint
-                    authorizeExchangeSpec.pathMatchers(HttpMethod.POST, "/beacon/api/v1/auth/process-expired-tokens",
-                            "/beacon/api/v1/ai/teacher/wakeup","/beacon/api/v1/user/profile/wakeup","/beacon/api/v1/code/problem/wakeup").permitAll();
+
+                    authorizeExchangeSpec.pathMatchers(HttpMethod.POST,
+                            "/beacon/api/v1/auth/process-expired-tokens",
+                            "/beacon/api/v1/ai/teacher/wakeup",
+                            "/beacon/api/v1/user/profile/wakeup",
+                            "/beacon/api/v1/code/problem/wakeup").permitAll();
+
                     pathConfig.publicPath().forEach(res->{
                         authorizeExchangeSpec.pathMatchers(res).permitAll();
                     });
                     pathConfig.privatePath().forEach(res->{
-                        authorizeExchangeSpec.
-                            pathMatchers(res).authenticated();});
+                        authorizeExchangeSpec.pathMatchers(res).authenticated();
+                    });
                     authorizeExchangeSpec.anyExchange().denyAll();
                 })
                 .requestCache(requestCacheSpec -> requestCacheSpec.requestCache(serverRequestCache()))
                 .oauth2Login(oauth-> oauth
                         .authorizationRequestResolver(authorizationRequestResolver)
                         .authenticationSuccessHandler(
-                        new RedirectServerAuthenticationSuccessHandler(url)
-                ))
+                                new RedirectServerAuthenticationSuccessHandler(url)
+                        ))
                 .logout(logoutSpec -> logoutSpec.logoutSuccessHandler(logoutSuccessHandler))
                 .cors(corsSpec -> corsSpec.configurationSource(configurationSource()))
                 .build();
