@@ -59,14 +59,12 @@ export function ProblemPanel({
   }
 
   // ── Determine which examples to render ────────────────────────────────────
-  // Normalise literal "\n" strings (two chars backslash+n) sent by API into real newlines
-  const normaliseInput = (s: string) => s.replace(/\\n/g, '\n');
-
+  // Strings are already normalised at the API boundary (codespaceApi.ts).
   const examples: { id: number; input: string; output: string; explanation?: string }[] =
     problem.apiTestCases && problem.apiTestCases.length > 0
       ? problem.apiTestCases.map((tc) => ({
           id: tc.id,
-          input: normaliseInput(tc.input),
+          input: tc.input,
           output: tc.expectedOutput,
         }))
       : (problem.examples ?? []);

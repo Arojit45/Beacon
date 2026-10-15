@@ -16,4 +16,4 @@ eureka:
     metrics:
       enabled: true
 app:
-  secur_key: ${CRON_SECRET_KEY}
+  secur_key: ${CRON_SECRET_KEY:1111}

@@ -1,6 +1,7 @@
 import type { SubmissionWsResult, RunReq, RunResponse, PastSubmission, SubmissionDetail } from '../types/workspace.types';
 
 import { API_BASE_URL } from '@/config';
+import { normaliseApiString, normaliseApiStringArray } from '@/utils/stringUtils';
 
 // ─── All URLs use API_BASE_URL ───────────────
 const BASE_URL = `${API_BASE_URL}/beacon/api/v1/code/problem`;
@@ -56,7 +57,25 @@ export async function fetchCodespace(
     );
   }
 
-  return response.json();
+  const data: CodespaceApiResponse = await response.json();
+
+  // ── Normalise all string fields at the API boundary ────────────────────────
+  // The backend serialises strings with literal escape sequences (e.g. "\n"
+  // instead of a real newline). Fix them all here once so every consumer
+  // (editor, description, examples, test cases) gets clean data automatically.
+  data.title             = normaliseApiString(data.title);
+  data.description       = normaliseApiString(data.description);
+  data.topic             = normaliseApiString(data.topic);
+  data.solutionSignature = normaliseApiString(data.solutionSignature);
+  data.constrain         = normaliseApiStringArray(data.constrain);
+  data.companies         = normaliseApiStringArray(data.companies ?? []);
+  data.testCaseResDtoList = (data.testCaseResDtoList ?? []).map((tc) => ({
+    ...tc,
+    input:          normaliseApiString(tc.input),
+    expectedOutput: normaliseApiString(tc.expectedOutput),
+  }));
+
+  return data;
 }
 
 // ─── Extract the method body from "class Solution { <body> }" ─────────────────
