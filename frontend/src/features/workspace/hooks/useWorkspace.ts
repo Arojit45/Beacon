@@ -49,8 +49,11 @@ function normaliseDifficulty(d: string): Problem['difficulty'] {
 }
 
 // ─── Parse multiline input "1 3\n2" → { input1: "1 3", input2: "2" } ─────────
+// Handles both real newline characters AND literal "\n" strings sent by the API.
 function parseInputFields(raw: string): Record<string, string> {
-  const lines = raw.split('\n').filter((l) => l.trim() !== '');
+  // Normalise literal "\n" (two chars: backslash + n) to a real newline
+  const normalised = raw.replace(/\\n/g, '\n');
+  const lines = normalised.split('\n').filter((l) => l.trim() !== '');
   if (lines.length === 0) return { input: raw };
   if (lines.length === 1) return { input: lines[0] };
   const result: Record<string, string> = {};

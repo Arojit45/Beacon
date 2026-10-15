@@ -82,8 +82,19 @@ export function TestcaseTab({
                 onChange={(e) =>
                   onInputChange(activeCase.id, field, e.target.value)
                 }
-                rows={1}
-                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-lg px-3 py-2 text-sm font-mono text-[#e8e8e8] resize-none focus:outline-none focus:border-amber-500/50 focus:bg-[#1f1f1f] transition-all duration-150 placeholder-[#444]"
+                rows={2}
+                ref={(el) => {
+                  if (el) {
+                    el.style.height = 'auto';
+                    el.style.height = `${el.scrollHeight}px`;
+                  }
+                }}
+                onInput={(e) => {
+                  const el = e.currentTarget;
+                  el.style.height = 'auto';
+                  el.style.height = `${el.scrollHeight}px`;
+                }}
+                className="w-full bg-[#1a1a1a] border border-[#252525] rounded-lg px-3 py-2 text-sm font-mono text-[#e8e8e8] resize-none focus:outline-none focus:border-amber-500/50 focus:bg-[#1f1f1f] transition-all duration-150 placeholder-[#444] overflow-hidden"
               />
             </div>
           ))}
