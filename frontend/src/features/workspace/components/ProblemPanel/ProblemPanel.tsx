@@ -59,11 +59,14 @@ export function ProblemPanel({
   }
 
   // ── Determine which examples to render ────────────────────────────────────
+  // Normalise literal "\n" strings (two chars backslash+n) sent by API into real newlines
+  const normaliseInput = (s: string) => s.replace(/\\n/g, '\n');
+
   const examples: { id: number; input: string; output: string; explanation?: string }[] =
     problem.apiTestCases && problem.apiTestCases.length > 0
       ? problem.apiTestCases.map((tc) => ({
           id: tc.id,
-          input: tc.input,
+          input: normaliseInput(tc.input),
           output: tc.expectedOutput,
         }))
       : (problem.examples ?? []);
@@ -166,7 +169,7 @@ export function ProblemPanel({
                   </p>
                   <div className="bg-[#161616] border border-[#242424] rounded-xl overflow-hidden">
                     <div className="px-4 py-3 space-y-2">
-                      {example.input.split('\n').filter(l => l.trim()).map((line, li) => (
+                      {example.input.split('\n').filter((l) => l.trim()).map((line, li) => (
                         <div key={li} className="flex items-baseline gap-2 text-[0.8rem] leading-relaxed">
                           <span
                             className="text-[#686868] font-medium shrink-0 min-w-[3.5rem] text-right"
