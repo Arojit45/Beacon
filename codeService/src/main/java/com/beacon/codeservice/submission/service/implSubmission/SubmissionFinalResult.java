@@ -33,6 +33,7 @@ public class SubmissionFinalResult {
     private final SubmissionEntityDBService submissionEntityDBService;
     private final UpdateUserInfoService updateUserInfoService;
     public void FinalSubmissionResult(List<SubmissionTestResult> submissionTestResults,Long submissionId){
+        System.out.println("come To Final");
         Submission savedSubmission = (Submission) submissionRepo.findSubmissionById(submissionId).orElseThrow(()->new ResourceNotFoundException("Submission Not Found"));
         String executionTime = savedSubmission.getExecutionTime().toString();
         if (executionTime.isBlank()) {
@@ -40,6 +41,7 @@ public class SubmissionFinalResult {
         }
         //send the list to the decision so Final Verdict Come
         DecisionResultDto finalStatus = decisionMaker.verdict(submissionTestResults,new BigDecimal(savedSubmission.getExecutionTime()));
+        System.out.println("Descission");
 
         int updatedSubmission = submissionEntityDBService.updateSubmission(savedSubmission.getId(),finalStatus.status());
         //Return the Submission Response
