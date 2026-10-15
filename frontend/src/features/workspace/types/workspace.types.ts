@@ -71,10 +71,11 @@ export interface SubmissionWsTestCase {
 }
 
 export interface SubmissionResultMeta {
-  executionTime: number;    // seconds, e.g. 0.13
-  memoryUsed: number;       // bytes, e.g. 15952
+  executionTime: number;                      // seconds, e.g. 0.13
+  memoryUsed: number;                         // bytes, e.g. 15952
   testCase: SubmissionWsTestCase[];
   errorTestcase: SubmissionWsTestCase | null;
+  actualResultOfTheErrorTestcase: string | null;  // user code's actual output for the failing test case
   totalTestcase: number;
   testcasePass: number;
 }

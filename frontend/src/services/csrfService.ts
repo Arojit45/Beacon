@@ -92,8 +92,6 @@ export async function fetchCsrfToken(
   csrfPromise = (async () => {
     try {
       const csrfUrl = `${API_BASE_URL}/beacon/api/auth/csrf`;
-      console.log('[CSRF] Fetching fresh token from:', csrfUrl);
-
       const res = await nativeFetch(csrfUrl, {
         method: 'GET',
         credentials: 'include',
@@ -111,10 +109,6 @@ export async function fetchCsrfToken(
       if (data && data.token) {
         inMemoryCsrfToken = data.token;
         inMemoryHeaderName = data.headerName || 'X-XSRF-TOKEN';
-        console.log('[CSRF] In-memory token successfully stored:', {
-          headerName: inMemoryHeaderName,
-          tokenPreview: `${data.token.slice(0, 8)}...`,
-        });
       }
 
       return { headerName: inMemoryHeaderName, token: inMemoryCsrfToken || '' };

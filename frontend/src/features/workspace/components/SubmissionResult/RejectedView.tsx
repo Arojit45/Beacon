@@ -65,7 +65,13 @@ function formatMemory(bytes: number): string {
 }
 
 // ─── Failing test case block ───────────────────────────────────────────────
-function FailingTestCase({ tc }: { tc: SubmissionWsTestCase }) {
+function FailingTestCase({
+  tc,
+  actualOutput,
+}: {
+  tc: SubmissionWsTestCase;
+  actualOutput: string | null;
+}) {
   const inputLines = tc.input.split('\n').filter((l) => l.trim() !== '');
 
   return (
@@ -90,11 +96,15 @@ function FailingTestCase({ tc }: { tc: SubmissionWsTestCase }) {
         </div>
       </div>
 
-      {/* Your output — backend doesn't include it yet */}
+      {/* Actual output from user code */}
       <div className="px-3 py-2.5">
         <div className="flex items-baseline gap-2 font-mono">
           <span className="text-[#555] min-w-[4.5rem] text-right shrink-0">Output:</span>
-          <code className="text-red-400 tracking-wide">—</code>
+          {actualOutput != null && actualOutput.trim() !== '' ? (
+            <code className="text-red-400 tracking-wide">{actualOutput}</code>
+          ) : (
+            <code className="text-[#444] tracking-wide">—</code>
+          )}
         </div>
       </div>
     </div>
@@ -151,7 +161,10 @@ export function RejectedView({ status, meta, submittedAt }: RejectedViewProps) {
           <p className="text-[0.72rem] font-semibold text-[#666] uppercase tracking-wider mb-1.5">
             Failed on testcase
           </p>
-          <FailingTestCase tc={errorTc} />
+          <FailingTestCase
+            tc={errorTc}
+            actualOutput={meta?.actualResultOfTheErrorTestcase ?? null}
+          />
         </div>
       )}
 
