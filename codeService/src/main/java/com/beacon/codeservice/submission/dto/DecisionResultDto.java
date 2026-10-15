@@ -7,6 +7,7 @@ import com.beacon.codeservice.testCase.entity.TestCase;
 public record DecisionResultDto(
         SubmissionStatus status,
         TestCase testCase,
+        String actualResult,
         int TestcasePass
 ) {
 }

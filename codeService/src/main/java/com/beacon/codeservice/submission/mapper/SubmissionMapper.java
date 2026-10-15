@@ -88,6 +88,7 @@ public class SubmissionMapper {
                 executionTime,
                 memoryUsed,
                 testCase,
+                dto.actualResult(),
                 errorTestcase,
                 totalTestcase,
                 testCasePass);

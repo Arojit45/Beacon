@@ -23,15 +23,24 @@ public class DecisionMaker {
     }
 
     public DecisionResultDto verdict(List<SubmissionTestResult> FinalResult,BigDecimal timeLimit){
+        if (FinalResult == null) {
+            throw new IllegalArgumentException("Test results cannot be null");
+        }
         int passed = 0;
+        String actualResult = null;
         for(SubmissionTestResult submissionTestResult:FinalResult){
+            if (submissionTestResult == null) {
+                throw new IllegalArgumentException(
+                        "Test result cannot contain null elements");
+            }
             SubmissionStatus stat = status(submissionTestResult,timeLimit);
             if(stat==SubmissionStatus.ACCEPTED) passed++;
             else {
-                return new DecisionResultDto(stat,submissionTestResult.getTestCase(),passed);
+                actualResult = submissionTestResult.getActualOutput();
+                return new DecisionResultDto(stat,submissionTestResult.getTestCase(),actualResult,passed);
             }
         }
-        return new DecisionResultDto(SubmissionStatus.ACCEPTED,null,passed);
+        return new DecisionResultDto(SubmissionStatus.ACCEPTED,null, null,passed);
     }
     /// This is in review some of the Status of the Judge0 is not Implemented so Take care of them later
     private SubmissionStatus status(SubmissionTestResult result, BigDecimal timeLimit){

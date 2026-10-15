@@ -10,6 +10,7 @@ public record SubmissionResultMetaDTo(
         BigDecimal executionTime,
         Long memoryUsed,
         List<TestCase> testCase,
+        String actualResultOfTheErrorTestcase,
         TestCase errorTestcase,
         Integer totalTestcase,
         Integer testcasePass
