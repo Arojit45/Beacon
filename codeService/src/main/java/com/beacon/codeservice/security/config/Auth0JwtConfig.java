@@ -3,6 +3,7 @@ package com.beacon.codeservice.security.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
@@ -11,6 +12,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class Auth0JwtConfig {
@@ -20,8 +23,21 @@ public class Auth0JwtConfig {
             @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
             String issuer) {
 
-        NimbusJwtDecoder decoder =
-                NimbusJwtDecoder.withIssuerLocation(issuer).build();
+        String jwkSetUri = issuer.replaceAll("/+$", "")
+                + "/.well-known/jwks.json";
+
+        SimpleClientHttpRequestFactory factory =
+                new SimpleClientHttpRequestFactory();
+
+        factory.setConnectTimeout(10_000);
+        factory.setReadTimeout(30_000);
+
+        RestOperations restOperations = new RestTemplate(factory);
+
+        NimbusJwtDecoder decoder = NimbusJwtDecoder
+                .withJwkSetUri(jwkSetUri)
+                .restOperations(restOperations)
+                .build();
 
         OAuth2TokenValidator<Jwt> issuerValidator =
                 JwtValidators.createDefaultWithIssuer(issuer);
@@ -36,6 +52,7 @@ public class Auth0JwtConfig {
                                 null
                         )
                 );
+
         decoder.setJwtValidator(
                 new DelegatingOAuth2TokenValidator<>(
                         issuerValidator,
