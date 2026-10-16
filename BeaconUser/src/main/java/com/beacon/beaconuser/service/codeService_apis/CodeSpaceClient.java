@@ -8,6 +8,8 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -25,22 +27,30 @@ public class CodeSpaceClient {
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<TopicStatDto>>() {});
     }
-    public Map<Long, InternalProblemInfoDto> getAllProblemsInfo(List<Long> problemIds,String user_email,String accessToken){
-        StringBuilder url = new StringBuilder();
-        url.append(codeSpaceBaseUrl);
-        url.append("code/problem/probleminfo" + "?User_email=").append(user_email).append(",").append("&problemIds=");
-        problemIds.forEach(res->{
-            url.append(res);
-            url.append(",");
-        });
-        url.deleteCharAt(url.length()-1);
-        return restClient
-                .get()
+    public Map<Long, InternalProblemInfoDto> getAllProblemsInfo(
+            List<Long> problemIds,
+            String user_email,
+            String accessToken) {
+
+        if (problemIds == null || problemIds.isEmpty()) {
+            return Map.of();
+        }
+
+        StringBuilder url = new StringBuilder(codeSpaceBaseUrl);
+        System.out.println("LETS GO TO THE CODESPACE");
+        url.append("code/problem/probleminfo")
+                .append("?User_email=")
+                .append(URLEncoder.encode(user_email, StandardCharsets.UTF_8))
+                .append("&problemIds=")
+                .append(problemIds.stream()
+                        .map(String::valueOf)
+                        .collect(java.util.stream.Collectors.joining(",")));
+
+        return restClient.get()
                 .uri(url.toString())
-                .headers(headers ->
-                        headers.setBearerAuth(accessToken)
-                )
+                .headers(headers -> headers.setBearerAuth(accessToken))
                 .retrieve()
-                .body(new ParameterizedTypeReference<Map<Long, InternalProblemInfoDto>>() {});
+                .body(new ParameterizedTypeReference<
+                        Map<Long, InternalProblemInfoDto>>() {});
     }
 }

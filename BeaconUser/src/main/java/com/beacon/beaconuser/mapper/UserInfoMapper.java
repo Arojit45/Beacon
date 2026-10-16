@@ -75,20 +75,34 @@ public class UserInfoMapper {
         });
         return finalList;
     }
-    public List<NotesView> mapToNotesList(Map<Long, InternalProblemInfoDto> results, List<Long> problemIds,Map<Long,String> content){
+    public List<NotesView> mapToNotesList(
+            Map<Long, InternalProblemInfoDto> results,
+            List<Long> problemIds,
+            Map<Long, String> content) {
+
         List<NotesView> finalList = new ArrayList<>();
-        problemIds.forEach(res->{
-            InternalProblemInfoDto internalProblemInfoDto = results.get(res);
+
+        for (Long problemId : problemIds) {
+            InternalProblemInfoDto info = results.get(problemId);
+
+            if (info == null) {
+                throw new IllegalStateException(
+                        "Problem info missing from CodeService for problemId: "
+                                + problemId
+                );
+            }
+
             finalList.add(new NotesView(
-                    res,
-                    internalProblemInfoDto.title(),
-                    internalProblemInfoDto.topic(),
-                    internalProblemInfoDto.difficulty(),
-                    internalProblemInfoDto.status(),
-                    internalProblemInfoDto.submitAt(),
-                    content.get(res)
-                    ));
-        });
+                    problemId,
+                    info.title(),
+                    info.topic(),
+                    info.difficulty(),
+                    info.status(),
+                    info.submitAt(),
+                    content.get(problemId)
+            ));
+        }
+
         return finalList;
     }
 
