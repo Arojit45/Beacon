@@ -30,6 +30,11 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 LocalDateTime.now()));
     }
+    @ExceptionHandler(UserOutOfLimitException.class)
+    public ResponseEntity<GlobalExceptionDto> userOutOfLimit(UserOutOfLimitException u,WebRequest webRequest){
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new GlobalExceptionDto(
+                "/beacon/api/v1",u.getMessage(),HttpStatus.TOO_MANY_REQUESTS,LocalDateTime.now()));
+    }
     @ExceptionHandler(AlreadyProblemExist.class)
     public ResponseEntity<GlobalExceptionDto> AlreadyProblemExist(AlreadyProblemExist a, WebRequest webRequest){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new GlobalExceptionDto(webRequest.getContextPath(),
