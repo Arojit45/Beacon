@@ -54,6 +54,7 @@ export function AITeacherFloatingWindow({
     });
 
   const handleMicStart = () => {
+    if (state.isRateLimited) return;
     actions.setRecording(true);
     startRecording();
   };
@@ -81,6 +82,8 @@ export function AITeacherFloatingWindow({
         code,
         avatarGender: state.avatarGender,
         audioEnabled: state.audioEnabled,
+        isRateLimited: state.isRateLimited,
+        rateLimitMessage: state.rateLimitMessage,
       },
     });
   };
@@ -151,7 +154,7 @@ export function AITeacherFloatingWindow({
           actions.sendMessage(prompt, false); // quick actions = chat (not voice)
           lastSentRef.current = prompt;
         }}
-        disabled={state.isLoading}
+        disabled={state.isLoading || state.isRateLimited}
       />
 
       {/* Input */}
@@ -170,6 +173,8 @@ export function AITeacherFloatingWindow({
         audioEnabled={state.audioEnabled}
         micSupported={micSupported}
         interimTranscript={interimTranscript}
+        isRateLimited={state.isRateLimited}
+        rateLimitMessage={state.rateLimitMessage}
       />
     </div>,
     document.body,

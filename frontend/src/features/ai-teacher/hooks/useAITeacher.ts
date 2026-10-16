@@ -7,7 +7,7 @@ import type {
   TeacherAvatarState,
   VoiceArtist,
 } from '../types/aiTeacher.types';
-import { sendTeacherMessage, buildTeacherRequest } from '../services/aiTeacherService';
+import { sendTeacherMessage, buildTeacherRequest, RateLimitError, getTodayRateLimit } from '../services/aiTeacherService';
 import { useTeacherSpeech } from './useTeacherSpeech';
 import type { Problem, Language } from '@/features/workspace/types/workspace.types';
 
@@ -39,7 +39,10 @@ type Action =
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'CLEAR_ERROR' }
   | { type: 'SET_AVATAR_GENDER'; payload: VoiceArtist }
-  | { type: 'SET_LAST_INPUT_AUDIO'; payload: boolean };
+  | { type: 'SET_LAST_INPUT_AUDIO'; payload: boolean }
+  | { type: 'SET_RATE_LIMITED'; payload: { message: string } };
+
+const initialLimit = getTodayRateLimit();
 
 const initialState: AITeacherState = {
   isOpen: false,
@@ -56,6 +59,8 @@ const initialState: AITeacherState = {
   avatarGender: 'FEMALE',       // Myra is the default avatar
   lastInputWasAudio: false,
   error: null,
+  isRateLimited: initialLimit.isLimited,
+  rateLimitMessage: initialLimit.isLimited ? initialLimit.message : null,
   sessionId: generateSessionId(),
 };
 
@@ -115,6 +120,15 @@ function reducer(state: AITeacherState, action: Action): AITeacherState {
       return { ...state, avatarGender: action.payload };
     case 'SET_LAST_INPUT_AUDIO':
       return { ...state, lastInputWasAudio: action.payload };
+    case 'SET_RATE_LIMITED':
+      return {
+        ...state,
+        isRateLimited: true,
+        rateLimitMessage: action.payload.message,
+        isLoading: false,
+        isRecording: false,
+        avatarState: 'idle',
+      };
     default:
       return state;
   }
@@ -165,7 +179,7 @@ export function useAITeacher({
   const sendMessage = useCallback(
     async (text: string, isVoice = false) => {
       const trimmed = text.trim();
-      if (!trimmed || stateRef.current.isLoading) return;
+      if (!trimmed || stateRef.current.isLoading || stateRef.current.isRateLimited) return;
 
       // Stop any ongoing speech
       stopSpeech();
@@ -224,11 +238,26 @@ export function useAITeacher({
           speak(response.message, stateRef.current.avatarGender);
         }
       } catch (err) {
-        dispatch({ type: 'REPLACE_LOADING_MESSAGE', payload: { id: loadingId, content: '' } });
-        dispatch({
-          type: 'SET_ERROR',
-          payload: "Couldn't connect to your teacher. Please try again.",
-        });
+        if (err instanceof RateLimitError) {
+          const limitMsg = err.message || "You've reached your daily AI Teacher limit. Please try again tomorrow.";
+          dispatch({
+            type: 'REPLACE_LOADING_MESSAGE',
+            payload: {
+              id: loadingId,
+              content: `⚠️ ${limitMsg}`,
+            },
+          });
+          dispatch({
+            type: 'SET_RATE_LIMITED',
+            payload: { message: limitMsg },
+          });
+        } else {
+          dispatch({ type: 'REPLACE_LOADING_MESSAGE', payload: { id: loadingId, content: '' } });
+          dispatch({
+            type: 'SET_ERROR',
+            payload: "Couldn't connect to your teacher. Please try again.",
+          });
+        }
       }
     },
     [speak, stopSpeech],

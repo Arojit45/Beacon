@@ -2,7 +2,7 @@ import { useState, useReducer, useRef, useCallback, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Mic, MicOff, Volume2, VolumeX, X, MessageSquare, ChevronDown, ChevronRight,
-  ArrowLeft, Lightbulb, Bug, BookOpen, Zap, BarChart2, Send,
+  ArrowLeft, Lightbulb, Bug, BookOpen, Zap, BarChart2, Send, Lock,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -11,7 +11,7 @@ import { AITeacherMessage } from '@/features/ai-teacher/components/AITeacherMess
 import { MicPermissionModal } from '@/features/ai-teacher/components/MicPermissionModal';
 import { useVoiceInput, checkMicPermission, requestMicAccess } from '@/features/ai-teacher/hooks/useVoiceInput';
 import { useTeacherSpeech } from '@/features/ai-teacher/hooks/useTeacherSpeech';
-import { sendTeacherMessage, buildTeacherRequest } from '@/features/ai-teacher/services/aiTeacherService';
+import { sendTeacherMessage, buildTeacherRequest, RateLimitError, getTodayRateLimit } from '@/features/ai-teacher/services/aiTeacherService';
 import type { TeacherMessage, TeacherAvatarState, VoiceArtist } from '@/features/ai-teacher/types/aiTeacher.types';
 import { BeaconLogo } from '@/components/ui/BeaconLogo';
 import { cn } from '@/lib/utils';
@@ -32,6 +32,8 @@ interface FullTeacherState {
   error: string | null;
   mode: 'chat' | 'voice';
   problemOpen: boolean;
+  isRateLimited: boolean;
+  rateLimitMessage: string | null;
 }
 
 type FullAction =
@@ -43,7 +45,8 @@ type FullAction =
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'SET_MODE'; payload: 'chat' | 'voice' }
   | { type: 'TOGGLE_PROBLEM' }
-  | { type: 'SET_AVATAR_GENDER'; payload: VoiceArtist };
+  | { type: 'SET_AVATAR_GENDER'; payload: VoiceArtist }
+  | { type: 'SET_RATE_LIMITED'; payload: { message: string } };
 
 function reducer(state: FullTeacherState, action: FullAction): FullTeacherState {
   switch (action.type) {
@@ -64,6 +67,14 @@ function reducer(state: FullTeacherState, action: FullAction): FullTeacherState 
     case 'SET_MODE': return { ...state, mode: action.payload };
     case 'TOGGLE_PROBLEM': return { ...state, problemOpen: !state.problemOpen };
     case 'SET_AVATAR_GENDER': return { ...state, avatarGender: action.payload };
+    case 'SET_RATE_LIMITED':
+      return {
+        ...state,
+        isRateLimited: true,
+        rateLimitMessage: action.payload.message,
+        isLoading: false,
+        avatarState: 'idle',
+      };
     default: return state;
   }
 }
@@ -93,6 +104,10 @@ export function TeacherFullPage() {
   const initialGender: VoiceArtist = locationState.avatarGender ?? 'FEMALE';
   const fromCodespace = Boolean(locationState.problemId);
 
+  const todayLimit = getTodayRateLimit();
+  const initialIsRateLimited = Boolean(locationState.isRateLimited ?? todayLimit.isLimited);
+  const initialRateLimitMsg = locationState.rateLimitMessage ?? (todayLimit.isLimited ? todayLimit.message : null);
+
   const [local, dispatch] = useReducer(reducer, {
     messages: initialMessages,
     currentSpeech: '',
@@ -103,6 +118,8 @@ export function TeacherFullPage() {
     error: null,
     mode: 'chat',
     problemOpen: false,
+    isRateLimited: initialIsRateLimited,
+    rateLimitMessage: initialRateLimitMsg,
   });
 
   const [textInput, setTextInput] = useState('');
@@ -134,7 +151,7 @@ export function TeacherFullPage() {
 
   const handleSend = useCallback(async (text: string, isVoice = false) => {
     const trimmed = text.trim();
-    if (!trimmed || stateRef.current.isLoading) return;
+    if (!trimmed || stateRef.current.isLoading || stateRef.current.isRateLimited) return;
 
     stopSpeech();
     lastSentRef.current = trimmed;
@@ -177,13 +194,29 @@ export function TeacherFullPage() {
       if (isVoice && response.isAudio !== false && stateRef.current.audioEnabled) {
         speak(response.message, stateRef.current.avatarGender);
       }
-    } catch {
-      dispatch({ type: 'REPLACE_LOADING', payload: { id: loadingId, content: '' } });
-      dispatch({ type: 'SET_ERROR', payload: "Couldn't connect to AI Teacher. Please try again." });
+    } catch (err) {
+      if (err instanceof RateLimitError) {
+        const limitMsg = err.message || "You've reached your daily AI Teacher limit. Please try again tomorrow.";
+        dispatch({
+          type: 'REPLACE_LOADING',
+          payload: {
+            id: loadingId,
+            content: `⚠️ ${limitMsg}`,
+          },
+        });
+        dispatch({
+          type: 'SET_RATE_LIMITED',
+          payload: { message: limitMsg },
+        });
+      } else {
+        dispatch({ type: 'REPLACE_LOADING', payload: { id: loadingId, content: '' } });
+        dispatch({ type: 'SET_ERROR', payload: "Couldn't connect to AI Teacher. Please try again." });
+      }
     }
   }, [speak, stopSpeech, language, problemId]);
 
   const handleMicClick = async () => {
+    if (stateRef.current.isRateLimited) return;
     if (isRecording) {
       stopRecording();
       dispatch({ type: 'SET_AVATAR', payload: 'idle' });
@@ -306,7 +339,7 @@ export function TeacherFullPage() {
                 <button
                   key={qa.label}
                   onClick={() => handleSend(qa.prompt, false)}
-                  disabled={local.isLoading}
+                  disabled={local.isLoading || local.isRateLimited}
                   className="group flex items-start gap-3 p-3 rounded-xl bg-[#141414] border border-[#1f1f1f] 
                     hover:bg-[#1a1a2e] hover:border-violet-500/30 transition-all duration-150 cursor-pointer text-left w-full
                     disabled:opacity-40 disabled:cursor-not-allowed"
@@ -422,16 +455,19 @@ export function TeacherFullPage() {
 
                 <button
                   onClick={handleMicClick}
-                  disabled={!micSupported || local.isLoading}
+                  disabled={!micSupported || local.isLoading || local.isRateLimited}
+                  title={local.isRateLimited ? 'Daily limit reached' : isRecording ? 'Stop recording' : 'Start voice input'}
                   className={cn(
                     'w-20 h-20 flex items-center justify-center rounded-full border-2 transition-all duration-300 cursor-pointer',
                     'disabled:opacity-40 disabled:cursor-not-allowed',
-                    isRecording
+                    local.isRateLimited
+                      ? 'bg-[#181818] border-[#333] text-[#555]'
+                      : isRecording
                       ? 'bg-blue-600 border-blue-400 text-white shadow-[0_0_30px_rgba(59,130,246,0.6)] animate-[pulse_1.5s_ease-in-out_infinite] scale-105'
                       : 'bg-violet-600 border-violet-400/50 text-white hover:bg-violet-500 hover:scale-105 shadow-[0_0_24px_rgba(139,92,246,0.4)]',
                   )}
                 >
-                  {isRecording ? <MicOff size={30} /> : <Mic size={30} />}
+                  {local.isRateLimited ? <Lock size={28} /> : isRecording ? <MicOff size={30} /> : <Mic size={30} />}
                 </button>
 
                 <button
@@ -455,6 +491,11 @@ export function TeacherFullPage() {
                       />
                     ))}
                   </div>
+                ) : local.isRateLimited ? (
+                  <p className="text-xs font-medium text-amber-400/90 tracking-wide uppercase flex items-center gap-1.5">
+                    <Lock size={12} />
+                    <span>Daily limit reached • Resets tomorrow</span>
+                  </p>
                 ) : micSupported ? (
                   <p className="text-xs font-medium text-white/40 tracking-wide uppercase">
                     Click mic or press <span className="px-2 py-1 rounded-md bg-white/10 text-white/80 mx-1">Space</span> to speak
@@ -497,31 +538,41 @@ export function TeacherFullPage() {
           {/* Text input — visible in chat mode */}
           {local.mode === 'chat' && (
             <div className="p-4 bg-[#0f0f0f] border-t border-[#1f1f1f] flex-shrink-0">
+              {local.isRateLimited && (
+                <div className="flex items-center gap-2.5 mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-medium animate-[fadeIn_0.2s_ease-out]">
+                  <Lock size={14} className="text-amber-400 flex-shrink-0" />
+                  <span className="leading-snug">{local.rateLimitMessage || "You've reached your daily AI Teacher limit. Please try again tomorrow."}</span>
+                </div>
+              )}
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={textInput}
                   onChange={e => setTextInput(e.target.value)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter' && !e.shiftKey && textInput.trim()) {
+                    if (e.key === 'Enter' && !e.shiftKey && textInput.trim() && !local.isRateLimited) {
                       e.preventDefault();
                       handleSend(textInput, false);
                     }
                   }}
-                  placeholder="Ask a question..."
-                  disabled={local.isLoading}
-                  className="flex-1 bg-[#141414] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-[#eee]
-                    placeholder:text-[#666] outline-none focus:border-violet-500/50 focus:bg-[#1a1a1a] focus:ring-2 focus:ring-violet-500/10 
-                    transition-all duration-150 disabled:opacity-50"
+                  placeholder={local.isRateLimited ? 'Daily limit reached • Resets tomorrow' : 'Ask a question...'}
+                  disabled={local.isLoading || local.isRateLimited}
+                  className={cn(
+                    'flex-1 border rounded-xl px-4 py-3 text-sm outline-none transition-all duration-150 disabled:opacity-50',
+                    local.isRateLimited
+                      ? 'bg-[#141210] border-amber-500/20 text-[#888] placeholder:text-amber-400/50'
+                      : 'bg-[#141414] border-[#2a2a2a] text-[#eee] placeholder:text-[#666] focus:border-violet-500/50 focus:bg-[#1a1a1a] focus:ring-2 focus:ring-violet-500/10',
+                  )}
                 />
                 <button
-                  onClick={() => { if (textInput.trim()) handleSend(textInput, false); }}
-                  disabled={local.isLoading || !textInput.trim()}
+                  onClick={() => { if (textInput.trim() && !local.isRateLimited) handleSend(textInput, false); }}
+                  disabled={local.isLoading || local.isRateLimited || !textInput.trim()}
+                  title={local.isRateLimited ? 'Daily limit reached' : 'Send message'}
                   className="w-12 h-12 flex items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm
                     hover:bg-violet-500 disabled:opacity-30 disabled:hover:shadow-none 
                     disabled:cursor-not-allowed transition-all duration-150 cursor-pointer self-end"
                 >
-                  <Send size={18} className="ml-0.5" />
+                  {local.isRateLimited ? <Lock size={16} /> : <Send size={18} className="ml-0.5" />}
                 </button>
               </div>
             </div>
@@ -540,6 +591,7 @@ export function TeacherFullPage() {
         mode={local.mode}
         isRecording={isRecording}
         isLoading={local.isLoading}
+        isRateLimited={local.isRateLimited}
         micSupported={micSupported}
         onStart={handleMicClick}
         onStop={stopRecording}
@@ -549,16 +601,16 @@ export function TeacherFullPage() {
 }
 
 function SpaceKeyListener({
-  mode, isRecording, isLoading, micSupported, onStart, onStop,
+  mode, isRecording, isLoading, isRateLimited, micSupported, onStart, onStop,
 }: {
-  mode: string; isRecording: boolean; isLoading: boolean; micSupported: boolean;
+  mode: string; isRecording: boolean; isLoading: boolean; isRateLimited: boolean; micSupported: boolean;
   onStart: () => void; onStop: () => void;
 }) {
   useEffect(() => {
-    if (mode !== 'voice' || !micSupported) return;
+    if (mode !== 'voice' || !micSupported || isRateLimited) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
-      if (e.code === 'Space' && !isRecording && !isLoading) {
+      if (e.code === 'Space' && !isRecording && !isLoading && !isRateLimited) {
         e.preventDefault();
         onStart();
       }
@@ -576,8 +628,7 @@ function SpaceKeyListener({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [mode, isRecording, isLoading, micSupported, onStart, onStop]);
-
+  }, [mode, isRecording, isLoading, isRateLimited, micSupported, onStart, onStop]);
   return null;
 }
 

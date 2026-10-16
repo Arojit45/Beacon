@@ -32,6 +32,51 @@ export function extractSolutionBody(fullCode: string): string {
   return fullCode.trim();
 }
 
+// ─── Rate Limiting ───────────────────────────────────────────────────────────
+export class RateLimitError extends Error {
+  readonly status = 429;
+  readonly apiPath?: string;
+  readonly timestamp?: string;
+
+  constructor(message: string, apiPath?: string, timestamp?: string) {
+    super(message);
+    this.name = 'RateLimitError';
+    this.apiPath = apiPath;
+    this.timestamp = timestamp;
+  }
+}
+
+const RATE_LIMIT_STORAGE_KEY = 'beacon_ai_teacher_rate_limit';
+
+export function markRateLimitedToday(message?: string): void {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem(
+      RATE_LIMIT_STORAGE_KEY,
+      JSON.stringify({
+        date: today,
+        message: message || "You've reached your daily AI Teacher limit. Please try again tomorrow.",
+      }),
+    );
+  } catch { /* ignore storage errors */ }
+}
+
+export function getTodayRateLimit(): { isLimited: boolean; message: string } {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    if (!raw) return { isLimited: false, message: '' };
+    const parsed = JSON.parse(raw);
+    const today = new Date().toISOString().slice(0, 10);
+    if (parsed && parsed.date === today) {
+      return {
+        isLimited: true,
+        message: parsed.message || "You've reached your daily AI Teacher limit. Please try again tomorrow.",
+      };
+    }
+  } catch { /* ignore */ }
+  return { isLimited: false, message: '' };
+}
+
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
@@ -54,6 +99,28 @@ export async function sendTeacherMessage(req: TeacherApiReqDto): Promise<Teacher
   });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      let errorMessage = "You've reached your daily AI Teacher limit. Please try again tomorrow.";
+      let apiPath: string | undefined;
+      let timestamp: string | undefined;
+
+      try {
+        const errJson = await response.json();
+        if (errJson && typeof errJson === 'object') {
+          if (typeof errJson.message === 'string' && errJson.message.trim()) {
+            errorMessage = errJson.message.trim();
+          }
+          apiPath = typeof errJson.apiPath === 'string' ? errJson.apiPath : undefined;
+          timestamp = typeof errJson.timestamp === 'string' ? errJson.timestamp : undefined;
+        }
+      } catch {
+        // Fallback to default message if body isn't JSON
+      }
+
+      markRateLimitedToday(errorMessage);
+      throw new RateLimitError(errorMessage, apiPath, timestamp);
+    }
+
     const errorText = await response.text().catch(() => 'Unknown error');
     throw new Error(`AI Teacher API error ${response.status}: ${errorText}`);
   }

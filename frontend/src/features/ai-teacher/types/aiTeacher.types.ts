@@ -55,6 +55,13 @@ export interface TeacherApiResponse {
   voiceArtist: VoiceArtist;
 }
 
+export interface ApiRateLimitErrorDto {
+  apiPath?: string;
+  message: string;
+  httpStatus: string;
+  timestamp?: string;
+}
+
 // ─── AI Teacher State ──────────────────────────────────────────────────────────
 export interface AITeacherState {
   isOpen: boolean;
@@ -71,6 +78,8 @@ export interface AITeacherState {
   avatarGender: VoiceArtist;   // 'MALE' = Jit (default), 'FEMALE' = Myra
   lastInputWasAudio: boolean;  // tracks whether last sent msg was via voice
   error: string | null;
+  isRateLimited: boolean;
+  rateLimitMessage: string | null;
   sessionId: string;
 }
 
