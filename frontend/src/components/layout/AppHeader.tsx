@@ -1,5 +1,4 @@
-import { Bell, Crown, Flame, Search, ChevronDown, LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Bell, Crown, Flame, ChevronDown, LogOut } from 'lucide-react';
 import { BeaconLogo } from '@/components/ui/BeaconLogo';
 import { cn } from '@/lib/utils';
 import { useState, useEffect, useRef } from 'react';
@@ -164,11 +163,6 @@ export function AppHeader({ leftContent }: AppHeaderProps) {
           )}
         </div>
 
-        {/* Upgrade CTA */}
-        <Button variant="premium" size="sm" leftIcon={<Crown size={12} />}>
-          <span className="hidden sm:inline">Upgrade to Premium</span>
-          <span className="sm:hidden">Pro</span>
-        </Button>
       </div>
     </header>
   );
