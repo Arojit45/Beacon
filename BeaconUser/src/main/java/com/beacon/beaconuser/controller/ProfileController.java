@@ -27,7 +27,6 @@ public class ProfileController {
     private final IUserService iUserService;
     @GetMapping(value = "/dash",version = "1.0")
     public ResponseEntity<?> User_IsPresentIfNotCreateAndSendUser(@AuthenticationPrincipal Jwt jwt){
-        System.out.println(jwt.getClaims());
         Map<String,String> userinfo = userInfoMapper.mapUserinfo(jwt);
         return ResponseEntity.status(HttpStatus.OK).body(iUserService.checkUserAndSend(userinfo));
     }

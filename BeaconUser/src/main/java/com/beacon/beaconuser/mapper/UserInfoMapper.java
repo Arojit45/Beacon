@@ -34,6 +34,7 @@ public class UserInfoMapper {
                 userEntity.getId(),
                 userEntity.getEmail(),
                 name,
+                userEntity.getCreatedAt().toLocalDate(),
                 activityDate,
                 userStatisticsEntity.getLongestStreak(),
                 userStatisticsEntity.getCurrentStreak(),
@@ -123,14 +124,18 @@ public class UserInfoMapper {
     }
 
     public Integer findCurrSteak(List<LocalDate> dates){
+        if(dates==null||dates.isEmpty()) return 0;
+        LocalDate today = LocalDate.now();
+        LocalDate expected = today;
+        if(dates.contains(today)) expected=today.minusDays(1);
         int streak = 0;
-        LocalDate expected = LocalDate.now();
         for (LocalDate date : dates) {
-            if (!date.equals(expected)) {
-                break;
+            if(date.isAfter(expected)) continue;
+            if(date.equals(expected)){
+                streak++;
+                expected = expected.minusDays(1);
             }
-            streak++;
-            expected = expected.minusDays(1);
+            else break;
         }
         return streak;
     }
@@ -139,6 +144,8 @@ public class UserInfoMapper {
         //medium = 20 point
         //hard = 30 point
         //For Now Total People I Take 10000(No of User)
-        return Math.toIntExact(10000 - (easy * 10) + (medium * 20) + (hard * 30));
+        int rank = Math.toIntExact(10000-((easy * 10) + (medium * 20) + (hard * 30)));
+        if(rank<=0) return 1;
+        return rank;
     }
 }

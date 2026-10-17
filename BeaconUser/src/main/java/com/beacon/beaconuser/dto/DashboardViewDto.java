@@ -7,6 +7,7 @@ public record DashboardViewDto(
         Long userId,
         String email,
         String name,
+        LocalDate registerAt,
         List<LocalDate> ActiveDate,
         Integer longestSteak,
         Integer currentSteak,

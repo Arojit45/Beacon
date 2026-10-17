@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface UserCodingActivityRepo extends JpaRepository<UserCodingActivityEntity,Long> {
 
-    @Query("SELECT u.activityDate FROM UserCodingActivityEntity u WHERE u.userId=:userId AND u.activityDate >= :start AND u.activityDate <= :today")
+    @Query("SELECT u.activityDate FROM UserCodingActivityEntity u WHERE u.userId=:userId AND u.activityDate >= :start AND u.activityDate <= :today ORDER BY u.activityDate DESC")
     List<LocalDate> findAllUserCodingActivityEntity(@Param("userId") Long userId,
                                                                    @Param("start") LocalDate ago,
                                                                    @Param("today") LocalDate today);
