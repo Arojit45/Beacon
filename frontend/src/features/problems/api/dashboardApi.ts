@@ -5,6 +5,7 @@ export interface DashProfile {
   userId: number;
   email: string;
   name: string;
+  registerAt?: string;   // e.g. "2026-09-13"
   ActiveDate: string[];
   longestSteak: number;
   currentSteak: number;

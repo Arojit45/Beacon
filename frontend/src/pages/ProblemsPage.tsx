@@ -267,6 +267,7 @@ export function ProblemsPage() {
               activeDates={dashProfile?.ActiveDate ?? []}
               currentStreak={dashProfile?.currentSteak ?? 0}
               longestStreak={dashProfile?.longestSteak ?? 0}
+              registerAt={dashProfile?.registerAt}
             />
             <ProblemStats
               easy={dashProfile?.easy ?? 0}

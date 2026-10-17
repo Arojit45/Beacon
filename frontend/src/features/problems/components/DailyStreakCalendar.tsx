@@ -6,12 +6,13 @@ import { BeaconLogo } from '@/components/ui/BeaconLogo';
 const TODAY = new Date();
 const CURRENT_MONTH = TODAY.getMonth();
 const CURRENT_YEAR  = TODAY.getFullYear();
+const TODAY_DATE    = TODAY.getDate();
 
 interface DailyStreakCalendarProps {
-  /** ISO date strings e.g. ["2026-10-01", "2026-10-03"] */
   activeDates?: string[];
   currentStreak?: number;
   longestStreak?: number;
+  registerAt?: string;
 }
 
 function getDaysInMonth(m: number, y: number) { return new Date(y, m + 1, 0).getDate(); }
@@ -25,11 +26,11 @@ export function DailyStreakCalendar({
   activeDates = [],
   currentStreak = 0,
   longestStreak = 0,
+  registerAt,
 }: DailyStreakCalendarProps) {
   const [month, setMonth] = useState(CURRENT_MONTH);
   const [year,  setYear]  = useState(CURRENT_YEAR);
 
-  // Build a set of day-numbers that are solved for the currently viewed month
   const solvedDaysForMonth = useMemo(() => {
     const set = new Set<number>();
     for (const iso of activeDates) {
@@ -41,9 +42,28 @@ export function DailyStreakCalendar({
     return set;
   }, [activeDates, month, year]);
 
+  const missedStartDay = useMemo((): number | null => {
+    if (!registerAt) return 1;
+
+    const reg = new Date(registerAt);
+    const regYear  = reg.getFullYear();
+    const regMonth = reg.getMonth();
+    const regDay   = reg.getDate();
+
+    if (year < regYear || (year === regYear && month < regMonth)) return null;
+
+    if (year === regYear && month === regMonth) {
+      const isCurrentMonth = month === CURRENT_MONTH && year === CURRENT_YEAR;
+      if (isCurrentMonth && regDay === TODAY_DATE && activeDates.length === 0) return null;
+      return regDay;
+    }
+
+    return 1;
+  }, [registerAt, month, year, activeDates]);
+
   const daysInMonth = getDaysInMonth(month, year);
   const firstDay    = getFirstDayOfMonth(month, year);
-  const todayDay    = (month === CURRENT_MONTH && year === CURRENT_YEAR) ? TODAY.getDate() : -1;
+  const todayDay    = (month === CURRENT_MONTH && year === CURRENT_YEAR) ? TODAY_DATE : -1;
 
   const cells: (number | null)[] = [
     ...Array(firstDay).fill(null),
@@ -56,8 +76,6 @@ export function DailyStreakCalendar({
 
   return (
     <div className="bg-[#141414] border border-[#1f1f1f] rounded-2xl p-4 flex-shrink-0">
-
-      {/* ── Header ─────────────────────────────── */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
@@ -73,7 +91,6 @@ export function DailyStreakCalendar({
 
       <div className="border-t border-[#1f1f1f] mb-3" />
 
-      {/* ── Month nav ──────────────────────────── */}
       <div className="flex items-center justify-between mb-2">
         <button onClick={prev} className="w-6 h-6 flex items-center justify-center rounded text-[#555] hover:text-white transition-colors cursor-pointer">
           <ChevronLeft size={14} />
@@ -84,38 +101,32 @@ export function DailyStreakCalendar({
         </button>
       </div>
 
-      {/* ── Day-of-week headers ─────────────────── */}
       <div className="grid grid-cols-7 mb-1">
         {DAYS.map((d, i) => (
           <div key={i} className="text-center text-[9px] font-bold text-[#555] uppercase py-0.5">{d}</div>
         ))}
       </div>
 
-      {/* ── Calendar grid ───────────────────────── */}
       <div className="grid grid-cols-7 gap-y-1">
         {cells.map((day, i) => {
           if (!day) return <div key={`e-${i}`} className="w-full aspect-square" />;
 
           const isSolved = solvedDaysForMonth.has(day);
-          // A day is "missed" if it's in the past (before today in current month) and not solved
-          const isPast = todayDay > 0 && day < todayDay;
-          const isMissed = isPast && !isSolved;
           const isToday  = day === todayDay;
+          const isPast   = todayDay > 0 ? day < todayDay : day <= daysInMonth;
+          const inWindow = missedStartDay !== null && day >= missedStartDay;
+          const isMissed = inWindow && isPast && !isSolved;
 
           if (isSolved) {
-            // ── Solved: BeaconLogo icon as the marker ──
             return (
               <div key={day} className="relative w-full aspect-square flex items-center justify-center cursor-pointer group">
-                {/* Subtle glow ring behind the logo */}
                 <div className="absolute inset-0 rounded-full bg-emerald-500/10 group-hover:bg-emerald-500/20 transition-colors" />
-                {/* BeaconLogo in white — pops clearly against the dark green bg */}
                 <BeaconLogo size={20} variant="white" showRings={false} glow="none" />
               </div>
             );
           }
 
           if (isMissed) {
-            // ── Missed: Red circle with day number ──
             return (
               <div key={day}
                 className="w-full aspect-square flex items-center justify-center rounded-full bg-red-600/80 text-white text-[10px] font-bold cursor-pointer hover:bg-red-500/80 transition-colors"
@@ -126,7 +137,6 @@ export function DailyStreakCalendar({
           }
 
           if (isToday) {
-            // ── Today: Amber ring ──
             return (
               <div key={day}
                 className="w-full aspect-square flex items-center justify-center rounded-full ring-2 ring-amber-400 text-amber-400 text-[10px] font-bold cursor-pointer"
@@ -136,7 +146,6 @@ export function DailyStreakCalendar({
             );
           }
 
-          // ── Future / unsolved: plain dim number ──
           return (
             <div key={day}
               className="w-full aspect-square flex items-center justify-center text-[10px] font-medium text-[#444] hover:text-[#888] cursor-pointer transition-colors"
@@ -147,7 +156,6 @@ export function DailyStreakCalendar({
         })}
       </div>
 
-      {/* ── Legend ─────────────────────────────── */}
       <div className="flex items-center justify-center gap-5 mt-3 pt-3 border-t border-[#1f1f1f]">
         <div className="flex items-center gap-1.5">
           <BeaconLogo size={12} variant="white" showRings={false} glow="none" />
