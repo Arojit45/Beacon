@@ -83,7 +83,13 @@ const FAQ_ITEMS: FaqItem[] = [
     answer:
       'Email us at beaconofficial6@gmail.com with the subject line "Bug Report" or "Feature Request". Include as much detail as possible — screenshots and steps to reproduce are always helpful.',
   },
+  {
+    question: 'What does a "Compiler Error" verdict mean?',
+    answer:
+      'A Compiler Error means your code has a syntax error — the compiler cannot parse or build it before running. This is different from a Wrong Answer (code runs but gives incorrect output) or a Runtime Error (code crashes mid-execution). Common causes: missing semicolons or closing braces, mismatched parentheses, typos in variable/function names, using a variable before declaring it, or wrong indentation in Python. Read the error message shown beneath the editor — it will pinpoint the exact line number and describe the problem. Fix the syntax issue and resubmit.',
+  },
 ];
+
 
 const QUICK_LINKS: QuickLink[] = [
   {
