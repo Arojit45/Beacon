@@ -11,6 +11,7 @@ import { ProfilePage } from '@/pages/ProfilePage';
 import { BookmarksPage } from '@/pages/BookmarksPage';
 import { NotesPage } from '@/pages/NotesPage';
 import { LeaderboardPage } from '@/pages/LeaderboardPage';
+import { HelpPage } from '@/pages/HelpPage';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/notes" element={<ProtectedRoute><NotesPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
+          <Route path="/help" element={<ProtectedRoute><HelpPage /></ProtectedRoute>} />
 
           {/* Fallback: redirect unknown routes to landing */}
           <Route path="*" element={<Navigate to="/" replace />} />

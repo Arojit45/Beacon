@@ -40,7 +40,7 @@ const STUDY_NAV_ITEMS: NavItem[] = [
 ];
 
 const BOTTOM_NAV_ITEMS: NavItem[] = [
-  { id: 'settings', label: 'Settings', icon: <Settings   size={18} />, path: '/settings' },
+  { id: 'settings', label: 'Settings', icon: <Settings   size={18} />, path: '/profile' },
   { id: 'help',     label: 'Help',     icon: <HelpCircle size={18} />, path: '/help' },
 ];
 
