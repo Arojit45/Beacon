@@ -1,4 +1,4 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://beacon-0ay9.onrender.com';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://beacon-ykpl.onrender.com';
 export const GATEWAY_URL = import.meta.env.VITE_GATEWAY_URL || API_BASE_URL;
 
 const envWs = import.meta.env.VITE_WS_BASE_URL;
