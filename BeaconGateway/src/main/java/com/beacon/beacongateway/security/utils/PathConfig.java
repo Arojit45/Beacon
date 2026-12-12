@@ -1,5 +1,6 @@
 package com.beacon.beacongateway.security.utils;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,12 +9,12 @@ import java.util.List;
 @Configuration
 public class PathConfig {
 
+    @Value(value = "${app.frontend-url}")
+    public String UI_URL;
     @Bean(name = "AllowOriginsPath")
     public List<String> allowOrigin(){
        return   List.of(
-                "https://beaconui-git-main-paulajitchandra11111-gmailcoms-projects.vercel.app",
-                "https://beacon-1e0w8r86t-paulajitchandra11111-gmailcoms-projects.vercel.app",
-               "https://beaconui.vercel.app"
+               UI_URL
         );
     }
     @Bean(name = "PublicPath")
